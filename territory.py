@@ -13,6 +13,8 @@ def verificar(jogo,jogador,u,tipo,tile):
     pos=(u.x,u.y)
     terreno=jogo.mundo.terreno(x,y)
     if tipo=='Estrada':
+        if jogo.acampamento_em(x,y) or any(outra.dono_id!=jogador.id for outra in jogo.unidades_em(x,y)):
+            return False,'Quadrado ocupado por outra civilização ou acampamento.'
         if u.tipo!='Trabalhador' or tile!=pos or not u.melhorias_restantes:
             return False,'Requer Trabalhador no local, com obras restantes.'
         if not jogo.mundo.passavel(x,y) or jogo.mundo.tem_estrada(x,y):
@@ -34,6 +36,8 @@ def verificar(jogo,jogador,u,tipo,tile):
         if tile!=pos and not (tipo=='Mina' and terreno=='Montanha' and
                               max(abs(x-u.x),abs(y-u.y))==1):
             return False,'Requer unidade no local; minas em montanhas podem ser adjacentes.'
+        if tile!=pos and tile not in jogador.visivel:
+            return False,'A montanha precisa estar visível.'
     cidade=jogo.cidade_dona_tile(x,y)
     if cidade is None or cidade.dono_id!=jogador.id:
         return False,'Requer território próprio.'

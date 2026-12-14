@@ -71,3 +71,10 @@ class TestTerritory(unittest.TestCase):
         self.assertTrue(self.w.tem_estrada(1,1))
         self.assertEqual(self.w.melhoria_em(1,1),'Fazenda')
         self.assertEqual(self.u.melhorias_restantes,1)
+
+    def test_montanha_nao_visivel(self):
+        self.j.tecnologias.add('Metalurgia')
+        self.j.visivel.discard((2,1))
+        self.assertFalse(territory.executar(self.g,self.j,self.u,'Mina',(2,1))[0])
+        self.assertIsNone(self.w.melhoria_em(2,1))
+        self.assertEqual(self.u.melhorias_restantes,3)
