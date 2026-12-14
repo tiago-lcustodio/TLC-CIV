@@ -29,6 +29,10 @@ def desenhar(jogo):
     botao(pygame.Rect(caixa.right-48,caixa.y+12,30,30),'X','fechar')
     outro=jogo.jogador_por_uid(jogo.dip_foco) if jogo.dip_foco else None
     if outro and diplomacy.conhecidos(j,outro):
+        if altura<430 or largura<340:
+            txt('Amplie a janela para negociar.',caixa.y+70)
+            botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
+            return
         txt(outro.nome if outro.tipo=='cidade_estado' else outro.civilizacao,caixa.y+62,jogo.fonte_grande)
         txt(f'Líder: {outro.lider_nome or "—"}',caixa.y+99)
         humor=outro.humor_com(j.uid)

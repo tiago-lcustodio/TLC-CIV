@@ -54,6 +54,7 @@ def deslocar(jogo,jogador,u,alvo,pais):
         rota.append(p)
         p=pais[p]
     rota.reverse()
+    rota=diplomacy.limitar_rota(jogo,jogador,(u.x,u.y),rota)
     if not rota: return False
     u.definir_rota(rota)
     passos=u.mover_ate_esgotar(lambda a,b:jogo.mundo.custo_movimento(a,b,u.dominio))

@@ -902,6 +902,7 @@ class Jogo:
             rota=[destino]
         else:
             rota = self.mundo.caminho(origem, destino, unidade.dominio, bloqueados=bloqueados)
+        rota=diplomacy.limitar_rota(self,self.jogador_por_id(unidade.dono_id),origem,rota)
         if not rota and destino != origem: return False
         unidade.definir_rota(rota)
         unidade.mover_ate_esgotar(lambda origem, destino: self.mundo.custo_movimento(origem, destino, unidade.dominio))

@@ -119,6 +119,20 @@ def bloqueios_fronteira(jogo,jogador,origem=None):
     return bloqueados
 
 
+def limitar_rota(jogo,jogador,origem,rota):
+    """Uma ordem de vários passos também não pode reentrar após sair."""
+    fechados=bloqueios_fronteira(jogo,jogador)
+    permitidos=fechados-bloqueios_fronteira(jogo,jogador,origem)
+    saida=[]
+    for p in rota:
+        if p in fechados and p not in permitidos:
+            break
+        saida.append(p)
+        if p not in permitidos:
+            permitidos.clear()
+    return saida
+
+
 def processar_cpu(jogo):
     # Negociações automáticas somente entre CPUs; não aceitam acordos em nome do humano.
     povos=sorted((j for j in jogo.jogadores if not j.humano and j.tipo!='barbaro'),key=lambda j:j.uid)

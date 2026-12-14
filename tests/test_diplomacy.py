@@ -82,3 +82,8 @@ class TestDiplomacy(unittest.TestCase):
         d.alterar_humor(self.b,self.a,20)
         d.processar_cpu(self.g)
         self.assertFalse(d.fronteiras_abertas(self.a,self.b))
+
+    def test_rota_nao_reentra_em_fronteira_fechada(self):
+        self.b.cidades=[SimpleNamespace(dono_id=1,tiles={(2,2),(2,3)})]
+        self.g.cidades=self.b.cidades
+        self.assertEqual(d.limitar_rota(self.g,self.a,(2,2),[(1,2),(2,3)]),[(1,2)])
