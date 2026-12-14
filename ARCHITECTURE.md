@@ -1,0 +1,35 @@
+# Arquitetura e padrões
+
+## Módulos atuais
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| main.py / menu.py | Inicialização, janela e configuração |
+| game.py | Orquestração, estado, turnos, ações e interface |
+| world.py | Mapa, hidrografia, terrenos e caminhos |
+| entities.py / players.py | Entidades e estado das civilizações |
+| data.py / catalog.py | Definições de conteúdo e consultas |
+| requirements.py / modifiers.py | Requisitos e efeitos |
+| events.py / ids.py / timeline.py | Eventos, identificadores e calendário |
+| ai.py | Controladores de IA |
+| savegame.py | Persistência JSON versionada |
+| ui_text.py | Quebra de texto, sem dependência do Pygame |
+| tests/ | Testes automatizados do núcleo |
+
+## Refatoração incremental
+
+Não dividir arquivos apenas por contagem de linhas. Separar por responsabilidade e preservar APIs existentes. Priorizar: helpers de UI e renderização de mapa/painéis; orquestração dos turnos; economia e produção; motor de pesquisa; regras de ações compartilhadas entre humano e IA. Separar hidrografia de world.py apenas se houver benefício concreto e testes. Novos módulos sugeridos: turn_manager.py, economy.py, research.py, combat.py, diplomacy.py, trade.py e victory.py. Nomes e fronteiras são propostas, não módulos já implementados.
+
+Evitar dependências de Pygame nos novos motores de regras; a interface solicita ações e apresenta resultados. O orquestrador mantém o processamento incremental da IA, evitando travar a janela. Separar estado, validação de ações e efeitos sem duplicar estado. Não criar dependências circulares.
+
+## Dados e persistência
+
+O catálogo centraliza dados de unidades, construções, melhorias e tecnologias. Usar IDs consistentes, requisitos declarativos, tags, modificadores com escopo, custo, era e regras de obsolescência. Não renomear IDs persistidos sem migração; quando alterar o schema de save, definir defaults, compatibilidade e testes. O formato atual é 3.
+
+## Testes e fluxo
+
+Commits pequenos por responsabilidade. Refatorações não devem mudar regras; alterações de mecânica em commits separados. Executar compilação e unittest; validar manualmente menu, nova partida, turnos, IA, fundação, produção, exploração, save/load, encerramento e legibilidade. Mais adiante: testes de integração e simulação headless. Usar dev para desenvolvimento e main após aprovação.
+
+## Padronização
+
+UTF-8, nomes de código em português compatíveis com o legado, arquivos snake_case, classes PascalCase, constantes maiúsculas; docstrings para contratos e comentários para decisões não evidentes. Preferir funções pequenas quando isso melhora clareza, não metas arbitrárias de linhas. Não introduzir dependências sem justificar.

@@ -15,6 +15,7 @@ from events import (GerenciadorEventos, ON_TURN_START, ON_TURN_END, ON_CITY_FOUN
 from requirements import MotorRequisitos
 from savegame import salvar_jogo, ler_save, ARQUIVO_SAVE_PADRAO
 from catalog import manutencao_ouro
+from ui_text import quebrar_texto
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -1386,37 +1387,7 @@ class Jogo:
         surf=self.fonte_pequena.render(texto,True,(245,245,245) if ativo else (135,135,135)); self.tela.blit(surf,surf.get_rect(center=rect.center))
 
     def quebrar_texto(self, texto, fonte, largura_max):
-        # Quebra texto pela largura real renderizada, preservando linhas manuais.
-        if texto is None:
-            return ['']
-        resultado=[]
-        for paragrafo in str(texto).split('\n'):
-            if paragrafo == '':
-                resultado.append('')
-                continue
-            palavras=paragrafo.split(' ')
-            linha=''
-            for palavra in palavras:
-                teste=palavra if not linha else linha+' '+palavra
-                if fonte.size(teste)[0] <= largura_max:
-                    linha=teste
-                else:
-                    if linha:
-                        resultado.append(linha)
-                    if fonte.size(palavra)[0] > largura_max:
-                        parte=''
-                        for ch in palavra:
-                            t=parte+ch
-                            if parte and fonte.size(t)[0] > largura_max:
-                                resultado.append(parte); parte=ch
-                            else:
-                                parte=t
-                        linha=parte
-                    else:
-                        linha=palavra
-            if linha:
-                resultado.append(linha)
-        return resultado or ['']
+        return quebrar_texto(texto, fonte, largura_max)
 
     def desenhar_texto_quebrado(self, texto, fonte, cor, x, y, largura_max, entrelinha=3, limite_y=None):
         # Desenha texto com wrap e devolve a próxima coordenada Y.

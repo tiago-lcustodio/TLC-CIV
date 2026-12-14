@@ -1,0 +1,29 @@
+# Roadmap — TLC-CIV Alpha 0.50
+
+Princípio: completude antes de complexidade. Os intervalos abaixo são marcos indicativos, não prazos.
+
+| Versão | Entrega |
+| --- | --- |
+| 0.22 | Recuperação, documentação, ambiente, testes e refatoração conservadora |
+| 0.23 | Economia, produção, rendimentos e turnos; regras de déficit e manutenção |
+| 0.24 | Motor de pesquisa, pré-requisitos, desbloqueios e modificadores |
+| 0.25 | Interface da árvore tecnológica |
+| 0.26–0.27 | Conteúdo e IA básica da Era Antiga |
+| 0.28–0.30 | Combate, diplomacia, guerra, captura e paz |
+| 0.31–0.34 | Comércio, políticas, governo e religião básicos |
+| 0.35–0.39 | Partida experimental completa na Era Antiga; pontuação, vitória e derrota |
+| 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
+| 0.46–0.49 | Integração, desempenho, interface, testes e correções |
+| 0.50 | Alpha jogável do início ao fim |
+
+## Regras de entrega
+
+Cada mecânica nova inclui sua interface, IA básica quando aplicável, persistência, testes e documentação. O humano e a IA devem usar as mesmas regras. Testar partidas de seed conhecida, salvar e carregar e validar regressões. Criar modo de simulação sem interface de forma incremental.
+
+## Critério de aceitação da Alpha
+
+Partidas completas com IA, expansão urbana, pesquisa, desbloqueios, combate terrestre e naval, guerra e paz, comércio, governo e religião básicos, oito eras, save/load, vitória ou derrota e interface legível. Primeiro comprovar o ciclo na Era Antiga; depois expandir o conteúdo.
+
+## Pós-Alpha
+
+IA estratégica, personalidades, balanceamento fino, bônus exclusivos, aprofundamento de sistemas e refinamento visual.
