@@ -5,7 +5,7 @@
 - Resistência urbana escalada por população e muralha; ataque de unidades terrestres, guarnição prioritária, arqueiro reduz até 1 PV, corpo a corpo sobrevivente captura. Reparos após turno sem ataques.
 - Transferência preserva identidade, território, edifícios e melhorias; redefine capitais, cancela produção antiga e aplica ocupação de cinco turnos, redução de felicidade e reinício de lealdade. Durante ocupação produção/lealdade zeradas e rendimentos econômicos pela metade.
 - IA aproxima-se de cidades inimigas visíveis e usa o mesmo motor de cerco. Indicadores de resistência e ocupação no mapa e na cidade. Save 4 com campos opcionais. Sem vitória por conquista ainda.
-- Testes novos cadastrados; execução e homologação pendentes.
+- Nove testes novos cadastrados, incluindo rendimentos de ocupação e perda da última capital; execução e homologação pendentes.
 
 ## 0.32 — guerra e paz (homologada em main)
 

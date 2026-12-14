@@ -5,6 +5,7 @@ from entities import Unidade, Cidade
 from events import GerenciadorEventos, ON_CITY_CAPTURED
 import diplomacy
 import siege
+import economy
 
 
 class TestSiege(unittest.TestCase):
@@ -107,3 +108,31 @@ class TestSiege(unittest.TestCase):
         self.c.dano_cerco=99
         self.assertTrue(siege.atacar_cidade_ia(self.g,self.a,self.u))
         self.assertEqual(self.c.dono_id,0)
+
+    def test_ocupacao_bloqueia_producao_e_reduz_rendimento(self):
+        self.guerra()
+        self.c.dano_cerco=99
+        self.assertTrue(siege.executar(self.g,self.u,self.c)[0])
+        self.g.mundo.rendimentos_base_tile=lambda x,y:{'alimento':4,'producao':4,'ouro':4,'ciencia':4,'fe':4}
+        self.g.mundo.tile_adjacente_rio=lambda x,y:False
+        self.g.mundo.melhoria_em=lambda x,y:None
+        self.g.territorio_cidade=lambda c:c.tiles_territorio
+        self.g.cidade_conectada_capital=lambda c:False
+        self.g.modificadores_cidade=lambda c:[]
+        self.assertFalse(self.c.iniciar_producao('unidade','Guerreiro',self.a,2,self.g)[0])
+        ocupado,_=economy.detalhamento_rendimentos_cidade(self.g,self.c)
+        self.g.turno=25
+        normal,_=economy.detalhamento_rendimentos_cidade(self.g,self.c)
+        self.assertEqual(ocupado['producao'],0)
+        self.assertEqual(ocupado['lealdade'],0)
+        for chave in ('alimento','ouro','ciencia','fe'):
+            self.assertEqual(ocupado[chave],normal[chave]//2)
+        self.assertTrue(self.c.iniciar_producao('unidade','Guerreiro',self.a,2,self.g)[0])
+
+    def test_capital_sem_cidades_restantes(self):
+        self.guerra()
+        self.c.dano_cerco=99
+        self.assertTrue(siege.executar(self.g,self.u,self.c)[0])
+        self.assertFalse(self.b.cidades)
+        self.assertIsNone(self.b.capital_id)
+        self.assertEqual(self.a.capital_id,self.c.id)
