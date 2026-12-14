@@ -22,6 +22,7 @@ import research
 import tech_ui
 from assets import GerenciadorAssets
 import visual
+import city_production_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -1506,6 +1507,7 @@ class Jogo:
         if cidade.dono_id!=0:
             self.mensagem=f'{cidade.nome} pertence a {self.jogador_por_id(cidade.dono_id).civilizacao}. Diplomacia/conquista virá depois.'; return
         self.selecionar_unidade(None); self.cidade_modal=cidade; self.modal='cidade'; self.menu_aberto=None
+        city_production_ui.abrir(self)
 
     def desenhar_modal_nome(self):
         caixa=pygame.Rect(self.largura_tela//2-230,self.altura_tela//2-105,460,210); pygame.draw.rect(self.tela,(50,54,61),caixa,border_radius=10)
@@ -1564,26 +1566,7 @@ class Jogo:
         yinfo=self.desenhar_texto_quebrado(prod,self.fonte_pequena,(220,220,220),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+225)
 
         x=caixa.x+25; y=max(caixa.y+225,yinfo+8)
-        self.tela.blit(self.fonte_negrito.render('Construir Unidades',True,(240,240,240)),(x,y)); livre=c.producao_nome is None and not c.em_revolta
-        self.rect_producoes={}; yy=y+28
-        for nome in UNIDADES:
-            dados=UNIDADES[nome]; ok_req,_=MotorRequisitos.verificar_item('unidade',nome,self.jogador_humano,self,c); ativo=livre and ok_req
-            if nome=='Colono': ativo=ativo and c.populacao>=dados.get('populacao_min',0)
-            turnos=economy.estimar_turnos(dados['custo_producao'],0,r['producao'])
-            rect=pygame.Rect(x,yy,280,32); self.rect_producoes[('unidade',nome)]=rect
-            rotulo=f'{nome} — {turnos} turno(s)' if turnos is not None else f'{nome} — sem produção'
-            if not ok_req:
-                rotulo=f'{nome} — bloqueado'
-            visual.botao_item(self,rect,rotulo,ativo,'unidade',nome); yy+=37
-        yy+=8; self.tela.blit(self.fonte_negrito.render('Construir Construções',True,(240,240,240)),(x,yy)); yy+=27
-        for nome in CONSTRUCOES:
-            dados=CONSTRUCOES[nome]; ok_req,_=MotorRequisitos.verificar_item('construcao',nome,self.jogador_humano,self,c); ativo=livre and nome not in c.construcoes and ok_req
-            turnos=economy.estimar_turnos(dados['custo_producao'],0,r['producao'])
-            rect=pygame.Rect(x,yy,280,32); self.rect_producoes[('construcao',nome)]=rect
-            rotulo=f'{nome} — {turnos} turno(s)' if turnos is not None else f'{nome} — sem produção'
-            if not ok_req:
-                rotulo=f'{nome} — bloqueado'
-            visual.botao_item(self,rect,rotulo,ativo,'construcao',nome); yy+=37
+        city_production_ui.desenhar(self,c,caixa,x,y,r['producao'])
 
         dx=caixa.x+min(525,caixa.width//2+45); largura_dir=caixa.right-dx-25
         self.tela.blit(self.fonte_negrito.render('Construções existentes',True,(240,240,240)),(dx,y)); yy2=y+28
@@ -1983,11 +1966,7 @@ class Jogo:
                 elif self.rect_cancelar_nome.collidepoint(e.pos): self.modal=None
             return
         if self.modal=='cidade':
-            if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE: self.modal=None; self.cidade_modal=None
-            elif e.type==pygame.MOUSEBUTTONDOWN and e.button==1:
-                if self.rect_fechar_cidade.collidepoint(e.pos): self.modal=None; self.cidade_modal=None; return
-                for chave,rect in self.rect_producoes.items():
-                    if rect.collidepoint(e.pos): self.iniciar_producao(*chave); return
+            city_production_ui.tratar_evento(self,e)
             return
         if self.modal=='ajuda':
             fechar=(e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE) or (e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and self.rect_fechar_ajuda.collidepoint(e.pos))
@@ -2119,7 +2098,7 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.26',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.27',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])

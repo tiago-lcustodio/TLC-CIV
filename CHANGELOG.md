@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.26 — fundação visual (em homologação)
+## 0.27 — conteúdo da Era Antiga I (em homologação)
+
+- Cinco tecnologias novas: Reconhecimento, Cerâmica, Arco e Flecha, Metalurgia e Comércio. Custos e dependências anteriores preservados.
+- Três unidades novas: Batedor, Lanceiro e Arqueiro. Movimento, produção e atributos-base integrados; combate virá posteriormente.
+- Quatro edifícios: Celeiro (+2 alimento), Oficina (+1 produção), Biblioteca (+2 ciência) e Mercado (+2 ouro), com efeitos locais por turno. Mercado ainda não cria rotas comerciais.
+- Lista de produção paginada com categorias e motivo de bloqueio. IA continua usando catálogo e validação compartilhados.
+- Doze ilustrações adicionadas ao atlas, agora com 49 sprites. Save 4 preservado. Cinco testes de conteúdo adicionados; testes dependentes do tamanho do catálogo atualizados. Execução da suíte e homologação gráfica pendentes.
+
+## 0.26 — fundação visual (homologada em main)
 
 - Atlas original com 37 ilustrações, SVG editável, PNG com transparência e manifesto JSON. Seis terrenos, quatro unidades, cidade, capital, acampamento, cinco recursos naturais, quatro melhorias, dois edifícios, sete indicadores e seis tecnologias.
 - Gerenciador de assets carrega atlas uma vez, redimensiona e armazena sprites no cache; representação anterior como fallback.

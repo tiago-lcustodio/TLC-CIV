@@ -146,6 +146,9 @@ UNIDADES = {
         'obsolescencia': {'substituido_por': None, 'tecnologia': None},
         'transporta_dominios': ['terra'],
     },
+    "Batedor": {"nome":"Batedor","sigla":"BD","letra":"B","marcador":"B*","icone":"B","movimento":2,"dominio":"terra","custo_producao":8,"tecnologia":"Reconhecimento","era":"Antiga","requisitos":[],"populacao_min":0,"consome_populacao":0,"melhorias_max":0,"capacidade_transporte":0,"forca":3,"defesa":4,"vida_max":100,"alcance":0,"classe":"reconhecimento","tags":["militar","terrestre","reconhecimento","antiga"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None}},
+    "Lanceiro": {"nome":"Lanceiro","sigla":"LA","letra":"L","marcador":"L*","icone":"L","movimento":1,"dominio":"terra","custo_producao":18,"tecnologia":"Metalurgia","era":"Antiga","requisitos":[],"populacao_min":0,"consome_populacao":0,"melhorias_max":0,"capacidade_transporte":0,"forca":14,"defesa":12,"vida_max":100,"alcance":1,"classe":"corpo_a_corpo","tags":["militar","terrestre","corpo_a_corpo","antiga"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None}},
+    "Arqueiro": {"nome":"Arqueiro","sigla":"AR","letra":"A","marcador":"A*","icone":"A","movimento":1,"dominio":"terra","custo_producao":18,"tecnologia":"Arco e Flecha","era":"Antiga","requisitos":[],"populacao_min":0,"consome_populacao":0,"melhorias_max":0,"capacidade_transporte":0,"forca":12,"defesa":5,"vida_max":100,"alcance":2,"classe":"distancia","tags":["militar","terrestre","distancia","antiga"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None}},
 }
 
 CONSTRUCOES = {
@@ -164,6 +167,10 @@ CONSTRUCOES = {
         'tags': ['defesa', 'cidade', 'antiga'], 'manutencao_ouro': 0,
         'obsolescencia': {'substituido_por': None, 'tecnologia': None}, 'modificadores': [],
     },
+    "Celeiro": {"nome":"Celeiro","sigla":"CE","custo_producao":16,"tecnologia":"Cerâmica","era":"Antiga","requisitos":[],"tags":["cidade","antiga","alimento"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"alimento_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
+    "Oficina": {"nome":"Oficina","sigla":"OF","custo_producao":20,"tecnologia":"Metalurgia","era":"Antiga","requisitos":[],"tags":["cidade","antiga","producao"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"producao_por_turno","operacao":"somar","valor":1,"escopo":"cidade","duracao":None}]},
+    "Biblioteca": {"nome":"Biblioteca","sigla":"BI","custo_producao":24,"tecnologia":"Escrita","era":"Antiga","requisitos":[],"tags":["cidade","antiga","ciencia"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"ciencia_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
+    "Mercado": {"nome":"Mercado","sigla":"ME","custo_producao":22,"tecnologia":"Comércio","era":"Antiga","requisitos":[],"tags":["cidade","antiga","ouro"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"ouro_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
 }
 
 TECNOLOGIAS = {
@@ -173,7 +180,7 @@ TECNOLOGIAS = {
         'desbloqueia_construcoes': [], 'desbloqueios': [], 'requisitos': [], 'modificadores': [],
         'tags': ['inicial'],
     },
-    # Catálogo provisório para validar o motor.
+    # Núcleo da Era Antiga; custos iniciais sujeitos a balanceamento.
     'Agricultura': {
         'nome': 'Agricultura', 'era': 'Antiga', 'pre_requisitos': ['Conhecimento Inicial'],
         'custo_ciencia': 6, 'tags': ['agricultura'],
@@ -189,7 +196,7 @@ TECNOLOGIAS = {
     },
     'Escrita': {
         'nome': 'Escrita', 'era': 'Antiga', 'pre_requisitos': ['Agricultura', 'Cerimonial'],
-        'custo_ciencia': 12, 'tags': ['ciencia'],
+        'custo_ciencia': 12, 'tags': ['ciencia'], 'desbloqueia_construcoes': ['Biblioteca'],
         'modificadores': [{'atributo': 'ciencia_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
     },
     'Organização Cívica': {
@@ -197,6 +204,11 @@ TECNOLOGIAS = {
         'custo_ciencia': 18, 'tags': ['governo'],
         'modificadores': [{'atributo': 'ouro_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
     },
+    "Reconhecimento": {"nome":"Reconhecimento","era":"Antiga","pre_requisitos":["Conhecimento Inicial"],"custo_ciencia":6,"desbloqueia_unidades":["Batedor"],"tags":["antiga"]},
+    "Cerâmica": {"nome":"Cerâmica","era":"Antiga","pre_requisitos":["Agricultura"],"custo_ciencia":10,"desbloqueia_construcoes":["Celeiro"],"tags":["antiga"]},
+    "Arco e Flecha": {"nome":"Arco e Flecha","era":"Antiga","pre_requisitos":["Reconhecimento"],"custo_ciencia":10,"desbloqueia_unidades":["Arqueiro"],"tags":["antiga"]},
+    "Metalurgia": {"nome":"Metalurgia","era":"Antiga","pre_requisitos":["Cerâmica"],"custo_ciencia":14,"desbloqueios":[{"tipo":"unidade","id":"Lanceiro"},{"tipo":"construcao","id":"Oficina"}],"tags":["antiga"]},
+    "Comércio": {"nome":"Comércio","era":"Antiga","pre_requisitos":["Escrita"],"custo_ciencia":14,"desbloqueia_construcoes":["Mercado"],"tags":["antiga"]},
 }
 
 POLITICAS = {}

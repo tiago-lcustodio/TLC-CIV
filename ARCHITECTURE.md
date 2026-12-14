@@ -19,6 +19,7 @@
 | tech_layout.py | Layout determinístico do grafo de tecnologias, sem Pygame |
 | tech_ui.py | Renderização e interação da árvore tecnológica |
 | assets.py | Atlas, fallback e cache de sprites |
+| city_production_ui.py | Produção urbana paginada e motivos de bloqueio |
 | visual.py | Indicadores e botões com arte |
 | art/ | SVG fonte, PNG e manifesto de regiões |
 | ui_text.py | Quebra de texto, sem dependência do Pygame |
@@ -57,3 +58,7 @@ tech_layout.gerar_layout valida o catálogo, agrupa tecnologias por era e nível
 ### Fundação visual v0.26
 
 O atlas é local e independente do catálogo de regras. GerenciadorAssets resolve categoria/nome via manifesto, recorta o PNG, redimensiona com smoothscale e guarda o resultado por chave, dimensão e estado de escurecimento. A névoa continua determinada por explorado/visível; o renderizador não revela novas informações. As cores das civilizações e áreas de clique não mudam. Novos conteúdos podem funcionar mesmo sem ilustração, usando o fallback. SVG original é a fonte de edição; o PNG pode ser regenerado por CairoSVG opcional em desenvolvimento. Não há dependência gráfica adicional em execução.
+
+### Expansão de catálogo v0.27
+
+As novas unidades reutilizam domínio, atributos e regras de produção existentes. Os edifícios usam modificadores locais de rendimento. A interface urbana separa categorias e pagina segundo a altura disponível; não altera as regras de produção. Os sprites novos seguem o manifesto categoria/nome. Testes de layout e pesquisa usam o catálogo dinâmico, não números fixos de nós ou descobertas.

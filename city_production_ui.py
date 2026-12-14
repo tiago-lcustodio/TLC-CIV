@@ -1,0 +1,88 @@
+"""Lista paginada de produção urbana, independente do tamanho do catálogo."""
+import pygame
+from data import UNIDADES, CONSTRUCOES
+from requirements import MotorRequisitos
+from economy import estimar_turnos
+import visual
+
+
+def abrir(jogo):
+    jogo.producao_categoria='unidade'
+    jogo.producao_pagina=0
+    jogo.producao_acoes=[]
+    jogo.producao_mensagem=''
+
+
+def desenhar(jogo,cidade,caixa,x,y,taxa):
+    largura=max(1,min(280,caixa.width//2-45))
+    jogo.producao_acoes=[]
+    categoria=getattr(jogo,'producao_categoria','unidade')
+    catalogo=UNIDADES if categoria=='unidade' else CONSTRUCOES
+    nomes=list(catalogo)
+    for i,(cat,rotulo) in enumerate([('unidade','Unidades'),('construcao','Edifícios')]):
+        rect=pygame.Rect(x+i*(largura//2),y,largura//2-3,27)
+        jogo.botao(rect,rotulo,True,(86,105,126) if cat==categoria else None)
+        jogo.producao_acoes.append((rect,'categoria',cat))
+    # Espaço inferior reservado aos controles e ao motivo de bloqueio.
+    linhas=max(0,(caixa.bottom-y-100)//34)
+    if linhas==0:
+        return
+    ultima=max(0,(len(nomes)-1)//linhas)
+    pagina=min(ultima,max(0,jogo.producao_pagina))
+    jogo.producao_pagina=pagina
+    livre=cidade.producao_nome is None and not cidade.em_revolta
+    for i,nome in enumerate(nomes[pagina*linhas:(pagina+1)*linhas]):
+        dados=catalogo[nome]
+        ok,motivo=MotorRequisitos.verificar_item(categoria,nome,jogo.jogador_humano,jogo,cidade)
+        if categoria=='construcao' and nome in cidade.construcoes:
+            ok,motivo=False,'Já construído.'
+        if cidade.populacao<dados.get('populacao_min',0):
+            ok,motivo=False,'População insuficiente.'
+        if not livre:
+            ok,motivo=False,'Cidade em revolta.' if cidade.em_revolta else 'Produção em andamento.'
+        eta=estimar_turnos(dados['custo_producao'],0,taxa)
+        label=f'{nome} — {eta}t' if ok and eta is not None else f'{nome} — sem produção' if ok else f'{nome} — bloqueado'
+        rect=pygame.Rect(x,y+32+i*34,largura,30)
+        visual.botao_item(jogo,rect,label,ok,categoria,nome)
+        jogo.producao_acoes.append((rect,'item',(categoria,nome,ok,motivo)))
+    by=caixa.bottom-62
+    for dx,label,passo,ativo in [(0,'<',-1,pagina>0),(largura-35,'>',1,pagina<ultima)]:
+        rect=pygame.Rect(x+dx,by,35,25)
+        jogo.botao(rect,label,ativo)
+        if ativo:
+            jogo.producao_acoes.append((rect,'pagina',passo))
+    surf=jogo.fonte_pequena.render(f'{pagina+1}/{ultima+1}',True,(225,225,225))
+    jogo.tela.blit(surf,surf.get_rect(center=(x+largura//2,by+12)))
+    jogo.desenhar_texto_quebrado(getattr(jogo,'producao_mensagem',''),jogo.fonte_pequena,
+                               (240,210,150),x,caixa.bottom-33,largura,0,caixa.bottom-5)
+
+
+def tratar_evento(jogo,e):
+    if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
+        jogo.modal=None; jogo.cidade_modal=None
+        return
+    if e.type==pygame.MOUSEWHEEL:
+        jogo.producao_pagina=max(0,jogo.producao_pagina-e.y)
+        return
+    if e.type!=pygame.MOUSEBUTTONDOWN or e.button!=1:
+        return
+    if jogo.rect_fechar_cidade.collidepoint(e.pos):
+        jogo.modal=None; jogo.cidade_modal=None
+        return
+    for rect,acao,valor in getattr(jogo,'producao_acoes',[]):
+        if not rect.collidepoint(e.pos):
+            continue
+        if acao=='categoria':
+            jogo.producao_categoria=valor
+            jogo.producao_pagina=0
+            jogo.producao_mensagem=''
+        elif acao=='pagina':
+            jogo.producao_pagina=max(0,jogo.producao_pagina+valor)
+        else:
+            categoria,nome,ok,motivo=valor
+            if ok:
+                jogo.iniciar_producao(categoria,nome)
+                jogo.producao_mensagem=jogo.mensagem
+            else:
+                jogo.producao_mensagem=motivo
+        return

@@ -27,7 +27,7 @@ class TestAtlas(unittest.TestCase):
                          for v in lista if v.get('nome'))
         esperados.update(['cidade/Comum', 'cidade/Capital', 'cidade/Acampamento'])
         self.assertFalse(esperados-self.items.keys())
-        self.assertGreaterEqual(len(self.items),37)
+        self.assertGreaterEqual(len(self.items),49)
 
     def test_regioes_atlas(self):
         tamanho=self.manifesto['celula']

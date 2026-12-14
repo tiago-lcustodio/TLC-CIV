@@ -94,12 +94,14 @@ class TestResearch(unittest.TestCase):
 
     def test_ia(self):
         self.j.humano = False
-        self.j.ciencia = 100
+        custo = sum(d['custo_ciencia'] for n,d in TECNOLOGIAS.items() if n not in self.j.tecnologias)
+        quantidade = len(TECNOLOGIAS)-len(self.j.tecnologias)
+        self.j.ciencia = custo + 48
         concluidas = []
-        for turno in range(1, 6):
+        for turno in range(1, quantidade+1):
             self.assertIsNotNone(research.escolher_ia(self.j))
             concluidas.append(research.processar(self.j, turno))
-        self.assertEqual(len(set(concluidas)), 5)
+        self.assertEqual(len(set(concluidas)), quantidade)
         self.assertEqual(self.j.era, 'Clássica')
         self.assertEqual(self.j.ciencia, 48)
         self.assertIsNone(research.escolher_ia(self.j))

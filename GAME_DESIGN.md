@@ -38,3 +38,7 @@ A pesquisa é inspecionada por cartões organizados em eras e ligados por pré-r
 ## Identidade visual v0.26
 
 Estética vetorial plana, contornos escuros, cores naturais pouco saturadas e indicadores de propriedade com as cores já existentes. Tiles quadrados de 34 px; recursos naturais no canto superior direito, melhorias no inferior esquerdo, unidades e cidades ao centro; unidades sobre cidades usam marcador menor. Capitais com bandeira. A arte não muda movimentos, terreno, regras de visibilidade, produção ou pesquisa. Novos itens devem receber ilustração coerente com a família correspondente; refinamento visual adicional fica para 0.46–0.49.
+
+## Conteúdo da Era Antiga v0.27
+
+Reconhecimento (6 ciência, requer Conhecimento Inicial) libera Batedor (8 produção, 2 movimento); Cerâmica (10, Agricultura) libera Celeiro (16 produção, +2 alimento); Arco e Flecha (10, Reconhecimento) libera Arqueiro (18 produção, alcance 2 preparado); Metalurgia (14, Cerâmica) libera Lanceiro (18 produção) e Oficina (20 produção, +1 produção); Comércio (14, Escrita) libera Mercado (22 produção, +2 ouro). Escrita passa também a liberar Biblioteca (24 produção, +2 ciência). As demais regras e custos permanecem. Os atributos militares não representam combate funcional ainda. Organização Cívica mantém seus pré-requisitos anteriores para preservar saves; revisão do avanço de era fica para a expansão de conteúdo posterior. Valores de balanceamento provisórios.

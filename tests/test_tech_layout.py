@@ -1,14 +1,14 @@
 import unittest
 
 from data import TECNOLOGIAS
-from tech_layout import gerar_layout, limitar_scroll, centralizar_no
+from tech_layout import gerar_layout, limitar_scroll, centralizar_no, dependencias
 
 
 class TestTechLayout(unittest.TestCase):
     def test_catalogo_real(self):
         a = gerar_layout(TECNOLOGIAS)
         self.assertEqual(set(a['nos']), set(TECNOLOGIAS))
-        self.assertEqual(len(a['arestas']), 7)
+        self.assertEqual(len(a['arestas']), sum(len(dependencias(d)) for d in TECNOLOGIAS.values()))
         self.assertEqual(a, gerar_layout(TECNOLOGIAS))
         for origem, destino, pontos in a['arestas']:
             ox, oy, ow, oh = a['nos'][origem]

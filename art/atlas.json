@@ -1,7 +1,7 @@
 {
   "celula": 64,
   "colunas": 8,
-  "linhas": 5,
+  "linhas": 7,
   "items": {
     "terreno/Grama": [
       0,
@@ -222,6 +222,78 @@
     "tecnologia/Organização Cívica": [
       256,
       256,
+      64,
+      64
+    ],
+    "unidade/Batedor": [
+      320,
+      256,
+      64,
+      64
+    ],
+    "unidade/Lanceiro": [
+      384,
+      256,
+      64,
+      64
+    ],
+    "unidade/Arqueiro": [
+      448,
+      256,
+      64,
+      64
+    ],
+    "construcao/Celeiro": [
+      0,
+      320,
+      64,
+      64
+    ],
+    "construcao/Oficina": [
+      64,
+      320,
+      64,
+      64
+    ],
+    "construcao/Biblioteca": [
+      128,
+      320,
+      64,
+      64
+    ],
+    "construcao/Mercado": [
+      192,
+      320,
+      64,
+      64
+    ],
+    "tecnologia/Reconhecimento": [
+      256,
+      320,
+      64,
+      64
+    ],
+    "tecnologia/Cerâmica": [
+      320,
+      320,
+      64,
+      64
+    ],
+    "tecnologia/Arco e Flecha": [
+      384,
+      320,
+      64,
+      64
+    ],
+    "tecnologia/Metalurgia": [
+      448,
+      320,
+      64,
+      64
+    ],
+    "tecnologia/Comércio": [
+      0,
+      384,
       64,
       64
     ]
