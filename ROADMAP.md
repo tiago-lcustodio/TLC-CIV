@@ -4,8 +4,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 
 | Versão | Entrega |
 | --- | --- |
-| 0.22 | Recuperação, documentação, ambiente, testes e refatoração conservadora |
-| 0.23 | Economia, produção, rendimentos e turnos; regras de déficit e manutenção |
+| 0.22 (homologada) | Recuperação, documentação, ambiente, testes e refatoração conservadora |
+| 0.23 (em homologação) | Economia, produção, rendimentos e turnos; regras de déficit e manutenção |
 | 0.24 | Motor de pesquisa, pré-requisitos, desbloqueios e modificadores |
 | 0.25 | Interface da árvore tecnológica |
 | 0.26–0.27 | Conteúdo e IA básica da Era Antiga |

@@ -63,7 +63,7 @@ class TestCore(unittest.TestCase):
     def test_versoes_save(self):
         with tempfile.TemporaryDirectory() as pasta:
             caminho = Path(pasta) / 'save.json'
-            for versao in (1, 2, SAVE_VERSION):
+            for versao in (1, 2, 3, SAVE_VERSION):
                 caminho.write_text(json.dumps({'save_version': versao}), encoding='utf-8')
                 self.assertEqual(ler_save(caminho)['save_version'], versao)
             caminho.write_text(json.dumps({'save_version': 999}), encoding='utf-8')

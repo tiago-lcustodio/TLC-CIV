@@ -13,6 +13,8 @@
 | events.py / ids.py / timeline.py | Eventos, identificadores e calendário |
 | ai.py | Controladores de IA |
 | savegame.py | Persistência JSON versionada |
+| economy.py | Rendimentos, estimativas de produção, manutenção e saldo líquido |
+| turn_manager.py | Sequência incremental de turnos |
 | ui_text.py | Quebra de texto, sem dependência do Pygame |
 | tests/ | Testes automatizados do núcleo |
 
@@ -24,7 +26,7 @@ Evitar dependências de Pygame nos novos motores de regras; a interface solicita
 
 ## Dados e persistência
 
-O catálogo centraliza dados de unidades, construções, melhorias e tecnologias. Usar IDs consistentes, requisitos declarativos, tags, modificadores com escopo, custo, era e regras de obsolescência. Não renomear IDs persistidos sem migração; quando alterar o schema de save, definir defaults, compatibilidade e testes. O formato atual é 3.
+O catálogo centraliza dados de unidades, construções, melhorias e tecnologias. Usar IDs consistentes, requisitos declarativos, tags, modificadores com escopo, custo, era e regras de obsolescência. Não renomear IDs persistidos sem migração; quando alterar o schema de save, definir defaults, compatibilidade e testes. O formato atual é 4 (leitura das versões 1–3 mantida).
 
 ## Testes e fluxo
 
@@ -33,3 +35,7 @@ Commits pequenos por responsabilidade. Refatorações não devem mudar regras; a
 ## Padronização
 
 UTF-8, nomes de código em português compatíveis com o legado, arquivos snake_case, classes PascalCase, constantes maiúsculas; docstrings para contratos e comentários para decisões não evidentes. Preferir funções pequenas quando isso melhora clareza, não metas arbitrárias de linhas. Não introduzir dependências sem justificar.
+
+### Contrato econômico v0.23
+
+Cada cidade é processada no máximo uma vez por turno global. A taxa de produção é capturada no começo do processamento da cidade; a revolta impede avanço. Pontos investidos são persistidos, sem carregar excedente. A manutenção é capturada antes das ações e descontada no fechamento. O motor de pesquisa futuro consumirá ciência pelo mesmo ciclo, sem duplicar a geração de recursos.

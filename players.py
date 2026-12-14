@@ -85,7 +85,7 @@ class Jogador:
 
     def gastar_recurso_global(self, recurso, valor):
         atual = getattr(self, recurso, 0)
-        if atual < valor:
+        if valor < 0 or atual < valor:
             return False
         setattr(self, recurso, atual - valor)
         return True

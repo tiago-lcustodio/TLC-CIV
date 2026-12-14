@@ -1,0 +1,113 @@
+"""Economia e planejamento de produção, sem dependência gráfica."""
+import math
+from catalog import manutencao_ouro
+from data import CONSTRUCOES, RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE
+from modifiers import MotorModificadores
+
+
+def estimar_turnos(custo, investido, taxa):
+    restante = max(0, custo - investido)
+    return 0 if restante == 0 else (math.ceil(restante / taxa) if taxa > 0 else None)
+
+
+def progresso_legado(custo, total, restantes, taxa):
+    return min(max(0, custo), max(0, total - restantes) * max(1, taxa))
+
+
+def custo_manutencao(jogador):
+    total = sum(manutencao_ouro('unidade', u.tipo) for u in jogador.unidades)
+    for cidade in jogador.cidades:
+        total += sum(manutencao_ouro('construcao', n) for n in cidade.construcoes)
+        total += sum(manutencao_ouro('melhoria', n) for n, x, y in cidade.melhorias
+                     if (x, y) in cidade.tiles_territorio)
+    return total
+
+
+def aplicar_manutencao(jogador, custo):
+    # Déficit fica registrado no tesouro; não há destruição automática de unidades.
+    jogador.ouro -= custo
+
+
+def modificadores_entorno_cidade(self, cidade):
+    contagem = {}
+    for x, y in self.territorio_cidade(cidade):
+        t = self.mundo.terreno(x, y)
+        contagem[t] = contagem.get(t, 0) + 1
+    mods, nomes = [], []
+    for regra in REGRAS_ENTORNO_CIDADE:
+        qtd = sum(contagem.get(t, 0) for t in regra['terrenos'])
+        if qtd >= regra['minimo']:
+            mods.extend(regra.get('modificadores', []))
+            nomes.append(regra['nome'])
+    return mods, nomes
+
+def modificadores_cidade(self, cidade):
+    jogador = self.jogador_por_id(cidade.dono_id)
+    mods = list(jogador.modificadores()) if jogador else []
+    for nome in cidade.construcoes:
+        mods.extend(CONSTRUCOES.get(nome, {}).get('modificadores', []))
+    entorno, _ = self.modificadores_entorno_cidade(cidade)
+    mods.extend(entorno)
+    mods.extend(cidade.modificadores_temporarios)
+    return mods
+
+def detalhamento_rendimentos_cidade(self, cidade):
+    jogador = self.jogador_por_id(cidade.dono_id)
+    valores = dict(RENDIMENTOS_BASE_CIDADE)
+    detalhes = []
+    detalhes.append(('Base da cidade', dict(RENDIMENTOS_BASE_CIDADE)))
+
+    # Somente o tile central é usado automaticamente. Os demais precisam de melhoria.
+    central = self.mundo.rendimentos_base_tile(cidade.x, cidade.y)
+    for recurso, q in central.items():
+        valores[recurso] = valores.get(recurso, 0) + q
+    detalhes.append((f'Tile central: {self.mundo.terreno(cidade.x, cidade.y)}', central))
+
+    if self.mundo.tile_adjacente_rio(cidade.x, cidade.y):
+        valores['alimento'] += 1
+        detalhes.append(('Cidade ribeirinha', {'alimento': 1}))
+
+    for tipo, x, y in cidade.melhorias:
+        if (x, y) not in self.territorio_cidade(cidade):
+            continue
+        bonus, fontes = self.mundo.bonus_melhoria_tile(x, y)
+        for recurso, q in bonus.items():
+            valores[recurso] = valores.get(recurso, 0) + q
+        variante = self.mundo.variante_em(x, y)
+        rotulo = f'{tipo} ({x},{y})'
+        if variante:
+            ativada = tipo in variante.get('melhorias_ativadoras', [])
+            rotulo += f' | {variante["nome"]}: ' + ('ATIVO' if ativada else 'não explorado')
+        detalhes.append((rotulo, bonus))
+
+    if self.cidade_conectada_capital(cidade):
+        valores['ouro'] += 1
+        valores['lealdade'] += 1
+        detalhes.append(('Estrada até a Capital', {'ouro': 1, 'lealdade': 1}))
+
+    mods = self.modificadores_cidade(cidade)
+    finais = {
+        'alimento': MotorModificadores.aplicar(valores['alimento'], 'alimento_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
+        'producao': MotorModificadores.aplicar(valores['producao'], 'producao_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
+        'fe': MotorModificadores.aplicar(valores['fe'], 'fe_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
+        'ciencia': MotorModificadores.aplicar(valores['ciencia'], 'ciencia_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
+        'ouro': MotorModificadores.aplicar(valores['ouro'], 'ouro_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
+        'lealdade': valores.get('lealdade', 1),
+        'felicidade': valores.get('felicidade', 0),
+    }
+    if cidade.em_revolta:
+        finais['producao'] = 0
+    return finais, detalhes
+
+def rendimentos_cidade(self, cidade):
+    return self.detalhamento_rendimentos_cidade(cidade)[0]
+
+def taxas_civilizacao(self, jogador):
+    taxas = {k: 0 for k in ('alimento','producao','ouro','ciencia','fe','lealdade','felicidade')}
+    for cidade in jogador.cidades:
+        r = self.rendimentos_cidade(cidade)
+        for chave in taxas:
+            taxas[chave] += r.get(chave, 0)
+    taxas['ouro'] -= self.custo_manutencao_jogador(jogador)
+    return taxas
+

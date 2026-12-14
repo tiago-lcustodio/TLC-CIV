@@ -16,6 +16,8 @@ from requirements import MotorRequisitos
 from savegame import salvar_jogo, ler_save, ARQUIVO_SAVE_PADRAO
 from catalog import manutencao_ouro
 from ui_text import quebrar_texto
+import economy
+import turn_manager
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -252,13 +254,7 @@ class Jogo:
                 and getattr(u,'origem_acampamento_id',None)==acampamento.id]
 
     def custo_manutencao_jogador(self, jogador):
-        total=0
-        for u in jogador.unidades:
-            total += manutencao_ouro('unidade',u.tipo)
-        for c in jogador.cidades:
-            for nome in c.construcoes:
-                total += manutencao_ouro('construcao',nome)
-        return total
+        return economy.custo_manutencao(jogador)
 
     def jogador_por_id(self, jogador_id):
         return next((j for j in self.jogadores if j.id == jogador_id), None)
@@ -455,6 +451,7 @@ class Jogo:
             c.construcoes=list(cd.get('construcoes',[])); c.producao_tipo=cd.get('producao_tipo'); c.producao_nome=cd.get('producao_nome')
             c.custo_producao_atual=cd.get('custo_producao_atual',0); c.producao_por_turno_inicio=cd.get('producao_por_turno_inicio',0)
             c.turnos_producao_total=cd.get('turnos_producao_total',0); c.turnos_producao_restantes=cd.get('turnos_producao_restantes',0)
+            c.producao_investida=cd.get('producao_investida', economy.progresso_legado(c.custo_producao_atual,c.turnos_producao_total,c.turnos_producao_restantes,c.producao_por_turno_inicio)) if c.producao_nome else 0
             c.populacao=cd.get('populacao',1); c.alimento=cd.get('alimento',0); c.producao=cd.get('producao',0)
             c.lealdade=cd.get('lealdade',0); c.felicidade=cd.get('felicidade',1); c.em_revolta=cd.get('em_revolta',c.felicidade<=-5); c.capital=cd.get('capital',False)
             c.melhorias=[tuple(m) for m in cd.get('melhorias',[])]; c.raio_territorio=cd.get('raio_territorio',1)
@@ -647,84 +644,19 @@ class Jogo:
 
     # ---------- economia / modificadores ----------
     def modificadores_entorno_cidade(self, cidade):
-        contagem = {}
-        for x, y in self.territorio_cidade(cidade):
-            t = self.mundo.terreno(x, y)
-            contagem[t] = contagem.get(t, 0) + 1
-        mods, nomes = [], []
-        for regra in REGRAS_ENTORNO_CIDADE:
-            qtd = sum(contagem.get(t, 0) for t in regra['terrenos'])
-            if qtd >= regra['minimo']:
-                mods.extend(regra.get('modificadores', []))
-                nomes.append(regra['nome'])
-        return mods, nomes
+        return economy.modificadores_entorno_cidade(self, cidade)
 
     def modificadores_cidade(self, cidade):
-        jogador = self.jogador_por_id(cidade.dono_id)
-        mods = list(jogador.modificadores()) if jogador else []
-        for nome in cidade.construcoes:
-            mods.extend(CONSTRUCOES.get(nome, {}).get('modificadores', []))
-        entorno, _ = self.modificadores_entorno_cidade(cidade)
-        mods.extend(entorno)
-        mods.extend(cidade.modificadores_temporarios)
-        return mods
+        return economy.modificadores_cidade(self, cidade)
 
     def detalhamento_rendimentos_cidade(self, cidade):
-        jogador = self.jogador_por_id(cidade.dono_id)
-        valores = dict(RENDIMENTOS_BASE_CIDADE)
-        detalhes = []
-        detalhes.append(('Base da cidade', dict(RENDIMENTOS_BASE_CIDADE)))
-
-        # Somente o tile central é usado automaticamente. Os demais precisam de melhoria.
-        central = self.mundo.rendimentos_base_tile(cidade.x, cidade.y)
-        for recurso, q in central.items():
-            valores[recurso] = valores.get(recurso, 0) + q
-        detalhes.append((f'Tile central: {self.mundo.terreno(cidade.x, cidade.y)}', central))
-
-        if self.mundo.tile_adjacente_rio(cidade.x, cidade.y):
-            valores['alimento'] += 1
-            detalhes.append(('Cidade ribeirinha', {'alimento': 1}))
-
-        for tipo, x, y in cidade.melhorias:
-            if (x, y) not in self.territorio_cidade(cidade):
-                continue
-            bonus, fontes = self.mundo.bonus_melhoria_tile(x, y)
-            for recurso, q in bonus.items():
-                valores[recurso] = valores.get(recurso, 0) + q
-            variante = self.mundo.variante_em(x, y)
-            rotulo = f'{tipo} ({x},{y})'
-            if variante:
-                ativada = tipo in variante.get('melhorias_ativadoras', [])
-                rotulo += f' | {variante["nome"]}: ' + ('ATIVO' if ativada else 'não explorado')
-            detalhes.append((rotulo, bonus))
-
-        if self.cidade_conectada_capital(cidade):
-            valores['ouro'] += 1
-            valores['lealdade'] += 1
-            detalhes.append(('Estrada até a Capital', {'ouro': 1, 'lealdade': 1}))
-
-        mods = self.modificadores_cidade(cidade)
-        finais = {
-            'alimento': MotorModificadores.aplicar(valores['alimento'], 'alimento_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
-            'producao': MotorModificadores.aplicar(valores['producao'], 'producao_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
-            'fe': MotorModificadores.aplicar(valores['fe'], 'fe_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
-            'ciencia': MotorModificadores.aplicar(valores['ciencia'], 'ciencia_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
-            'ouro': MotorModificadores.aplicar(valores['ouro'], 'ouro_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
-            'lealdade': valores.get('lealdade', 1),
-            'felicidade': valores.get('felicidade', 0),
-        }
-        return finais, detalhes
+        return economy.detalhamento_rendimentos_cidade(self, cidade)
 
     def rendimentos_cidade(self, cidade):
-        return self.detalhamento_rendimentos_cidade(cidade)[0]
+        return economy.rendimentos_cidade(self, cidade)
 
     def taxas_civilizacao(self, jogador):
-        taxas = {k: 0 for k in ('alimento','producao','ouro','ciencia','fe','lealdade','felicidade')}
-        for cidade in jogador.cidades:
-            r = self.rendimentos_cidade(cidade)
-            for chave in taxas:
-                taxas[chave] += r.get(chave, 0)
-        return taxas
+        return economy.taxas_civilizacao(self, jogador)
 
     def totais_civilizacao(self, jogador):
         # Estoques acumulados. Produção não é tratada como estoque útil para a fila:
@@ -1133,8 +1065,7 @@ class Jogo:
         taxa=self.rendimentos_cidade(c)['producao']
         ok,motivo=c.iniciar_producao(categoria,nome,self.jogador_humano,taxa,self)
         if ok:
-            self.mensagem=(f'{c.nome} iniciou {nome}: {c.turnos_producao_total} turno(s) '
-                           f'com {c.producao_por_turno_inicio} de Produção/turno.')
+            self.mensagem=f'{c.nome} iniciou {nome}. Custo: {c.custo_producao_atual}; produção atual: {taxa}/turno.'
         else:
             self.mensagem=motivo
 
@@ -1180,29 +1111,36 @@ class Jogo:
         if secedeu or c.dono_id != jogador.id:
             return mensagens
 
-        # Estado EM REVOLTA já existe, mas por enquanto não bloqueia produção/economia.
-        resultado=c.avancar_producao()
+        if c.em_revolta:
+            return mensagens
+        spawn = self._spawn(c,c.producao_nome) if c.producao_tipo=='unidade' else None
+        antes = c.producao_investida
+        resultado=c.avancar_producao(r['producao'], pode_concluir=c.producao_tipo!='unidade' or spawn is not None)
         if resultado:
             categoria,nome=resultado
             if categoria=='unidade':
-                spawn=self._spawn(c,nome)
-                if spawn:
-                    self._adicionar_unidade(Unidade(nome,*spawn,jogador.id,self.gerador_ids.novo('U')))
-                    texto=f'{c.nome} concluiu a unidade {nome}.'
-                else:
-                    texto=f'{c.nome} concluiu {nome}, mas não há quadrado válido livre para posicioná-la.'
+                self._adicionar_unidade(Unidade(nome,*spawn,jogador.id,self.gerador_ids.novo('U')))
+                texto=f'{c.nome} concluiu a unidade {nome}.'
             else:
                 self.eventos.emitir(ON_BUILDING_COMPLETED,self.turno,cidade_id=c.id,construcao=nome,dono_id=jogador.id)
                 texto=f'{c.nome} concluiu a construção {nome}.'
             mensagens.append(texto)
             if notificar: self.adicionar_notificacao(texto)
+        elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
+            texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço livre.'
+            mensagens.append(texto)
+            if notificar: self.adicionar_notificacao(texto)
         return mensagens
 
-    def iterar_cidades_jogador(self,jogador,notificar=False):
+    def iterar_cidades_jogador(self,jogador,notificar=False,processadas=None):
         """Itera cidade a cidade para o Turn Manager poder devolver a UI entre elas."""
         cidades=list(jogador.cidades)
         total=len(cidades)
         for indice,c in enumerate(cidades,1):
+            if c.dono_id != jogador.id or (processadas is not None and c.id in processadas):
+                continue
+            if processadas is not None:
+                processadas.add(c.id)
             mensagens=self._processar_cidade_turno(jogador,c,notificar=notificar)
             yield indice,total,c,mensagens
 
@@ -1248,97 +1186,7 @@ class Jogo:
         return jogador.civilizacao
 
     def _sequencia_proximo_turno(self):
-        """Gerador do Turn Manager. Cada yield devolve a UI ao Pygame."""
-        self.eventos.emitir(ON_TURN_END,self.turno,ano=self.calendario.ano)
-        self.status_processamento_turno='Encerrando seu turno — cidades humanas'
-        for indice,total,cidade,novas in self.iterar_cidades_jogador(self.jogador_humano,notificar=True):
-            self._mensagens_processamento_turno.extend(novas)
-            self.status_processamento_turno=f'Encerrando seu turno — cidade {indice}/{total}: {cidade.nome}'
-            yield
-        if not self.jogador_humano.cidades:
-            yield
-
-        # Snapshot mantém a mesma semântica da v0.20: jogadores criados por
-        # secessão durante este fechamento só começam a agir no turno seguinte.
-        outros=[j for j in list(self.jogadores) if j is not self.jogador_humano]
-        civs=[j for j in outros if j.tipo=='civilizacao']
-        cidades_estado=[j for j in outros if j.tipo=='cidade_estado']
-        barbaros=[j for j in outros if j.tipo=='barbaro']
-        grupos=[
-            ('Outras civilizações',civs),
-            ('Cidades-Estado',cidades_estado),
-            ('Bárbaros',barbaros),
-        ]
-
-        for nome_grupo, grupo in grupos:
-            if not grupo:
-                continue
-            for indice_jogador, outro in enumerate(grupo,1):
-                rotulo=self._rotulo_jogador_processamento(outro)
-                self.status_processamento_turno=(
-                    f'{nome_grupo} — {rotulo} ({indice_jogador}/{len(grupo)}): preparando unidades'
-                )
-                unidades=list(outro.unidades)
-                for indice,u in enumerate(unidades,1):
-                    u.novo_turno()
-                    # Renovar movimento é barato; ainda assim devolvemos a UI em
-                    # lotes para jogadores com muitos exércitos.
-                    if indice % 8 == 0:
-                        self.status_processamento_turno=(
-                            f'{nome_grupo} — {rotulo}: preparando unidades {indice}/{len(unidades)}'
-                        )
-                        yield
-                yield
-
-                controlador=self.controladores_ia.get(outro.id)
-                if controlador:
-                    iterador=getattr(controlador,'iterar_turno',None)
-                    if iterador:
-                        for detalhe in iterador(self,outro):
-                            self.status_processamento_turno=f'{nome_grupo} — {rotulo}: {detalhe}'
-                            yield
-                    else:
-                        self.status_processamento_turno=f'{nome_grupo} — {rotulo}: decisões da IA'
-                        controlador.jogar_turno(self,outro)
-                        yield
-
-                if outro.tipo != 'barbaro':
-                    for indice_c,total_c,cidade,novas in self.iterar_cidades_jogador(outro,notificar=False):
-                        self._mensagens_processamento_turno.extend(novas)
-                        self.status_processamento_turno=(
-                            f'{nome_grupo} — {rotulo}: cidade {indice_c}/{total_c} — {cidade.nome}'
-                        )
-                        yield
-
-                self.status_processamento_turno=f'{nome_grupo} — {rotulo}: atualizando visão'
-                self.atualizar_visibilidade_jogador(outro)
-                yield
-
-        self.status_processamento_turno='Atualizando efeitos temporários...'
-        self._avancar_efeitos_temporarios()
-        yield
-
-        self.status_processamento_turno='Avançando calendário e preparando o novo turno...'
-        self.turno += 1
-        self.calendario.avancar()
-        unidades_humanas=list(self.jogador_humano.unidades)
-        for indice,u in enumerate(unidades_humanas,1):
-            u.novo_turno()
-            if indice % 12 == 0:
-                yield
-        self.eventos.emitir(ON_TURN_START,self.turno,ano=self.calendario.ano)
-        yield
-
-        self.status_processamento_turno='Atualizando mapa e Fog of War...'
-        self.atualizar_visibilidade_todos()
-        yield
-
-        self.status_processamento_turno='Verificando novos contatos diplomáticos...'
-        self.verificar_primeiros_contatos()
-        yield
-
-        self.status_processamento_turno='Turno concluído.'
-        yield
+        return turn_manager.sequencia_proximo_turno(self)
 
     def _finalizar_processamento_turno(self):
         self.processando_turno=False
@@ -1431,7 +1279,7 @@ class Jogo:
         recursos=(
             f'{ICONES_RECURSOS["alimento"]} Alimento total {estoque["alimento"]} (+{taxa["alimento"]}) | '
             f'{ICONES_RECURSOS["producao"]} Produção total +{taxa["producao"]}/t | '
-            f'{ICONES_RECURSOS["ouro"]} Ouro {estoque["ouro"]} (+{taxa["ouro"]}) | '
+            f'{ICONES_RECURSOS["ouro"]} Ouro {estoque["ouro"]} ({taxa["ouro"]:+d}) | '
             f'{ICONES_RECURSOS["ciencia"]} Ciência {estoque["ciencia"]} (+{taxa["ciencia"]}) | '
             f'{ICONES_RECURSOS["fe"]} Fé {estoque["fe"]} (+{taxa["fe"]}) | '
             f'{ICONES_RECURSOS["lealdade"]} Lealdade total {estoque["lealdade"]} (+{taxa["lealdade"]}) | '
@@ -1676,26 +1524,27 @@ class Jogo:
         entorno='Entorno: '+(', '.join(efeitos) if efeitos else 'sem bônus/multas gerais')
         yinfo=self.desenhar_texto_quebrado(entorno,self.fonte_pequena,(190,210,230),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+205)
         if c.producao_nome:
-            prod=(f'Produção atual: {c.producao_nome} — {c.turnos_producao_restantes}/{c.turnos_producao_total} turno(s) restantes '
-                  f'| custo {c.custo_producao_atual} | taxa fixada {c.producao_por_turno_inicio}/turno')
+            eta=economy.estimar_turnos(c.custo_producao_atual,c.producao_investida,r['producao'])
+            estado_prod='em revolta' if c.em_revolta else ('aguardando espaço' if eta==0 else ('paralisada' if eta is None else f'~{eta} turno(s)'))
+            prod=f'Produção: {c.producao_nome} | {c.producao_investida}/{c.custo_producao_atual} | {estado_prod}'
         else: prod='Produção atual: nenhuma'
         yinfo=self.desenhar_texto_quebrado(prod,self.fonte_pequena,(220,220,220),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+225)
 
         x=caixa.x+25; y=max(caixa.y+225,yinfo+8)
-        self.tela.blit(self.fonte_negrito.render('Construir Unidades',True,(240,240,240)),(x,y)); livre=c.producao_nome is None
+        self.tela.blit(self.fonte_negrito.render('Construir Unidades',True,(240,240,240)),(x,y)); livre=c.producao_nome is None and not c.em_revolta
         self.rect_producoes={}; yy=y+28
         for nome in ['Colono','Guerreiro','Trabalhador','Galé']:
             dados=UNIDADES[nome]; ok_req,_=MotorRequisitos.verificar(dados,self.jogador_humano,self,c); ativo=livre and ok_req
             if nome=='Colono': ativo=ativo and c.populacao>=dados.get('populacao_min',0)
-            turnos=max(1,math.ceil(dados['custo_producao']/max(1,r['producao'])))
+            turnos=economy.estimar_turnos(dados['custo_producao'],0,r['producao'])
             rect=pygame.Rect(x,yy,280,32); self.rect_producoes[('unidade',nome)]=rect
-            self.botao(rect,f'{nome} — {turnos} turno(s)',ativo); yy+=37
+            self.botao(rect,f'{nome} — {turnos} turno(s)' if turnos is not None else f'{nome} — sem produção',ativo); yy+=37
         yy+=8; self.tela.blit(self.fonte_negrito.render('Construir Construções',True,(240,240,240)),(x,yy)); yy+=27
         for nome in ['Templo','Muralha']:
             dados=CONSTRUCOES[nome]; ativo=livre and nome not in c.construcoes and self.jogador_humano.possui_tecnologia(dados.get('tecnologia'))
-            turnos=max(1,math.ceil(dados['custo_producao']/max(1,r['producao'])))
+            turnos=economy.estimar_turnos(dados['custo_producao'],0,r['producao'])
             rect=pygame.Rect(x,yy,280,32); self.rect_producoes[('construcao',nome)]=rect
-            self.botao(rect,f'{nome} — {turnos} turno(s)',ativo); yy+=37
+            self.botao(rect,f'{nome} — {turnos} turno(s)' if turnos is not None else f'{nome} — sem produção',ativo); yy+=37
 
         dx=caixa.x+min(525,caixa.width//2+45); largura_dir=caixa.right-dx-25
         self.tela.blit(self.fonte_negrito.render('Construções existentes',True,(240,240,240)),(dx,y)); yy2=y+28
@@ -1875,12 +1724,12 @@ class Jogo:
             f'Unidades: {len([u for u in j.unidades if not u.esta_embarcada])}', '',
             f'Alimento: {estoque["alimento"]} estoque | +{taxa["alimento"]}/turno',
             f'Produção: +{taxa["producao"]}/turno (capacidade, não estoque)',
-            f'Ouro global: {estoque["ouro"]} | +{taxa["ouro"]}/turno',
+            f'Ouro global: {estoque["ouro"]} | {taxa["ouro"]:+d}/turno líquido',
             f'Ciência global: {estoque["ciencia"]} | +{taxa["ciencia"]}/turno',
             f'Fé global: {estoque["fe"]} | +{taxa["fe"]}/turno',
             f'Lealdade: {estoque["lealdade"]} total | +{taxa["lealdade"]}/turno',
             f'Felicidade média: {self.felicidade_media(j):.1f} (indicador local por cidade)',
-            f'Manutenção preparada: {self.custo_manutencao_jogador(j)} Ouro/turno (valores atuais = 0)',
+            f'Manutenção: {self.custo_manutencao_jogador(j)} Ouro/turno',
             f'Pesquisa atual: {j.tecnologia_em_pesquisa or "nenhuma"} | Ciência investida: {j.ciencia_investida}',
         ]
         bloco_linhas(linhas1,xs[0],topo+28,larguras[0])
@@ -2225,11 +2074,11 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.22',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.23',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='tecnologia': self.desenhar_modal_generico('Tecnologia',[f'Era atual: {self.jogador_humano.era}',f'Tecnologias: {", ".join(sorted(self.jogador_humano.tecnologias))}',f'Ciência disponível: {self.jogador_humano.ciencia}',f'Pesquisa atual: {self.jogador_humano.tecnologia_em_pesquisa or "nenhuma"}',f'Ciência investida: {self.jogador_humano.ciencia_investida}'])
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
-            elif self.modal=='economia': self.desenhar_modal_generico('Economia',['Menu reservado para Ouro, comércio, manutenção e rotas comerciais.'])
+            elif self.modal=='economia': self.desenhar_modal_generico('Economia',[f'Tesouro: {self.jogador_humano.ouro}', f'Manutenção: {self.custo_manutencao_jogador(self.jogador_humano)}/turno', f'Saldo previsto: {self.taxas_civilizacao(self.jogador_humano)["ouro"]:+d}/turno', 'Déficit: tesouro negativo; gastos indisponíveis. Comércio em etapa futura.'])
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
             elif self.modal=='militar': self.desenhar_modal_generico('Militar',['Menu reservado para forças armadas, exércitos e informações de combate.'])
             pygame.display.flip(); relogio.tick(60)

@@ -1,7 +1,7 @@
 import json
 import os
 
-SAVE_VERSION = 3
+SAVE_VERSION = 4
 ARQUIVO_SAVE_PADRAO = os.path.join(os.path.dirname(__file__), 'tlc_civ_save.json')
 
 
@@ -56,6 +56,7 @@ def serializar_jogo(jogo):
             'producao_tipo': c.producao_tipo, 'producao_nome': c.producao_nome,
             'custo_producao_atual': c.custo_producao_atual,
             'producao_por_turno_inicio': c.producao_por_turno_inicio,
+            'producao_investida': c.producao_investida,
             'turnos_producao_total': c.turnos_producao_total,
             'turnos_producao_restantes': c.turnos_producao_restantes,
             'populacao': c.populacao, 'alimento': c.alimento, 'producao': c.producao,
@@ -105,7 +106,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.22',
+        'game_version': '0.23',
         'configuracao': jogo.configuracao,
         'turno': jogo.turno,
         'rng_state': jogo.random.getstate(),
@@ -143,8 +144,8 @@ def ler_save(caminho=ARQUIVO_SAVE_PADRAO):
     with open(caminho, 'r', encoding='utf-8') as arq:
         dados = json.load(arq)
     versao = int(dados.get('save_version', 0))
-    if versao not in (1, 2, SAVE_VERSION):
-        raise ValueError(f'Save incompatível: versão {versao}; esperado 1, 2 ou {SAVE_VERSION}.')
+    if versao not in (1, 2, 3, SAVE_VERSION):
+        raise ValueError(f'Save incompatível: versão {versao}; esperado 1, 2, 3 ou {SAVE_VERSION}.')
     return dados
 
 

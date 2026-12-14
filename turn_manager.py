@@ -1,0 +1,105 @@
+"""Sequência incremental de turnos, independente do Pygame."""
+from events import ON_TURN_START, ON_TURN_END
+from economy import aplicar_manutencao
+
+
+def sequencia_proximo_turno(self):
+    """Gerador do Turn Manager. Cada yield devolve a UI ao Pygame."""
+    outros=[j for j in self.jogadores if j is not self.jogador_humano]
+    manutencoes=[(j, self.custo_manutencao_jogador(j)) for j in self.jogadores if j.tipo != 'barbaro']
+    processadas=set()
+    self.eventos.emitir(ON_TURN_END,self.turno,ano=self.calendario.ano)
+    self.status_processamento_turno='Encerrando seu turno — cidades humanas'
+    for indice,total,cidade,novas in self.iterar_cidades_jogador(self.jogador_humano,notificar=True,processadas=processadas):
+        self._mensagens_processamento_turno.extend(novas)
+        self.status_processamento_turno=f'Encerrando seu turno — cidade {indice}/{total}: {cidade.nome}'
+        yield
+    if not self.jogador_humano.cidades:
+        yield
+
+    # Snapshot mantém a mesma semântica da v0.20: jogadores criados por
+    # secessão durante este fechamento só começam a agir no turno seguinte.
+    civs=[j for j in outros if j.tipo=='civilizacao']
+    cidades_estado=[j for j in outros if j.tipo=='cidade_estado']
+    barbaros=[j for j in outros if j.tipo=='barbaro']
+    grupos=[
+        ('Outras civilizações',civs),
+        ('Cidades-Estado',cidades_estado),
+        ('Bárbaros',barbaros),
+    ]
+
+    for nome_grupo, grupo in grupos:
+        if not grupo:
+            continue
+        for indice_jogador, outro in enumerate(grupo,1):
+            rotulo=self._rotulo_jogador_processamento(outro)
+            self.status_processamento_turno=(
+                f'{nome_grupo} — {rotulo} ({indice_jogador}/{len(grupo)}): preparando unidades'
+            )
+            unidades=list(outro.unidades)
+            for indice,u in enumerate(unidades,1):
+                u.novo_turno()
+                # Renovar movimento é barato; ainda assim devolvemos a UI em
+                # lotes para jogadores com muitos exércitos.
+                if indice % 8 == 0:
+                    self.status_processamento_turno=(
+                        f'{nome_grupo} — {rotulo}: preparando unidades {indice}/{len(unidades)}'
+                    )
+                    yield
+            yield
+
+            controlador=self.controladores_ia.get(outro.id)
+            if controlador:
+                iterador=getattr(controlador,'iterar_turno',None)
+                if iterador:
+                    for detalhe in iterador(self,outro):
+                        self.status_processamento_turno=f'{nome_grupo} — {rotulo}: {detalhe}'
+                        yield
+                else:
+                    self.status_processamento_turno=f'{nome_grupo} — {rotulo}: decisões da IA'
+                    controlador.jogar_turno(self,outro)
+                    yield
+
+            if outro.tipo != 'barbaro':
+                for indice_c,total_c,cidade,novas in self.iterar_cidades_jogador(outro,notificar=False,processadas=processadas):
+                    self._mensagens_processamento_turno.extend(novas)
+                    self.status_processamento_turno=(
+                        f'{nome_grupo} — {rotulo}: cidade {indice_c}/{total_c} — {cidade.nome}'
+                    )
+                    yield
+
+            self.status_processamento_turno=f'{nome_grupo} — {rotulo}: atualizando visão'
+            self.atualizar_visibilidade_jogador(outro)
+            yield
+
+    self.status_processamento_turno='Fechando balanços de ouro...'
+    for jogador, custo in manutencoes:
+        aplicar_manutencao(jogador, custo)
+        yield
+
+    self.status_processamento_turno='Atualizando efeitos temporários...'
+    self._avancar_efeitos_temporarios()
+    yield
+
+    self.status_processamento_turno='Avançando calendário e preparando o novo turno...'
+    self.turno += 1
+    self.calendario.avancar()
+    unidades_humanas=list(self.jogador_humano.unidades)
+    for indice,u in enumerate(unidades_humanas,1):
+        u.novo_turno()
+        if indice % 12 == 0:
+            yield
+    self.eventos.emitir(ON_TURN_START,self.turno,ano=self.calendario.ano)
+    yield
+
+    self.status_processamento_turno='Atualizando mapa e Fog of War...'
+    self.atualizar_visibilidade_todos()
+    yield
+
+    self.status_processamento_turno='Verificando novos contatos diplomáticos...'
+    self.verificar_primeiros_contatos()
+    yield
+
+    self.status_processamento_turno='Turno concluído.'
+    yield
+

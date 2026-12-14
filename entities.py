@@ -3,6 +3,7 @@ import math
 from data import UNIDADES, CONSTRUCOES, LIMITES_LEALDADE
 from requirements import MotorRequisitos
 from catalog import esta_obsoleto
+from economy import estimar_turnos
 
 
 class Unidade:
@@ -201,6 +202,7 @@ class Cidade:
         self.producao_por_turno_inicio = 0
         self.turnos_producao_total = 0
         self.turnos_producao_restantes = 0
+        self.producao_investida = 0
         self.populacao = 1
         self.alimento = 0
         self.producao = 0
@@ -270,6 +272,12 @@ class Cidade:
         self.modificadores_temporarios=ativos
 
     def iniciar_producao(self, categoria, nome, jogador, producao_por_turno=1, jogo=None):
+        if self.dono_id != jogador.id:
+            return False, 'A cidade não pertence ao jogador.'
+        if self.em_revolta:
+            return False, 'A cidade está em revolta.'
+        if categoria not in ('unidade', 'construcao'):
+            return False, 'Categoria inválida.'
         if self.producao_nome is not None:
             return False, 'A cidade já possui uma produção em andamento.'
         if categoria == 'unidade':
@@ -298,8 +306,9 @@ class Cidade:
                 return False, motivo
             custo = dados['custo_producao']
 
-        taxa = max(1, int(producao_por_turno))
-        turnos = max(1, int(math.ceil(custo / taxa)))
+        taxa = max(0, int(producao_por_turno))
+        turnos = estimar_turnos(custo, 0, taxa) or 0
+        self.producao_investida = 0
         self.producao_tipo = categoria
         self.producao_nome = nome
         self.custo_producao_atual = custo
@@ -308,11 +317,13 @@ class Cidade:
         self.turnos_producao_restantes = turnos
         return True, ''
 
-    def avancar_producao(self):
-        if self.producao_nome is None:
+    def avancar_producao(self, taxa=None, pode_concluir=True):
+        if self.producao_nome is None or self.em_revolta:
             return None
-        self.turnos_producao_restantes -= 1
-        if self.turnos_producao_restantes > 0:
+        taxa = max(0, int(self.producao_por_turno_inicio if taxa is None else taxa))
+        self.producao_investida = min(self.custo_producao_atual, self.producao_investida + taxa)
+        self.turnos_producao_restantes = estimar_turnos(self.custo_producao_atual, self.producao_investida, taxa) or 0
+        if self.producao_investida < self.custo_producao_atual or not pode_concluir:
             return None
 
         resultado = (self.producao_tipo, self.producao_nome)
@@ -325,4 +336,5 @@ class Cidade:
         self.producao_por_turno_inicio = 0
         self.turnos_producao_total = 0
         self.turnos_producao_restantes = 0
+        self.producao_investida = 0
         return resultado

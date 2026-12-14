@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.22 — recuperação e consolidação (2026-12-14; em homologação)
+## 0.23 — economia, produção e turnos (em homologação)
+
+- Produção acumula pontos com a taxa real de cada turno, com previsão dinâmica. Excedente não passa para o próximo projeto.
+- Revoltas pausam a produção; unidades prontas aguardam espaço livre sem perder o investimento.
+- Manutenção de unidades, construções e melhorias é calculada no início do turno e debitada no fechamento; tesouro negativo registra déficit. Custos do catálogo permanecem zero para não alterar o balanceamento prematuramente.
+- Rendimento líquido de ouro na barra e no status; menu Economia funcional como resumo contábil.
+- Extraídos economy.py e turn_manager.py, preservando chamadas de Jogo e processamento incremental. Cidades transferidas não recebem dois processamentos no mesmo turno; novas civilizações surgidas por secessão agem a partir do próximo.
+- Save v4 registra pontos investidos; saves 1–3 aceitos com estimativa do progresso antigo. Interface e restauração integral ainda precisam de homologação local.
+- 16 testes de núcleo aprovados no ambiente de desenvolvimento.
+
+## 0.22 — recuperação e consolidação (2026-12-14; homologada)
 
 - Recuperado o snapshot original de setembro de 2026, preservado separadamente no commit acc4b92.
 - Restaurados catálogo de tags, manutenção/obsolescência, preparação da pesquisa e rebalanceamento dos bárbaros.
@@ -9,7 +19,7 @@
 - Dependência pygame-ce e exclusão de arquivos locais do versionamento.
 - Extraída a função de quebra de texto para ui_text.py, preservando a chamada em Jogo.
 - Adicionados nove testes unitários básicos do núcleo (não substituem teste completo da partida).
-- Homologação gráfica e teste integrado de saves pendentes antes de promover para main.
+- Homologação local informada pelo mantenedor; publicada em main.
 
 ## Histórico anterior
 

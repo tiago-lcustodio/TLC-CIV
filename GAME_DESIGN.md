@@ -17,3 +17,10 @@ Economia: consumo e manutenção, déficit, produção bloqueada, revoltas, ciê
 ## Interface
 
 Legibilidade primeiro: textos sem sobreposição, contraste, cores e ícones consistentes, informações de estado e motivos de ações bloqueadas. Estética vetorial simples; preferir SVG como fonte e PNG transparente para sprites. Carregar assets uma vez e reutilizar. Não modificar regras em uma alteração visual.
+
+## Regras econômicas adotadas na v0.23
+
+- Produção local: pontos investidos por projeto; a taxa varia a cada turno. Uma fila por cidade; excedente descartado. Revolta pausa produção, mas os demais rendimentos atuais são preservados. Unidade pronta aguarda tile válido.
+- Ouro: estoque global, saldo líquido = rendimentos menos manutenção de unidades, construções e melhorias territoriais. Custos atuais continuam zero. Déficit pode deixar tesouro negativo e impede gastos; sem penalidade adicional por enquanto.
+- Alimento e crescimento mantêm os limiares cumulativos anteriores; consumo populacional, fome e rebalanceamento não foram introduzidos. Ciência e fé continuam sendo acumuladas; investimento de ciência será definido na v0.24.
+- Save 4 conserva pontos investidos; versões anteriores estimam o progresso por taxa inicial e turnos transcorridos.
