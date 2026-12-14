@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.27 em homologação (branch `dev`). A v0.26 foi homologada e publicada em `main`.
+**Estado:** protótipo v0.28 em homologação (branch `dev`). A v0.27 foi homologada e publicada em `main`.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -51,3 +51,7 @@ A v0.26 adiciona arte vetorial original de inspiração cartográfica e de jogos
 ## Conteúdo da Era Antiga
 
 A v0.27 amplia o catálogo com novas tecnologias, três unidades e quatro edifícios. Na tela de cidade, alterne Unidades/Edifícios e use setas ou roda do mouse para trocar de página. Clique em item bloqueado para consultar o motivo. Combate e comércio entre civilizações ainda não estão implementados.
+
+## Melhorias territoriais
+
+Selecione Trabalhador ou Galé e abra Melhorias. A lista informa coordenadas, requisitos, bônus e custos. Minas requerem Metalurgia; pesca em água rasa requer Navegação e 5 ouro por instalação. Trabalhadores podem minerar montanhas adjacentes sem atravessá-las. As obras terrestres consomem uma carga, e toda obra consome o movimento restante. Estradas continuam disponíveis.

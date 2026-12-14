@@ -189,6 +189,7 @@ TECNOLOGIAS = {
     'Navegação': {
         'nome': 'Navegação', 'era': 'Antiga', 'pre_requisitos': ['Conhecimento Inicial'],
         'custo_ciencia': 8, 'tags': ['naval'], 'desbloqueia_unidades': ['Galé'],
+        'desbloqueios': [{'tipo': 'melhoria', 'id': 'Barco de Pesca'}],
     },
     'Cerimonial': {
         'nome': 'Cerimonial', 'era': 'Antiga', 'pre_requisitos': ['Conhecimento Inicial'],
@@ -207,7 +208,7 @@ TECNOLOGIAS = {
     "Reconhecimento": {"nome":"Reconhecimento","era":"Antiga","pre_requisitos":["Conhecimento Inicial"],"custo_ciencia":6,"desbloqueia_unidades":["Batedor"],"tags":["antiga"]},
     "Cerâmica": {"nome":"Cerâmica","era":"Antiga","pre_requisitos":["Agricultura"],"custo_ciencia":10,"desbloqueia_construcoes":["Celeiro"],"tags":["antiga"]},
     "Arco e Flecha": {"nome":"Arco e Flecha","era":"Antiga","pre_requisitos":["Reconhecimento"],"custo_ciencia":10,"desbloqueia_unidades":["Arqueiro"],"tags":["antiga"]},
-    "Metalurgia": {"nome":"Metalurgia","era":"Antiga","pre_requisitos":["Cerâmica"],"custo_ciencia":14,"desbloqueios":[{"tipo":"unidade","id":"Lanceiro"},{"tipo":"construcao","id":"Oficina"}],"tags":["antiga"]},
+    "Metalurgia": {"nome":"Metalurgia","era":"Antiga","pre_requisitos":["Cerâmica"],"custo_ciencia":14,"desbloqueios":[{"tipo":"unidade","id":"Lanceiro"},{"tipo":"construcao","id":"Oficina"},{"tipo":"melhoria","id":"Mina"}],"tags":["antiga"]},
     "Comércio": {"nome":"Comércio","era":"Antiga","pre_requisitos":["Escrita"],"custo_ciencia":14,"desbloqueia_construcoes":["Mercado"],"tags":["antiga"]},
 }
 
@@ -269,11 +270,11 @@ VARIANTES_TERRENO = {
 
 # Melhorias terrestres atuais. Pesca fica preparada para tecnologia futura.
 MELHORIAS = {
-    'Fazenda': {'icone': '♨', 'bonus': {'alimento': 1}, 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
-    'Pasto': {'icone': '♧', 'bonus': {'alimento': 1}, 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
-    # Preparadas para tecnologias futuras; ainda não aparecem para o Trabalhador.
-    'Mina': {'icone': '⛏', 'bonus': {'producao': 1}, 'requisitos': [], 'tags': ['producao', 'mineracao'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
-    'Barco de Pesca': {'icone': '⚓', 'bonus': {'alimento': 1}, 'requisitos': [], 'tags': ['naval', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
+    'Fazenda': {'icone': '♨', 'bonus': {'alimento': 1}, 'terrenos': ["Grama","Deserto","Neve"], 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
+    'Pasto': {'icone': '♧', 'bonus': {'alimento': 1}, 'terrenos': ["Grama","Deserto","Neve"], 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
+    # Melhorias desbloqueadas por tecnologia.
+    'Mina': {'icone': '⛏', 'bonus': {'producao': 1}, 'tecnologia': 'Metalurgia', 'terrenos': ["Grama","Neve","Montanha"], 'requisitos': [], 'tags': ['producao', 'mineracao'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
+    'Barco de Pesca': {'icone': '⚓', 'bonus': {'alimento': 1}, 'tecnologia': 'Navegação', 'custo_ouro': 5, 'terrenos': ["Água Rasa"], 'requisitos': [], 'tags': ['naval', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
 }
 
 # Efeitos de composição do entorno: pequenos, para não inflar a economia.

@@ -67,9 +67,12 @@ def detalhamento_rendimentos_cidade(self, cidade):
         valores['alimento'] += 1
         detalhes.append(('Cidade ribeirinha', {'alimento': 1}))
 
+    territorio = self.territorio_cidade(cidade)
+    contabilizados = set()
     for tipo, x, y in cidade.melhorias:
-        if (x, y) not in self.territorio_cidade(cidade):
+        if (x,y) not in territorio or (x,y) in contabilizados or self.mundo.melhoria_em(x,y)!=tipo:
             continue
+        contabilizados.add((x,y))
         bonus, fontes = self.mundo.bonus_melhoria_tile(x, y)
         for recurso, q in bonus.items():
             valores[recurso] = valores.get(recurso, 0) + q
@@ -110,4 +113,3 @@ def taxas_civilizacao(self, jogador):
             taxas[chave] += r.get(chave, 0)
     taxas['ouro'] -= self.custo_manutencao_jogador(jogador)
     return taxas
-

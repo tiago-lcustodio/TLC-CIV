@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.27 — conteúdo da Era Antiga I (em homologação)
+## 0.28 — melhorias territoriais (em homologação)
+
+- Mina funcional em Grama, Neve e Montanha, desbloqueada por Metalurgia; Trabalhador em terreno passável pode minerar montanha adjacente visível.
+- Galé instala Barco de Pesca em Água Rasa própria por 5 ouro e movimento do turno; Navegação desbloqueia a melhoria. Pesca profunda fica para depois.
+- Novo painel Melhorias com previsão de bônus, custo, coordenadas e razões de bloqueio. Fazenda, Pasto e Estrada preservados.
+- Motor compartilhado territory.py valida propriedade, movimento, cargas, terreno, tecnologia, ocupação e custo. IA ainda não usa as obras automaticamente; etapa 0.29.
+- Rendimentos não contam registros de melhoria duplicados ou incompatíveis com o mapa. Save 4 e arte existente preservados. Novos testes cadastrados; execução Python e homologação gráfica pendentes.
+
+## 0.27 — conteúdo da Era Antiga I (homologada em main)
 
 - Cinco tecnologias novas: Reconhecimento, Cerâmica, Arco e Flecha, Metalurgia e Comércio. Custos e dependências anteriores preservados.
 - Três unidades novas: Batedor, Lanceiro e Arqueiro. Movimento, produção e atributos-base integrados; combate virá posteriormente.

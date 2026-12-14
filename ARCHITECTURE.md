@@ -19,6 +19,8 @@
 | tech_layout.py | Layout determinístico do grafo de tecnologias, sem Pygame |
 | tech_ui.py | Renderização e interação da árvore tecnológica |
 | assets.py | Atlas, fallback e cache de sprites |
+| territory.py | Validação e execução de melhorias e estradas, sem Pygame |
+| territory_ui.py | Interface e previsão de obras |
 | city_production_ui.py | Produção urbana paginada e motivos de bloqueio |
 | visual.py | Indicadores e botões com arte |
 | art/ | SVG fonte, PNG e manifesto de regiões |
@@ -62,3 +64,7 @@ O atlas é local e independente do catálogo de regras. GerenciadorAssets resolv
 ### Expansão de catálogo v0.27
 
 As novas unidades reutilizam domínio, atributos e regras de produção existentes. Os edifícios usam modificadores locais de rendimento. A interface urbana separa categorias e pagina segundo a altura disponível; não altera as regras de produção. Os sprites novos seguem o manifesto categoria/nome. Testes de layout e pesquisa usam o catálogo dinâmico, não números fixos de nós ou descobertas.
+
+### Obras territoriais v0.28
+
+O mundo valida terreno e registra a obra; territory.verificar e territory.executar validam ator, propriedade, tecnologia e custo. A UI usa as mesmas funções que a futura IA. A previsão de bônus usa Mundo.prever_bonus_melhoria, compartilhada com a contabilidade real. O save conserva os registros existentes; nenhuma migração é necessária. Minas em montanhas não alteram a passabilidade. Não há estoque de minério nem consumo de recursos estratégicos nesta versão.

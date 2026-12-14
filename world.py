@@ -576,8 +576,10 @@ class Mundo:
         return base
 
     def bonus_melhoria_tile(self,x,y):
-        melhoria=self.melhoria_em(x,y)
-        if not melhoria: return {k:0 for k in ('alimento','producao','ouro','ciencia','fe')}, []
+        return self.prever_bonus_melhoria(x,y,self.melhoria_em(x,y))
+
+    def prever_bonus_melhoria(self,x,y,melhoria):
+        if melhoria not in MELHORIAS: return {k:0 for k in ('alimento','producao','ouro','ciencia','fe')}, []
         bonus={k:0 for k in ('alimento','producao','ouro','ciencia','fe')}; fontes=[]
         for recurso,v in MELHORIAS.get(melhoria,{}).get('bonus',{}).items(): bonus[recurso]+=v
         fontes.append(melhoria)
@@ -597,9 +599,16 @@ class Mundo:
         if dominio=='mar_raso': return self.passavel_mar_raso(x,y)
         return self.passavel(x,y)
 
+    def pode_construir_melhoria(self,x,y,tipo):
+        dados=MELHORIAS.get(tipo)
+        if not dados or not self.dentro(x,y) or (x,y) in self.melhorias:
+            return False
+        return self.terreno(x,y) in dados.get('terrenos', PASSAVEIS_TERRA)
+
     def construir_melhoria(self,x,y,tipo):
-        if not self.passavel(x,y) or (x,y) in self.melhorias: return False
-        self.melhorias[(x,y)]=tipo; return True
+        if not self.pode_construir_melhoria(x,y,tipo): return False
+        self.melhorias[(x,y)]=tipo
+        return True
 
     def encontrar_posicao_inicial(self):
         cx,cy=self.largura//2,self.altura//2

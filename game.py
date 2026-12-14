@@ -23,6 +23,8 @@ import tech_ui
 from assets import GerenciadorAssets
 import visual
 import city_production_ui
+import territory
+import territory_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -524,9 +526,7 @@ class Jogo:
         self.rect_militar = pygame.Rect(x, y, 68, 32); x += 76
         self.x_acoes = x
         self.rect_fundar = pygame.Rect(x, y, 116, 32)
-        self.rect_fazenda = pygame.Rect(x, y, 88, 32)
-        self.rect_pasto = pygame.Rect(x + 94, y, 76, 32)
-        self.rect_estrada = pygame.Rect(x + 176, y, 86, 32)
+        self.rect_obras = pygame.Rect(x, y, 116, 32)
         self.limitar_camera()
 
     def centralizar_camera(self, x, y):
@@ -864,17 +864,13 @@ class Jogo:
         return bool(u and u.dono_id == 0 and not u.esta_embarcada and u.tipo == 'Colono' and u.movimento > 0 and self.cidade_em(u.x, u.y) is None and self.cidade_dona_tile(u.x, u.y) is None)
 
     def trabalhador_pode_melhorar(self):
-        u = self.unidade_selecionada
-        return bool(u and u.dono_id == 0 and not u.esta_embarcada and u.tipo == 'Trabalhador' and u.movimento > 0 and self.cidade_dona_tile(u.x,u.y,0) and self.mundo.passavel(u.x,u.y) and self.mundo.melhoria_em(u.x,u.y) is None)
+        u=self.unidade_selecionada
+        return bool(u and any(ok for tipo,tile,ok,_ in territory.opcoes(self,self.jogador_humano,u)
+                              if tipo!='Estrada'))
 
     def trabalhador_pode_construir_estrada(self):
-        u = self.unidade_selecionada
-        if not (u and u.dono_id == 0 and not u.esta_embarcada and u.tipo == 'Trabalhador' and u.movimento > 0):
-            return False
-        if not self.mundo.passavel(u.x, u.y) or self.mundo.tem_estrada(u.x, u.y):
-            return False
-        dona = self.cidade_dona_tile(u.x, u.y)
-        return dona is None or dona.dono_id == self.jogador_humano.id
+        u=self.unidade_selecionada
+        return bool(u and territory.verificar(self,self.jogador_humano,u,'Estrada',(u.x,u.y))[0])
 
     def ordenar_movimento_unidade(self, unidade, destino):
         if unidade.movimento <= 0 or unidade.esta_embarcada:
@@ -1020,31 +1016,11 @@ class Jogo:
 
     def construir_melhoria(self,tipo):
         u=self.unidade_selecionada
-        if not self.trabalhador_pode_melhorar(): self.mensagem='Trabalhador sem condições para construir melhoria.'; return
-        c=self.cidade_dona_tile(u.x,u.y,0)
-        ok,motivo=MotorRequisitos.verificar_item('melhoria',tipo,self.jogador_humano,self,c,(u.x,u.y))
-        if not ok:
-            self.mensagem=motivo; return
-        if self.mundo.construir_melhoria(u.x,u.y,tipo):
-            c.melhorias.append((tipo,u.x,u.y)); u.movimento=0
-            if u.registrar_melhoria(): self._remover_unidade(u); self.mensagem=f'{tipo} construída. Trabalhador consumido após 3 obras.'
-            else: self.mensagem=f'{tipo} construída. Restam {u.melhorias_restantes} obras.'
+        if u is None: return
+        _,self.mensagem=territory.executar(self,self.jogador_humano,u,tipo,(u.x,u.y))
 
     def construir_estrada(self):
-        u = self.unidade_selecionada
-        if not self.trabalhador_pode_construir_estrada():
-            self.mensagem = 'O Trabalhador não pode construir uma estrada neste quadrado.'
-            return
-        if self.mundo.construir_estrada(u.x, u.y):
-            u.movimento = 0
-            ponte = self.mundo.tile_adjacente_rio(u.x, u.y)
-            desaparece = u.registrar_melhoria()
-            complemento = ' Travessias de rio usam ponte automática.' if ponte else ''
-            if desaparece:
-                self._remover_unidade(u)
-                self.mensagem = 'Estrada construída.' + complemento + ' O Trabalhador concluiu sua 3ª obra e foi consumido.'
-            else:
-                self.mensagem = f'Estrada construída.{complemento} Restam {u.melhorias_restantes} obra(s) ao Trabalhador.'
+        self.construir_melhoria('Estrada')
 
     def _tiles_adjacentes(self,c):
         return [(c.x+dx,c.y+dy) for dx,dy in VIZINHOS_8 if self.mundo.dentro(c.x+dx,c.y+dy)]
@@ -1320,9 +1296,8 @@ class Jogo:
         for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
             self.botao(rect,txt,controles_ativos)
         if controles_ativos and self.pode_fundar(): self.botao(self.rect_fundar,'Fundar Cidade',True,(128,88,48))
-        elif controles_ativos and self.unidade_selecionada and self.unidade_selecionada.tipo=='Trabalhador':
-            ativo=self.trabalhador_pode_melhorar(); self.botao(self.rect_fazenda,'Fazenda +1',ativo); self.botao(self.rect_pasto,'Pasto +1',ativo)
-            self.botao(self.rect_estrada,'Estrada',self.trabalhador_pode_construir_estrada())
+        elif controles_ativos and self.unidade_selecionada and self.unidade_selecionada.tipo in ('Trabalhador','Galé'):
+            self.botao(self.rect_obras,'Melhorias',True)
 
         if self.menu_aberto=='Jogo' and not self.processando_turno:
             pygame.draw.rect(self.tela,(49,53,60),(10,ALTURA_BARRA_MENU,155,120)); self._item_menu(self.rect_novo,'Novo'); self._item_menu(self.rect_salvar,'Salvar'); self._item_menu(self.rect_carregar,'Carregar'); self._item_menu(self.rect_sair,'Sair')
@@ -1965,6 +1940,9 @@ class Jogo:
                 if self.rect_confirmar_nome.collidepoint(e.pos) and self.campo_nome.strip(): self.confirmar_fundacao()
                 elif self.rect_cancelar_nome.collidepoint(e.pos): self.modal=None
             return
+        if self.modal=='obras':
+            territory_ui.tratar_evento(self,e)
+            return
         if self.modal=='cidade':
             city_production_ui.tratar_evento(self,e)
             return
@@ -2064,10 +2042,8 @@ class Jogo:
                                 break
                     if abriu: continue
                     if e.button==1 and self.pode_fundar() and self.rect_fundar.collidepoint(pos): self.fundar_cidade(); continue
-                    if e.button==1 and self.unidade_selecionada and self.unidade_selecionada.tipo=='Trabalhador':
-                        if self.rect_fazenda.collidepoint(pos): self.construir_melhoria('Fazenda'); continue
-                        if self.rect_pasto.collidepoint(pos): self.construir_melhoria('Pasto'); continue
-                        if self.rect_estrada.collidepoint(pos): self.construir_estrada(); continue
+                    if e.button==1 and self.unidade_selecionada and self.unidade_selecionada.tipo in ('Trabalhador','Galé'):
+                        if self.rect_obras.collidepoint(pos): territory_ui.abrir(self); continue
 
                     duplo=False
                     if e.button==1 and self.viewport.collidepoint(pos):
@@ -2098,8 +2074,9 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.27',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.28',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
+            elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
             elif self.modal=='economia': self.desenhar_modal_generico('Economia',[f'Tesouro: {self.jogador_humano.ouro}', f'Manutenção: {self.custo_manutencao_jogador(self.jogador_humano)}/turno', f'Saldo previsto: {self.taxas_civilizacao(self.jogador_humano)["ouro"]:+d}/turno', 'Déficit: tesouro negativo; gastos indisponíveis. Comércio em etapa futura.'])
