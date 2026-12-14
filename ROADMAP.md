@@ -7,11 +7,12 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.22 (homologada) | Recuperação, documentação, ambiente, testes e refatoração conservadora |
 | 0.23 (homologada) | Economia, produção, rendimentos e turnos; regras de déficit e manutenção |
 | 0.24 (homologada) | Motor de pesquisa, pré-requisitos, desbloqueios e modificadores |
-| 0.25 (em homologação) | Interface da árvore tecnológica |
-| 0.26–0.27 | Conteúdo e IA básica da Era Antiga |
-| 0.28–0.30 | Combate, diplomacia, guerra, captura e paz |
-| 0.31–0.34 | Comércio, políticas, governo e religião básicos |
-| 0.35–0.39 | Partida experimental completa na Era Antiga; pontuação, vitória e derrota |
+| 0.25 (homologada) | Interface da árvore tecnológica |
+| 0.26 (em homologação) | Fundação visual e arte vetorial, infraestrutura de assets |
+| 0.27–0.29 | Conteúdo e IA básica da Era Antiga |
+| 0.30–0.33 | Combate, diplomacia, guerra, captura e paz |
+| 0.34–0.37 | Comércio, políticas, governo e religião básicos |
+| 0.38–0.39 | Partida experimental completa na Era Antiga; pontuação, vitória e derrota |
 | 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |

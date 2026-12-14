@@ -1,0 +1,229 @@
+{
+  "celula": 64,
+  "colunas": 8,
+  "linhas": 5,
+  "items": {
+    "terreno/Grama": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "terreno/Deserto": [
+      64,
+      0,
+      64,
+      64
+    ],
+    "terreno/Neve": [
+      128,
+      0,
+      64,
+      64
+    ],
+    "terreno/Montanha": [
+      192,
+      0,
+      64,
+      64
+    ],
+    "terreno/Água Rasa": [
+      256,
+      0,
+      64,
+      64
+    ],
+    "terreno/Água Profunda": [
+      320,
+      0,
+      64,
+      64
+    ],
+    "unidade/Colono": [
+      384,
+      0,
+      64,
+      64
+    ],
+    "unidade/Guerreiro": [
+      448,
+      0,
+      64,
+      64
+    ],
+    "unidade/Trabalhador": [
+      0,
+      64,
+      64,
+      64
+    ],
+    "unidade/Galé": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "cidade/Comum": [
+      128,
+      64,
+      64,
+      64
+    ],
+    "cidade/Capital": [
+      192,
+      64,
+      64,
+      64
+    ],
+    "cidade/Acampamento": [
+      256,
+      64,
+      64,
+      64
+    ],
+    "variante/Solo Fértil": [
+      320,
+      64,
+      64,
+      64
+    ],
+    "variante/Minério": [
+      384,
+      64,
+      64,
+      64
+    ],
+    "variante/Oásis": [
+      448,
+      64,
+      64,
+      64
+    ],
+    "variante/Peixes": [
+      0,
+      128,
+      64,
+      64
+    ],
+    "variante/Cardume": [
+      64,
+      128,
+      64,
+      64
+    ],
+    "melhoria/Fazenda": [
+      128,
+      128,
+      64,
+      64
+    ],
+    "melhoria/Pasto": [
+      192,
+      128,
+      64,
+      64
+    ],
+    "melhoria/Mina": [
+      256,
+      128,
+      64,
+      64
+    ],
+    "melhoria/Barco de Pesca": [
+      320,
+      128,
+      64,
+      64
+    ],
+    "construcao/Templo": [
+      384,
+      128,
+      64,
+      64
+    ],
+    "construcao/Muralha": [
+      448,
+      128,
+      64,
+      64
+    ],
+    "recurso/alimento": [
+      0,
+      192,
+      64,
+      64
+    ],
+    "recurso/producao": [
+      64,
+      192,
+      64,
+      64
+    ],
+    "recurso/ouro": [
+      128,
+      192,
+      64,
+      64
+    ],
+    "recurso/ciencia": [
+      192,
+      192,
+      64,
+      64
+    ],
+    "recurso/fe": [
+      256,
+      192,
+      64,
+      64
+    ],
+    "recurso/lealdade": [
+      320,
+      192,
+      64,
+      64
+    ],
+    "recurso/felicidade": [
+      384,
+      192,
+      64,
+      64
+    ],
+    "tecnologia/Conhecimento Inicial": [
+      448,
+      192,
+      64,
+      64
+    ],
+    "tecnologia/Agricultura": [
+      0,
+      256,
+      64,
+      64
+    ],
+    "tecnologia/Navegação": [
+      64,
+      256,
+      64,
+      64
+    ],
+    "tecnologia/Cerimonial": [
+      128,
+      256,
+      64,
+      64
+    ],
+    "tecnologia/Escrita": [
+      192,
+      256,
+      64,
+      64
+    ],
+    "tecnologia/Organização Cívica": [
+      256,
+      256,
+      64,
+      64
+    ]
+  }
+}

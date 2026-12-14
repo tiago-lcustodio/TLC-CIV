@@ -34,3 +34,7 @@ Catálogo experimental: Agricultura (6, +1 alimento/cidade), Navegação (8, Gal
 ## Árvore tecnológica na v0.25
 
 A pesquisa é inspecionada por cartões organizados em eras e ligados por pré-requisitos. Estados: concluída (verde), em pesquisa (azul), disponível (dourado), bloqueada (cinza), sempre acompanhados de texto. Selecionar um cartão não inicia pesquisa automaticamente; confirmar em Pesquisar. Pausar usa as mesmas regras da v0.24. O catálogo provisório de cinco tecnologias continua inalterado até a etapa de conteúdo da Era Antiga.
+
+## Identidade visual v0.26
+
+Estética vetorial plana, contornos escuros, cores naturais pouco saturadas e indicadores de propriedade com as cores já existentes. Tiles quadrados de 34 px; recursos naturais no canto superior direito, melhorias no inferior esquerdo, unidades e cidades ao centro; unidades sobre cidades usam marcador menor. Capitais com bandeira. A arte não muda movimentos, terreno, regras de visibilidade, produção ou pesquisa. Novos itens devem receber ilustração coerente com a família correspondente; refinamento visual adicional fica para 0.46–0.49.

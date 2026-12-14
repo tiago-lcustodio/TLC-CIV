@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.25 — árvore tecnológica visual (em homologação)
+## 0.26 — fundação visual (em homologação)
+
+- Atlas original com 37 ilustrações, SVG editável, PNG com transparência e manifesto JSON. Seis terrenos, quatro unidades, cidade, capital, acampamento, cinco recursos naturais, quatro melhorias, dois edifícios, sete indicadores e seis tecnologias.
+- Gerenciador de assets carrega atlas uma vez, redimensiona e armazena sprites no cache; representação anterior como fallback.
+- Arte integrada ao mapa, unidades, cidades, melhorias, recursos naturais, produção, barra de recursos e árvore tecnológica. Identificação de proprietário, seleção, exploração e névoa de guerra preservadas.
+- Unidades em cidades usam marcador menor e deslocado; rótulos urbanos usam fundo escuro e borda da civilização. Barra de recursos se adapta à largura.
+- Roadmap reorganizado para incluir etapa visual antes da expansão de conteúdo.
+- Cinco testes de integridade e cache adicionados. Sem alteração das regras ou schema de save (4); atualizada apenas a versão do jogo. Homologação gráfica e execução da suíte Python pendentes.
+
+## 0.25 — árvore tecnológica visual (homologada em main)
 
 - Substituído painel provisório por grafo horizontal gerado a partir do catálogo, ordenado por eras e profundidade de dependências.
 - Cartões com estado textual e cor, custo de ciência, progresso e previsão; painel de detalhes, seleção explícita e pausa. Conexões relacionadas ao cartão selecionado são destacadas.

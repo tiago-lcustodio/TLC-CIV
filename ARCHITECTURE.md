@@ -18,6 +18,9 @@
 | research.py | Validação de catálogo e motor de pesquisa sem Pygame |
 | tech_layout.py | Layout determinístico do grafo de tecnologias, sem Pygame |
 | tech_ui.py | Renderização e interação da árvore tecnológica |
+| assets.py | Atlas, fallback e cache de sprites |
+| visual.py | Indicadores e botões com arte |
+| art/ | SVG fonte, PNG e manifesto de regiões |
 | ui_text.py | Quebra de texto, sem dependência do Pygame |
 | tests/ | Testes automatizados do núcleo |
 
@@ -50,3 +53,7 @@ O fechamento de turno chama research.processar depois dos rendimentos de todas a
 ### Interface tecnológica v0.25
 
 tech_layout.gerar_layout valida o catálogo, agrupa tecnologias por era e nível de dependência dentro da era e gera retângulos, faixas e polilinhas. Conexões longas contornam cartões intermediários por baixo. tech_ui renderiza apenas cartões visíveis e recorta o grafo no viewport; estado de foco e rolagem é transitório e não entra no save. A seleção de pesquisa continua usando research.selecionar. A visualização não altera o catálogo ou as regras econômicas. Em catálogos grandes, o roteamento de múltiplas arestas pode precisar de otimização de legibilidade.
+
+### Fundação visual v0.26
+
+O atlas é local e independente do catálogo de regras. GerenciadorAssets resolve categoria/nome via manifesto, recorta o PNG, redimensiona com smoothscale e guarda o resultado por chave, dimensão e estado de escurecimento. A névoa continua determinada por explorado/visível; o renderizador não revela novas informações. As cores das civilizações e áreas de clique não mudam. Novos conteúdos podem funcionar mesmo sem ilustração, usando o fallback. SVG original é a fonte de edição; o PNG pode ser regenerado por CairoSVG opcional em desenvolvimento. Não há dependência gráfica adicional em execução.

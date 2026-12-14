@@ -65,8 +65,11 @@ def _no(jogo,nome,rect,taxa):
     if nome == jogo.tech_foco:
         pygame.draw.rect(jogo.tela,(245,235,205),rect.inflate(6,6),2,border_radius=9)
     x,y = rect.x+9,rect.y+7
-    pygame.draw.circle(jogo.tela,borda,(x+5,y+7),5)
-    texto(jogo,nome,jogo.fonte_negrito,(246,244,237),x+15,y,rect.width-33)
+    tem_icone=jogo.assets.desenhar(jogo.tela,'tecnologia',nome,(x,y-1),20)
+    if not tem_icone:
+        pygame.draw.circle(jogo.tela,borda,(x+5,y+7),5)
+    desloc=24 if tem_icone else 15
+    texto(jogo,nome,jogo.fonte_negrito,(246,244,237),x+desloc,y,rect.width-18-desloc)
     texto(jogo,situacao,jogo.fonte_pequena,borda,x,y+22,rect.width-18)
     custo = dados['custo_ciencia']
     if situacao == 'Em pesquisa':

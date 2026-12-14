@@ -20,6 +20,8 @@ import economy
 import turn_manager
 import research
 import tech_ui
+from assets import GerenciadorAssets
+import visual
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -49,6 +51,7 @@ class Jogo:
     def __init__(self, tela, configuracao):
         research.validar_catalogo()
         self.tela = tela
+        self.assets = GerenciadorAssets()
         self.configuracao = configuracao
         self.fonte = pygame.font.SysFont('arial', 16)
         self.fonte_pequena = pygame.font.SysFont('arial', 13)
@@ -1260,7 +1263,7 @@ class Jogo:
         if self.unidade_selecionada:
             u=self.unidade_selecionada
             mov=f'{u.movimento:.1f}'.rstrip('0').rstrip('.')
-            status=f'{u.marcador} {u.tipo} | Mov {mov}/{u.movimento_max}'
+            status=f'{u.tipo} | Mov {mov}/{u.movimento_max}'
             if u.fortificada: status+=' | Defesa'
             if u.capacidade_transporte: status+=f' | Carga {len(u.carga)}/{u.capacidade_transporte}'
         else:
@@ -1278,30 +1281,34 @@ class Jogo:
         taxa=self.taxas_civilizacao(self.jogador_humano)
         # Regra visual: número principal = estoque; (+X) = ganho por turno. Produção é capacidade/turno.
         felicidade_media=self.felicidade_media(self.jogador_humano)
-        recursos=(
-            f'{ICONES_RECURSOS["alimento"]} Alimento total {estoque["alimento"]} (+{taxa["alimento"]}) | '
-            f'{ICONES_RECURSOS["producao"]} Produção total +{taxa["producao"]}/t | '
-            f'{ICONES_RECURSOS["ouro"]} Ouro {estoque["ouro"]} ({taxa["ouro"]:+d}) | '
-            f'{ICONES_RECURSOS["ciencia"]} Ciência {estoque["ciencia"]} (+{taxa["ciencia"]}) | '
-            f'{ICONES_RECURSOS["fe"]} Fé {estoque["fe"]} (+{taxa["fe"]}) | '
-            f'{ICONES_RECURSOS["lealdade"]} Lealdade total {estoque["lealdade"]} (+{taxa["lealdade"]}) | '
-            f'{ICONES_RECURSOS["felicidade"]} Felicidade média {felicidade_media:.1f}'
-        )
-        # Recursos tentam 15 px e diminuem apenas até 11 px. A posição inicial
-        # considera o fim real do bloco Turno/Ano, portanto os blocos nunca se sobrepõem.
-        inicio_minimo_recursos = x_tempo + surf_tempo.get_width() + 24
-        largura_disponivel = max(80, self.largura_tela - inicio_minimo_recursos - 10)
-        fonte_recursos = self.fontes_status_recursos[-1]
-        for candidata in self.fontes_status_recursos:
-            if candidata.size(recursos)[0] <= largura_disponivel:
-                fonte_recursos = candidata
-                break
-        self.fonte_status_recursos = fonte_recursos
-        surf=fonte_recursos.render(recursos,True,(220,235,220))
-        # Se nem 11 px couber, encosta à direita sem invadir turno/ano; a parte
-        # excedente fica recortada apenas em janelas excepcionalmente estreitas.
-        x_recursos=max(inicio_minimo_recursos,self.largura_tela-surf.get_width()-10)
-        self.tela.blit(surf,(x_recursos,ALTURA_BARRA_MENU+6))
+        inicio_minimo_recursos = x_tempo + surf_tempo.get_width() + 16
+        largura_disponivel = self.largura_tela - inicio_minimo_recursos - 10
+        if not visual.barra_recursos(self,inicio_minimo_recursos,ALTURA_BARRA_MENU+5,
+                                     largura_disponivel,estoque,taxa,felicidade_media):
+            recursos=(
+                f'{ICONES_RECURSOS["alimento"]} Alimento total {estoque["alimento"]} (+{taxa["alimento"]}) | '
+                f'{ICONES_RECURSOS["producao"]} Produção total +{taxa["producao"]}/t | '
+                f'{ICONES_RECURSOS["ouro"]} Ouro {estoque["ouro"]} ({taxa["ouro"]:+d}) | '
+                f'{ICONES_RECURSOS["ciencia"]} Ciência {estoque["ciencia"]} (+{taxa["ciencia"]}) | '
+                f'{ICONES_RECURSOS["fe"]} Fé {estoque["fe"]} (+{taxa["fe"]}) | '
+                f'{ICONES_RECURSOS["lealdade"]} Lealdade total {estoque["lealdade"]} (+{taxa["lealdade"]}) | '
+                f'{ICONES_RECURSOS["felicidade"]} Felicidade média {felicidade_media:.1f}'
+            )
+            # Recursos tentam 15 px e diminuem apenas até 11 px. A posição inicial
+            # considera o fim real do bloco Turno/Ano, portanto os blocos nunca se sobrepõem.
+            inicio_minimo_recursos = x_tempo + surf_tempo.get_width() + 24
+            largura_disponivel = max(80, self.largura_tela - inicio_minimo_recursos - 10)
+            fonte_recursos = self.fontes_status_recursos[-1]
+            for candidata in self.fontes_status_recursos:
+                if candidata.size(recursos)[0] <= largura_disponivel:
+                    fonte_recursos = candidata
+                    break
+            self.fonte_status_recursos = fonte_recursos
+            surf=fonte_recursos.render(recursos,True,(220,235,220))
+            # Se nem 11 px couber, encosta à direita sem invadir turno/ano; a parte
+            # excedente fica recortada apenas em janelas excepcionalmente estreitas.
+            x_recursos=max(inicio_minimo_recursos,self.largura_tela-surf.get_width()-10)
+            self.tela.blit(surf,(x_recursos,ALTURA_BARRA_MENU+6))
 
         # Linha 3: ferramentas. Durante o processamento incremental do turno,
         # os controles permanecem visíveis, mas ficam desabilitados.
@@ -1411,23 +1418,31 @@ class Jogo:
                 sx,sy=self.tile_para_tela(x,y); r=pygame.Rect(sx,sy,TAMANHO_TILE,TAMANHO_TILE)
                 if (x,y) not in j.explorado:
                     pygame.draw.rect(self.tela,(3,3,5),r); continue
-                cor=CORES_TERRENO[self.mundo.terreno(x,y)]
-                if (x,y) not in j.visivel: cor=tuple(max(18,int(c*.36)) for c in cor)
-                pygame.draw.rect(self.tela,cor,r); pygame.draw.rect(self.tela,COR_GRADE,r,1)
+                terreno=self.mundo.terreno(x,y)
+                visivel=(x,y) in j.visivel
+                cor=CORES_TERRENO[terreno]
+                if not visivel: cor=tuple(max(18,int(c*.36)) for c in cor)
+                tem_arte=self.assets.desenhar(self.tela,'terreno',terreno,(sx,sy),TAMANHO_TILE,escuro=not visivel)
+                if not tem_arte:
+                    pygame.draw.rect(self.tela,cor,r)
+                pygame.draw.rect(self.tela,COR_GRADE,r,1)
                 if (x,y) in territorios: pygame.draw.rect(self.tela,territorios[(x,y)],r,2)
-                if (x,y) in j.visivel:
-                    simbolo_terreno=ICONES_TERRENO.get(self.mundo.terreno(x,y),'')
-                    if simbolo_terreno:
-                        ts=self.fonte_icone.render(simbolo_terreno,True,tuple(max(25,int(v*.62)) for v in cor))
-                        self.tela.blit(ts,ts.get_rect(center=(sx+TAMANHO_TILE//2,sy+TAMANHO_TILE//2)))
+                if visivel:
+                    if not tem_arte:
+                        simbolo_terreno=ICONES_TERRENO.get(terreno,'')
+                        if simbolo_terreno:
+                            ts=self.fonte_icone.render(simbolo_terreno,True,tuple(max(25,int(v*.62)) for v in cor))
+                            self.tela.blit(ts,ts.get_rect(center=r.center))
                     variante=self.mundo.variante_em(x,y)
                     if variante and variante.get('icone'):
-                        vs=self.fonte_icone.render(variante['icone'],True,(30,30,30))
-                        self.tela.blit(vs,(sx+TAMANHO_TILE-vs.get_width()-2,sy+1))
+                        if not self.assets.desenhar(self.tela,'variante',variante.get('nome'),(sx+TAMANHO_TILE-17,sy+1),16):
+                            vs=self.fonte_icone.render(variante['icone'],True,(30,30,30))
+                            self.tela.blit(vs,(sx+TAMANHO_TILE-vs.get_width()-2,sy+1))
                     mel=self.mundo.melhoria_em(x,y)
                     if mel:
-                        mi=MELHORIAS.get(mel,{}).get('icone','•')
-                        ms=self.fonte_icone.render(mi,True,(35,25,15)); self.tela.blit(ms,(sx+2,sy+TAMANHO_TILE-ms.get_height()+2))
+                        if not self.assets.desenhar(self.tela,'melhoria',mel,(sx+1,sy+TAMANHO_TILE-19),18):
+                            mi=MELHORIAS.get(mel,{}).get('icone','•')
+                            ms=self.fonte_icone.render(mi,True,(35,25,15)); self.tela.blit(ms,(sx+2,sy+TAMANHO_TILE-ms.get_height()+2))
         self.desenhar_infraestrutura()
         self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades(); self.tela.set_clip(None)
 
@@ -1439,8 +1454,9 @@ class Jogo:
             r=pygame.Rect(sx+7,sy+7,TAMANHO_TILE-14,TAMANHO_TILE-14)
             pygame.draw.rect(self.tela,COR_BARBAROS,r,border_radius=3)
             pygame.draw.rect(self.tela,(230,190,150),r,2,border_radius=3)
-            t=self.fonte_mini.render('B!',True,(255,235,205))
-            self.tela.blit(t,t.get_rect(center=r.center))
+            if not self.assets.desenhar(self.tela,'cidade','Acampamento',r.center,25,centralizado=True):
+                t=self.fonte_mini.render('B!',True,(255,235,205))
+                self.tela.blit(t,t.get_rect(center=r.center))
 
     def desenhar_cidades(self):
         vis=self.jogador_humano.visivel
@@ -1448,18 +1464,32 @@ class Jogo:
             if (c.x,c.y) not in vis: continue
             dono=self.jogador_por_id(c.dono_id); sx,sy=self.tile_para_tela(c.x,c.y)
             pygame.draw.rect(self.tela,dono.cor,(sx+5,sy+5,TAMANHO_TILE-10,TAMANHO_TILE-10),border_radius=4)
-            txt=self.fonte_icone_grande.render('◈',True,(255,255,255)); self.tela.blit(txt,txt.get_rect(center=(sx+17,sy+17)))
+            centro=(sx+TAMANHO_TILE//2,sy+TAMANHO_TILE//2)
+            pygame.draw.rect(self.tela,(225,219,192),(sx+5,sy+5,TAMANHO_TILE-10,TAMANHO_TILE-10),1,border_radius=4)
+            if not self.assets.desenhar(self.tela,'cidade','Capital' if c.capital else 'Comum',centro,28,centralizado=True):
+                txt=self.fonte_icone_grande.render('◈',True,(255,255,255)); self.tela.blit(txt,txt.get_rect(center=centro))
             estado = ' [REVOLTA]' if c.em_revolta else ''
-            nome=self.fonte_pequena.render(f'{c.nome} ({c.populacao}){estado}',True,(255,255,255)); fundo=pygame.Rect(sx-2,sy-18,nome.get_width()+8,18); pygame.draw.rect(self.tela,dono.cor,fundo,border_radius=3); self.tela.blit(nome,(fundo.x+4,fundo.y+1))
+            nome=self.fonte_pequena.render(f'{c.nome} ({c.populacao}){estado}',True,(255,255,255))
+            fundo=pygame.Rect(sx-2,sy-18,nome.get_width()+12,18)
+            pygame.draw.rect(self.tela,(36,40,46),fundo,border_radius=3)
+            pygame.draw.rect(self.tela,dono.cor,fundo,2,border_radius=3)
+            self.tela.blit(nome,(fundo.x+6,fundo.y+1))
 
     def desenhar_unidades(self):
         vis=self.jogador_humano.visivel
+        cidades_visiveis={(c.x,c.y) for c in self.cidades if (c.x,c.y) in vis}
         for u in self.unidades:
             if u.esta_embarcada or (u.x,u.y) not in vis: continue
-            dono=self.jogador_por_id(u.dono_id); sx,sy=self.tile_para_tela(u.x,u.y); centro=(sx+17,sy+17)
-            pygame.draw.circle(self.tela,dono.cor,centro,13); pygame.draw.circle(self.tela,(245,245,245),centro,13,2)
+            dono=self.jogador_por_id(u.dono_id); sx,sy=self.tile_para_tela(u.x,u.y)
+            sobre_cidade=(u.x,u.y) in cidades_visiveis
+            centro=(sx+25,sy+9) if sobre_cidade else (sx+17,sy+17)
+            raio=9 if sobre_cidade else 13
+            pygame.draw.circle(self.tela,dono.cor,centro,raio)
+            pygame.draw.circle(self.tela,(245,245,245),centro,raio,2)
             if u is self.unidade_selecionada: pygame.draw.rect(self.tela,(255,235,70),(sx+1,sy+1,TAMANHO_TILE-2,TAMANHO_TILE-2),3)
-            t=self.fonte_marcador_unidade.render(u.marcador,True,(255,255,255)); self.tela.blit(t,t.get_rect(center=centro))
+            if not self.assets.desenhar(self.tela,'unidade',u.tipo,centro,17 if sobre_cidade else 25,centralizado=True):
+                fonte=self.fonte_mini if sobre_cidade else self.fonte_marcador_unidade
+                t=fonte.render(u.marcador,True,(255,255,255)); self.tela.blit(t,t.get_rect(center=centro))
             if u.fortificada: self.tela.blit(self.fonte_mini.render('DF',True,(255,245,160)),(sx+1,sy+1))
             if u.capacidade_transporte and u.carga:
                 self.tela.blit(self.fonte_mini.render(f'+{len(u.carga)}',True,(255,245,160)),(sx+1,sy+TAMANHO_TILE-11))
@@ -1506,17 +1536,18 @@ class Jogo:
             ('fe', self.jogador_humano.fe, r['fe'], 'global'), ('lealdade', c.lealdade, r['lealdade'], 'local'),
             ('felicidade', c.felicidade, r['felicidade'], 'local'),
         ]
-        colw=max(175,(caixa.width-50)//4)
+        colw=max(1,(caixa.width-50)//4)
+        nomes_recursos={'alimento':'Alimento','producao':'Produção','ouro':'Ouro',
+                        'ciencia':'Ciência','fe':'Fé','lealdade':'Lealdade','felicidade':'Felicidade'}
         for i,(chave,estoque,ganho,escopo) in enumerate(recursos_cidade):
-            if chave == 'producao': txt=f'Produção local: +{ganho}/turno'
-            elif escopo == 'global': txt=f'{chave.capitalize()}: +{ganho}/turno → estoque global {estoque}'
+            rotulo=nomes_recursos[chave]
+            if chave=='producao':
+                txt=f'{rotulo}: {ganho:+d}/t'
             else:
-                rotulo='Felicidade local' if chave=='felicidade' else ('Lealdade local' if chave=='lealdade' else chave.capitalize())
-                txt=f'{rotulo}: {estoque}'
-                if ganho: txt += f' ({ganho:+d}/turno)'
-                if chave=='felicidade' and c.em_revolta: txt += ' — EM REVOLTA'
+                txt=f'{rotulo}: {estoque}' + (f' ({ganho:+d}/t)' if ganho or escopo=='global' else '')
             px=caixa.x+25+(i%4)*colw; py=caixa.y+88+(i//4)*24
-            self.desenhar_texto_quebrado(txt,self.fonte_negrito,(225,225,225),px,py,colw-8,0,py+22)
+            desloc=19 if colw>=60 and self.assets.desenhar(self.tela,'recurso',chave,(px,py),16) else 0
+            self.desenhar_texto_quebrado(txt,self.fonte_pequena,(225,225,225),px+desloc,py,max(1,colw-8-desloc),0,py+22)
 
         yinfo=caixa.y+140
         leal_txt=(f'Próxima expansão por Lealdade: {prox_leal if prox_leal is not None else "máximo provisório"} | '
@@ -1543,7 +1574,7 @@ class Jogo:
             rotulo=f'{nome} — {turnos} turno(s)' if turnos is not None else f'{nome} — sem produção'
             if not ok_req:
                 rotulo=f'{nome} — bloqueado'
-            self.botao(rect,rotulo,ativo); yy+=37
+            visual.botao_item(self,rect,rotulo,ativo,'unidade',nome); yy+=37
         yy+=8; self.tela.blit(self.fonte_negrito.render('Construir Construções',True,(240,240,240)),(x,yy)); yy+=27
         for nome in CONSTRUCOES:
             dados=CONSTRUCOES[nome]; ok_req,_=MotorRequisitos.verificar_item('construcao',nome,self.jogador_humano,self,c); ativo=livre and nome not in c.construcoes and ok_req
@@ -1552,7 +1583,7 @@ class Jogo:
             rotulo=f'{nome} — {turnos} turno(s)' if turnos is not None else f'{nome} — sem produção'
             if not ok_req:
                 rotulo=f'{nome} — bloqueado'
-            self.botao(rect,rotulo,ativo); yy+=37
+            visual.botao_item(self,rect,rotulo,ativo,'construcao',nome); yy+=37
 
         dx=caixa.x+min(525,caixa.width//2+45); largura_dir=caixa.right-dx-25
         self.tela.blit(self.fonte_negrito.render('Construções existentes',True,(240,240,240)),(dx,y)); yy2=y+28
@@ -2088,7 +2119,7 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.25',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.26',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])

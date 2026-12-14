@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.25 em homologação (branch `dev`). A v0.24 foi homologada e publicada em `main`.
+**Estado:** protótipo v0.26 em homologação (branch `dev`). A v0.25 foi homologada e publicada em `main`.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -43,3 +43,7 @@ Trabalhar em `dev`, testar e só promover para `main` após homologação. Não 
 ## Árvore tecnológica
 
 Abra Tecnologia. Clique em um cartão para inspecionar e em Pesquisar para iniciar ou trocar a pesquisa. Pausar devolve a ciência investida. Use setas, roda do mouse (Shift para rolagem horizontal), Home/End, botões Anterior/Próximo ou arraste o grafo com botão direito ou central. Escape fecha o painel. As conexões mostram os pré-requisitos.
+
+## Arte e identidade visual
+
+A v0.26 adiciona arte vetorial original de inspiração cartográfica e de jogos de tabuleiro. O atlas PNG é carregado localmente, sem dependência nova em execução; o SVG permanece como fonte editável. Consulte [art/README.md](art/README.md). Se a arte estiver ausente, o jogo usa seus marcadores anteriores.
