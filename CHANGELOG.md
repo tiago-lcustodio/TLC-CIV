@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.30 — combate (em homologação)
+## 0.31 — diplomacia básica (em homologação)
+
+- Contatos recíprocos por detecção de cidades/unidades; IA também conhece outras IAs.
+- Presentes de 10 ouro transferidos ao destinatário, +15 atitude (limite ±100), intervalo de 10 turnos. Acordo bilateral permanente de fronteiras abertas se destinatário tiver atitude >=10; encerramento sem tropas em territórios alheios.
+- Fronteiras fechadas por padrão no movimento, planejamento da IA, nascimento e desembarque. Cidades e unidades estrangeiras continuam bloqueadas. Bárbaros ignoram fronteiras; unidades já em território fechado podem circular nele até sair, para compatibilidade com saves e expansão territorial.
+- Painel paginado de contatos e negociação, IA negocia com outras IAs, sem aceitar em nome do humano. Novos campos opcionais no save 4. Guerra e conquista permanecem desabilitadas.
+- Testes novos cadastrados; execução da suíte Python e homologação gráfica pendentes.
+
+## 0.30 — combate (publicada em main)
 
 - Motor combat.py compartilhado: ataque corpo a corpo e à distância, dano determinístico limitado, retaliação simultânea no corpo a corpo, fortificação, proteção urbana e de muralhas, cura em repouso e eliminação de unidades. Embarcação destruída perde a carga.
 - Hostilidade entre bárbaros e demais jogadores; IA usa o motor de combate, mantendo a fase territorial dos bárbaros. Sem declaração de guerra, conquista de cidades ou promoções nesta etapa.

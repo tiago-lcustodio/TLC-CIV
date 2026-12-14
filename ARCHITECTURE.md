@@ -76,3 +76,7 @@ ai_strategy.py separa planejamento local da orquestração de ControladorIA. Dij
 ### Combate v0.30
 
 combat.py centraliza hostilidade, validação, previsão, resolução, cura e escolha de alvos. A interface e ambos os controladores de IA usam o mesmo motor. O evento ON_COMBAT_END registra os resultados. O turno cura unidades fortificadas que conservaram o movimento integral antes de sua renovação; a vida e a experiência já fazem parte do save 4. Mundo.caminho aceita bloqueios opcionais. A hostilidade temporária entre bárbaros e não bárbaros será substituída pelo estado diplomático quando houver guerra.
+
+### Diplomacia v0.31
+
+diplomacy.py centraliza contato bilateral, transferência de ouro, atitude e permissão territorial. diplomacy_ui.py é apenas interface. Jogador.fronteiras_abertas guarda UIDs; acordo só é válido quando ambos registram o outro. ultimos_presentes guarda turno por destinatário. Save 4 mantém compatibilidade com defaults vazios. Human e IA consultam bloqueios_fronteira. ON_DIPLOMACY registra mudanças. Guerra futura substituirá a paz padrão. A negociação CPU-CPU ocorre após a atualização da visão global, no fechamento do turno.

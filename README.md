@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.30 em homologação (branch `dev`). A v0.29 foi publicada em `main`.
+**Estado:** protótipo v0.31 em homologação (branch `dev`). A v0.30 foi publicada em `main`.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -63,3 +63,7 @@ A IA busca locais conhecidos para fundar novas cidades, explora com batedores, m
 ## Combate (v0.30)
 
 Selecione sua unidade e clique com o botão direito em um inimigo visível. Corpo a corpo exige mesmo domínio e alcance 1; arqueiros alcançam dois tiles e não recebem contra-ataque. Ataques consomem o movimento restante. F fortifica; repouso completo fortificado cura 15 PV. Clique direito em acampamento bárbaro desocupado e adjacente com unidade terrestre corpo a corpo para desativá-lo. Não há conquista de cidades ou guerra entre civilizações ainda.
+
+## Diplomacia
+
+Abra Diplomacia e converse com um povo conhecido. Presentes transferem 10 ouro e melhoram a atitude do destinatário em 15 pontos; intervalo de 10 turnos por par direcional. Fronteiras abertas requerem atitude cordial (+10) do destinatário. Acordos bilaterais permanentes podem ser encerrados quando ambos retirarem tropas do território alheio. Guerra ainda indisponível.

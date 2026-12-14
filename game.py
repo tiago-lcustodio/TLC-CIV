@@ -26,6 +26,8 @@ import city_production_ui
 import territory
 import territory_ui
 import combat
+import diplomacy
+import diplomacy_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -451,6 +453,8 @@ class Jogo:
             j.modificadores_temporarios=list(jd.get('modificadores_temporarios',[]))
             j.contatos_diplomaticos=set(jd.get('contatos_diplomaticos',[]))
             j.humor_relacoes={str(k):int(v) for k,v in jd.get('humor_relacoes',{}).items()}
+            j.fronteiras_abertas=set(jd.get('fronteiras_abertas',[]))
+            j.ultimos_presentes={str(k):int(v) for k,v in jd.get('ultimos_presentes',{}).items()}
             self.jogadores.append(j)
             if j.tipo=='civilizacao' and not j.humano: self.controladores_ia[j.id]=ControladorIA(j.id)
             elif j.tipo=='barbaro': self.controladores_ia[j.id]=ControladorBarbaro(j.id); self.jogador_barbaro=j
@@ -750,13 +754,11 @@ class Jogo:
         if not hasattr(self,'jogador_humano') or not self.jogador_humano:
             return
         for outro in self.jogadores_diplomaticos():
-            if outro.uid in self.jogador_humano.contatos_diplomaticos:
+            if diplomacy.conhecidos(self.jogador_humano,outro):
                 continue
-            if not self._jogador_detectado_pelo_humano(outro):
+            if not (self._jogador_detectado_pelo_humano(outro) or diplomacy.detectar(outro,self.jogador_humano)):
                 continue
-            if self.jogador_humano.registrar_contato(outro.uid,0):
-                outro.registrar_contato(self.jogador_humano.uid,0)
-                self.eventos.emitir(ON_FIRST_CONTACT,self.turno,jogador_a=self.jogador_humano.uid,jogador_b=outro.uid)
+            if diplomacy.registrar(self,self.jogador_humano,outro):
                 if outro.tipo=='cidade_estado':
                     texto=self.random.choice(SAUDACOES_CIDADES_ESTADO).format(nome=outro.nome)
                     titulo=f'Primeiro contato — Cidade-Estado de {outro.nome}'
@@ -888,6 +890,7 @@ class Jogo:
         bloqueados={(u.x,u.y) for u in self.unidades if u.dono_id!=unidade.dono_id and not u.esta_embarcada}
         bloqueados.update((c.x,c.y) for c in self.cidades if c.dono_id!=unidade.dono_id)
         bloqueados.update((a.x,a.y) for a in self.acampamentos_barbaros if a.ativo and a.dono_id!=unidade.dono_id)
+        bloqueados.update(diplomacy.bloqueios_fronteira(self,self.jogador_por_id(unidade.dono_id),origem))
         bloqueados.discard(origem)
         if destino in bloqueados: return False
         if destino == origem:
@@ -973,6 +976,8 @@ class Jogo:
         if self.unidade_em(*destino_terra) is not None:
             self.mensagem = 'O quadrado de desembarque está ocupado.'; return
 
+        if destino_terra in diplomacy.bloqueios_fronteira(self,self.jogador_por_id(transportador.dono_id)):
+            self.mensagem='Fronteiras fechadas: desembarque não autorizado.'; return
         cidade_destino=self.cidade_em(*destino_terra)
         if self.acampamento_em(*destino_terra) or (cidade_destino and cidade_destino.dono_id!=transportador.dono_id):
             self.mensagem='Desembarque bloqueado por cidade ou acampamento.'; return
@@ -1054,7 +1059,9 @@ class Jogo:
 
     def _spawn(self,c,tipo):
         dom=UNIDADES[tipo]['dominio']
+        bloqueios=diplomacy.bloqueios_fronteira(self,self.jogador_por_id(c.dono_id))
         for x,y in self._tiles_adjacentes(c):
+            if (x,y) in bloqueios: continue
             if self.unidade_em(x,y) is None and self.cidade_em(x,y) is None and self.acampamento_em(x,y) is None and self.mundo.passavel_para(x,y,dom): return x,y
         if dom=='terra' and self.unidade_em(c.x,c.y) is None: return c.x,c.y
         return None
@@ -1810,29 +1817,7 @@ class Jogo:
         self.rect_fechar_saudacao=pygame.Rect(caixa.centerx-60,caixa.bottom-50,120,32); self.botao(self.rect_fechar_saudacao,'Continuar',True,(57,102,69))
 
     def desenhar_modal_diplomacia(self):
-        largura=min(860,self.largura_tela-40); altura=min(620,self.altura_tela-40)
-        caixa=pygame.Rect((self.largura_tela-largura)//2,(self.altura_tela-altura)//2,largura,altura)
-        pygame.draw.rect(self.tela,(47,51,58),caixa,border_radius=10)
-        self.rect_fechar_diplomacia=pygame.Rect(caixa.right-45,caixa.y+15,30,30); self.botao(self.rect_fechar_diplomacia,'X')
-        self.tela.blit(self.fonte_grande.render('Diplomacia',True,(245,235,190)),(caixa.x+25,caixa.y+20))
-        self.desenhar_texto_quebrado('Somente povos encontrados no mapa aparecem aqui. Felicidade é local às cidades; Humor é a relação diplomática do outro povo com você.',
-                                    self.fonte_pequena,(190,205,220),caixa.x+25,caixa.y+58,caixa.width-60,2,caixa.y+105)
-        contatos=self.contatos_diplomacia_humano(); self.rects_conversar_diplomacia={}
-        y=caixa.y+112
-        if not contatos:
-            self.desenhar_texto_quebrado('Nenhuma outra civilização ou cidade-estado foi encontrada até agora.',self.fonte,(220,220,220),caixa.x+25,y,caixa.width-50,3,caixa.bottom-55)
-        for outro in contatos:
-            if y+70>caixa.bottom-55: break
-            tipo='Cidade-Estado' if outro.tipo=='cidade_estado' else 'Civilização'
-            lider=(f' | Líder: {outro.lider_nome}' if outro.tipo=='civilizacao' and outro.lider_nome else '')
-            humor_val=outro.humor_com(self.jogador_humano.uid)
-            humor=Jogador.texto_humor(humor_val)
-            linha=f'{outro.nome if outro.tipo=="cidade_estado" else outro.civilizacao} — {tipo}{lider}'
-            self.desenhar_texto_quebrado(linha,self.fonte_negrito,(235,235,235),caixa.x+25,y,caixa.width-250,1,y+42)
-            self.tela.blit(self.fonte_pequena.render(f'Humor: {humor} ({humor_val:+d})',True,(210,215,195)),(caixa.x+25,y+30))
-            rect=pygame.Rect(caixa.right-150,y+12,110,32); self.botao(rect,'Conversar')
-            self.rects_conversar_diplomacia[outro.uid]=rect
-            y+=66
+        diplomacy_ui.desenhar(self)
 
     def desenhar_modal_generico(self,titulo,linhas):
         largura=min(600,self.largura_tela-40); altura=min(360,self.altura_tela-40)
@@ -1940,6 +1925,8 @@ class Jogo:
             return
 
         # Movimento comum; para transportes com carga, terra é interpretada como desembarque.
+        if (x,y) in diplomacy.bloqueios_fronteira(self,self.jogador_humano,(sel.x,sel.y)):
+            self.mensagem='Fronteiras fechadas. Negocie acesso pelo menu Diplomacia.'; return
         self.ordenar_movimento((x, y))
 
     def desenhar_processamento_turno(self):
@@ -2008,14 +1995,7 @@ class Jogo:
                 if self.modal is None: self._abrir_proxima_notificacao()
             return
         if self.modal=='diplomacia':
-            if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE: self.modal=None
-            elif e.type==pygame.MOUSEBUTTONDOWN and e.button==1:
-                if self.rect_fechar_diplomacia.collidepoint(e.pos): self.modal=None; return
-                for uid,rect in self.rects_conversar_diplomacia.items():
-                    if rect.collidepoint(e.pos):
-                        outro=self.jogador_por_uid(uid)
-                        self.mensagem=f'Conversa com {outro.nome if outro else uid}: opções diplomáticas serão adicionadas depois.'
-                        return
+            diplomacy_ui.tratar_evento(self,e)
             return
         if self.modal=='tecnologia':
             tech_ui.tratar_evento(self,e)
@@ -2084,6 +2064,7 @@ class Jogo:
                             if rect.collidepoint(pos):
                                 self.modal=nome; abriu=True
                                 if nome=='tecnologia': tech_ui.abrir(self)
+                                if nome=='diplomacia': diplomacy_ui.abrir(self)
                                 break
                     if abriu: continue
                     if e.button==1 and self.pode_fundar() and self.rect_fundar.collidepoint(pos): self.fundar_cidade(); continue
@@ -2119,7 +2100,7 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.30',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra e conquista de cidades em etapas futuras.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.31',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra e conquista de cidades em etapas futuras.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

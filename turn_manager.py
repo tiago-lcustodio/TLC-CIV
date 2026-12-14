@@ -3,6 +3,7 @@ from events import ON_TURN_START, ON_TURN_END
 from economy import aplicar_manutencao
 import research
 import combat
+import diplomacy
 
 
 def sequencia_proximo_turno(self):
@@ -117,6 +118,8 @@ def sequencia_proximo_turno(self):
 
     self.status_processamento_turno='Verificando novos contatos diplomáticos...'
     self.verificar_primeiros_contatos()
+    diplomacy.contatos_cpu(self)
+    diplomacy.processar_cpu(self)
     yield
 
     self.status_processamento_turno='Turno concluído.'

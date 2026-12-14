@@ -36,6 +36,8 @@ class Jogador:
         # Diplomacia. Contatos são UIDs conhecidos por este jogador.
         self.contatos_diplomaticos = set()
         self.humor_relacoes = {}
+        self.fronteiras_abertas = set()
+        self.ultimos_presentes = {}
 
 
     @property

@@ -5,6 +5,7 @@ from data import UNIDADES, CONSTRUCOES, MELHORIAS
 from requirements import MotorRequisitos
 from world import VIZINHOS_8
 import territory
+import diplomacy
 
 RAIO_BUSCA=8
 DISTANCIA_CIDADES=4
@@ -22,10 +23,7 @@ def mapa_local(jogo,jogador,u):
     conhecidos.add(origem)
     ocupados={(o.x,o.y) for o in jogo.unidades if o is not u and not o.esta_embarcada}
     cidades_inimigas={(c.x,c.y) for c in jogo.cidades if c.dono_id!=jogador.id}
-    estrangeiro=set()
-    for c in jogo.cidades:
-        if c.dono_id!=jogador.id:
-            estrangeiro.update(jogo.territorio_cidade(c))
+    estrangeiro=diplomacy.bloqueios_fronteira(jogo,jogador,origem)
     campos={(a.x,a.y) for a in jogo.acampamentos_barbaros if a.ativo}
     bloqueados=ocupados|cidades_inimigas|estrangeiro|campos
     bloqueados.discard(origem)
