@@ -2,6 +2,7 @@ import math
 
 from data import UNIDADES, CONSTRUCOES, LIMITES_LEALDADE
 from requirements import MotorRequisitos
+from catalog import esta_obsoleto
 
 
 class Unidade:
@@ -30,6 +31,8 @@ class Unidade:
         self.experiencia = 0
         self.nivel = 1
         self.modificadores_temporarios = []
+        # Vínculo opcional com o acampamento que originou a unidade bárbara.
+        self.origem_acampamento_id = None
 
     @property
     def icone(self):
@@ -167,12 +170,17 @@ class Unidade:
 
 
 class AcampamentoBarbaro:
-    def __init__(self, x, y, dono_id, entidade_id=None):
+    def __init__(self, x, y, dono_id, entidade_id=None, turno_agressividade=20, max_guerreiros=1):
         self.id = entidade_id
         self.x = x
         self.y = y
         self.dono_id = dono_id
         self.ativo = True
+        self.turno_agressividade = int(turno_agressividade)
+        self.max_guerreiros = int(max_guerreiros)
+
+    def agressivo_no_turno(self, turno):
+        return int(turno) >= self.turno_agressividade
 
 
 
@@ -268,6 +276,8 @@ class Cidade:
             dados = UNIDADES.get(nome)
             if not dados:
                 return False, 'Unidade inválida.'
+            if esta_obsoleto('unidade', nome, jogador):
+                return False, f'{nome} tornou-se obsoleta e foi substituída por uma opção mais recente.'
             ok, motivo = MotorRequisitos.verificar(dados, jogador, jogo=jogo, cidade=self)
             if not ok:
                 return False, motivo
@@ -279,6 +289,8 @@ class Cidade:
             dados = CONSTRUCOES.get(nome)
             if not dados:
                 return False, 'Construção inválida.'
+            if esta_obsoleto('construcao', nome, jogador):
+                return False, f'{nome} tornou-se obsoleta e foi substituída por uma opção mais recente.'
             if nome in self.construcoes:
                 return False, f'{nome} já existe na cidade.'
             ok, motivo = MotorRequisitos.verificar(dados, jogador, jogo=jogo, cidade=self)

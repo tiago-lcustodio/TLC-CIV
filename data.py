@@ -11,17 +11,20 @@ DIFICULDADES = {
     'Fácil': {
         'cpu_bonus_producao_pct': 0, 'cpu_bonus_ciencia_pct': 0,
         'cpu_bonus_fe_pct': 0, 'cpu_bonus_alimento_pct': 0, 'cpu_bonus_ouro_pct': 0,
-        'multiplicador_barbaros': 0.75,
+        'multiplicador_barbaros': 0.55,
+        'turno_agressividade_barbaros': 30,
     },
     'Padrão': {
         'cpu_bonus_producao_pct': 0, 'cpu_bonus_ciencia_pct': 0,
         'cpu_bonus_fe_pct': 0, 'cpu_bonus_alimento_pct': 0, 'cpu_bonus_ouro_pct': 0,
         'multiplicador_barbaros': 1.0,
+        'turno_agressividade_barbaros': 20,
     },
     'Difícil': {
         'cpu_bonus_producao_pct': 0, 'cpu_bonus_ciencia_pct': 0,
         'cpu_bonus_fe_pct': 0, 'cpu_bonus_alimento_pct': 0, 'cpu_bonus_ouro_pct': 0,
-        'multiplicador_barbaros': 1.35,
+        'multiplicador_barbaros': 1.8,
+        'turno_agressividade_barbaros': 10,
     },
 }
 
@@ -92,7 +95,10 @@ CORES_CIDADE_ESTADO = [
 COR_BARBAROS = (95, 55, 50)
 
 DENSIDADES_CIDADES_ESTADO = {'Poucas': 1.5, 'Média': 3.0, 'Muitas': 5.0}
-DENSIDADES_BARBAROS = {'Poucos': 1.0, 'Médio': 2.0, 'Muitos': 4.0}
+DENSIDADES_BARBAROS = {'Poucos': 1.0, 'Médio': 1.5, 'Muitos': 2.5}
+
+# Quantidade fixa de Guerreiros por acampamento conforme o perfil escolhido.
+GUERREIROS_POR_ACAMPAMENTO = {'Poucos': 1, 'Médio': 3, 'Muitos': 5}
 
 
 ERAS = ['Antiga', 'Clássica', 'Medieval', 'Renascimento', 'Industrial', 'Moderna', 'Atômica', 'Informação']
@@ -106,6 +112,8 @@ UNIDADES = {
         'populacao_min': 2, 'consome_populacao': 1, 'melhorias_max': 0,
         'capacidade_transporte': 0,
         'forca': 0, 'defesa': 2, 'vida_max': 100, 'alcance': 0, 'classe': 'civil',
+        'tags': ['civil', 'terrestre', 'expansao', 'antiga'], 'manutencao_ouro': 0,
+        'obsolescencia': {'substituido_por': None, 'tecnologia': None},
     },
     'Guerreiro': {
         'nome': 'Guerreiro', 'sigla': 'WA', 'letra': 'W', 'marcador': 'W*', 'icone': '⚔', 'movimento': 1, 'dominio': 'terra',
@@ -114,6 +122,8 @@ UNIDADES = {
         'populacao_min': 0, 'consome_populacao': 0, 'melhorias_max': 0,
         'capacidade_transporte': 0,
         'forca': 10, 'defesa': 8, 'vida_max': 100, 'alcance': 1, 'classe': 'corpo_a_corpo',
+        'tags': ['militar', 'terrestre', 'corpo_a_corpo', 'antiga'], 'manutencao_ouro': 0,
+        'obsolescencia': {'substituido_por': None, 'tecnologia': None},
     },
     'Trabalhador': {
         'nome': 'Trabalhador', 'sigla': 'WK', 'letra': 'W', 'marcador': 'W#', 'icone': '⚒', 'movimento': 1, 'dominio': 'terra',
@@ -122,6 +132,8 @@ UNIDADES = {
         'populacao_min': 0, 'consome_populacao': 0, 'melhorias_max': 3,
         'capacidade_transporte': 0,
         'forca': 0, 'defesa': 3, 'vida_max': 100, 'alcance': 0, 'classe': 'civil',
+        'tags': ['civil', 'terrestre', 'trabalho', 'antiga'], 'manutencao_ouro': 0,
+        'obsolescencia': {'substituido_por': None, 'tecnologia': None},
     },
     'Galé': {
         'nome': 'Galé', 'sigla': 'GA', 'letra': 'G', 'marcador': 'G~', 'icone': '⛵', 'movimento': 3, 'dominio': 'mar_raso',
@@ -130,6 +142,8 @@ UNIDADES = {
         'populacao_min': 0, 'consome_populacao': 0, 'melhorias_max': 0,
         'capacidade_transporte': 1,
         'forca': 8, 'defesa': 7, 'vida_max': 100, 'alcance': 1, 'classe': 'naval',
+        'tags': ['militar', 'naval', 'transporte', 'antiga'], 'manutencao_ouro': 0,
+        'obsolescencia': {'substituido_por': None, 'tecnologia': None},
         'transporta_dominios': ['terra'],
     },
 }
@@ -138,13 +152,17 @@ CONSTRUCOES = {
     'Templo': {
         'nome': 'Templo', 'sigla': 'TP', 'custo_producao': 20,
         'tecnologia': None, 'era': 'Antiga', 'requisitos': [],
+        'tags': ['religiao', 'cidade', 'antiga'], 'manutencao_ouro': 0,
+        'obsolescencia': {'substituido_por': None, 'tecnologia': None},
         'modificadores': [
             {'atributo': 'fe_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'cidade', 'duracao': None}
         ],
     },
     'Muralha': {
         'nome': 'Muralha', 'sigla': 'MU', 'custo_producao': 16,
-        'tecnologia': None, 'era': 'Antiga', 'requisitos': [], 'modificadores': [],
+        'tecnologia': None, 'era': 'Antiga', 'requisitos': [],
+        'tags': ['defesa', 'cidade', 'antiga'], 'manutencao_ouro': 0,
+        'obsolescencia': {'substituido_por': None, 'tecnologia': None}, 'modificadores': [],
     },
 }
 
@@ -153,6 +171,7 @@ TECNOLOGIAS = {
         'nome': 'Conhecimento Inicial', 'era': 'Antiga', 'pre_requisitos': [],
         'custo_ciencia': 0, 'desbloqueia_unidades': [],
         'desbloqueia_construcoes': [], 'desbloqueios': [], 'requisitos': [], 'modificadores': [],
+        'tags': ['inicial'],
     }
 }
 
@@ -214,11 +233,11 @@ VARIANTES_TERRENO = {
 
 # Melhorias terrestres atuais. Pesca fica preparada para tecnologia futura.
 MELHORIAS = {
-    'Fazenda': {'icone': '♨', 'bonus': {'alimento': 1}, 'requisitos': []},
-    'Pasto': {'icone': '♧', 'bonus': {'alimento': 1}, 'requisitos': []},
+    'Fazenda': {'icone': '♨', 'bonus': {'alimento': 1}, 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
+    'Pasto': {'icone': '♧', 'bonus': {'alimento': 1}, 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
     # Preparadas para tecnologias futuras; ainda não aparecem para o Trabalhador.
-    'Mina': {'icone': '⛏', 'bonus': {'producao': 1}, 'requisitos': []},
-    'Barco de Pesca': {'icone': '⚓', 'bonus': {'alimento': 1}, 'requisitos': []},
+    'Mina': {'icone': '⛏', 'bonus': {'producao': 1}, 'requisitos': [], 'tags': ['producao', 'mineracao'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
+    'Barco de Pesca': {'icone': '⚓', 'bonus': {'alimento': 1}, 'requisitos': [], 'tags': ['naval', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
 }
 
 # Efeitos de composição do entorno: pequenos, para não inflar a economia.

@@ -2,7 +2,7 @@ class MotorModificadores:
     """Aplica bônus/multas com escopo, duração e condição opcionais.
 
     Campos reconhecidos num modificador:
-      atributo, operacao, valor, escopo, duracao, condicao, origem.
+      atributo, operacao, valor, escopo, duracao, condicao, origem, tags_alvo.
     Ausência de escopo significa compatibilidade universal com o sistema antigo.
     ``condicao`` pode ser bool ou callable(contexto)->bool.
     """
@@ -15,6 +15,11 @@ class MotorModificadores:
             permitidos.add('jogador')
         if escopo and escopo_mod not in permitidos:
             return False
+        tags_alvo=set(mod.get('tags_alvo',[]) or [])
+        if tags_alvo:
+            tags_contexto=set((contexto or {}).get('tags',[]) or [])
+            if not tags_alvo.issubset(tags_contexto):
+                return False
         duracao = mod.get('duracao')
         if duracao is not None and int(duracao) <= 0:
             return False

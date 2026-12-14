@@ -37,6 +37,40 @@ class Jogador:
         self.contatos_diplomaticos = set()
         self.humor_relacoes = {}
 
+
+    @property
+    def tecnologia_em_pesquisa(self):
+        return self.pesquisa_atual
+
+    @tecnologia_em_pesquisa.setter
+    def tecnologia_em_pesquisa(self, valor):
+        self.pesquisa_atual = valor
+
+    @property
+    def ciencia_investida(self):
+        return self.progresso_pesquisa
+
+    @ciencia_investida.setter
+    def ciencia_investida(self, valor):
+        self.progresso_pesquisa = int(valor or 0)
+
+    def definir_pesquisa(self, tecnologia=None, manter_progresso=False):
+        if tecnologia is None:
+            self.pesquisa_atual = None
+            if not manter_progresso:
+                self.progresso_pesquisa = 0
+            return
+        self.pesquisa_atual = tecnologia
+        if not manter_progresso:
+            self.progresso_pesquisa = 0
+
+    def investir_ciencia(self, quantidade):
+        if self.pesquisa_atual is None:
+            return 0
+        valor = max(0, int(quantidade or 0))
+        self.progresso_pesquisa += valor
+        return valor
+
     def possui_tecnologia(self, nome):
         return nome is None or nome in self.tecnologias
 

@@ -14,11 +14,12 @@ from events import (GerenciadorEventos, ON_TURN_START, ON_TURN_END, ON_CITY_FOUN
                     ON_BORDER_EXPANDED, ON_UNIT_CREATED, ON_BUILDING_COMPLETED, ON_CITY_REVOLT, ON_CITY_SECESSION, ON_FIRST_CONTACT)
 from requirements import MotorRequisitos
 from savegame import salvar_jogo, ler_save, ARQUIVO_SAVE_PADRAO
+from catalog import manutencao_ouro
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
     TECNOLOGIAS, POLITICAS, RECURSOS_GLOBAIS, RECURSOS_LOCAIS_CIDADE,
-    DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS, DIFICULDADES, CIDADES_ESTADO,
+    DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS, DIFICULDADES, CIDADES_ESTADO, GUERREIROS_POR_ACAMPAMENTO,
     SAUDACOES_CIDADES_ESTADO, CORES_CIDADE_ESTADO, COR_BARBAROS, LIDERES_GENERICOS_M, LIDERES_GENERICOS_F,
 )
 
@@ -208,32 +209,55 @@ class Jogo:
 
     def _criar_barbaros_iniciais(self):
         perfil=self.configuracao.get('densidade_barbaros','Médio')
-        base=DENSIDADES_BARBAROS.get(perfil,2.0)
-        mult=DIFICULDADES.get(self.configuracao.get('dificuldade','Padrão'),{}).get('multiplicador_barbaros',1.0)
+        dificuldade=self.configuracao.get('dificuldade','Padrão')
+        base=DENSIDADES_BARBAROS.get(perfil,1.5)
+        cfg_dif=DIFICULDADES.get(dificuldade,{})
+        mult=cfg_dif.get('multiplicador_barbaros',1.0)
+        turno_agressividade=int(cfg_dif.get('turno_agressividade_barbaros',20))
+        max_guerreiros=int(GUERREIROS_POR_ACAMPAMENTO.get(perfil,3))
         escala=((self.mundo.largura*self.mundo.altura)**0.5)/36.0
-        qtd=max(0,int(round(base*mult*escala)))
+        qtd=max(0,int(math.ceil(base*mult*escala)))
         if qtd<=0: return
         jid=self._novo_id_jogador_numerico()
-        barb=Jogador(jid,'Bárbaros',COR_BARBAROS,'Bárbaros',False,self.configuracao['dificuldade'],
+        barb=Jogador(jid,'Bárbaros',COR_BARBAROS,'Bárbaros',False,dificuldade,
                      self.gerador_ids.novo('P'),tipo='barbaro',lider_nome='Clãs bárbaros')
         self.jogadores.append(barb); self.jogador_barbaro=barb
         self.controladores_ia[barb.id]=ControladorBarbaro(barb.id)
         for _ in range(qtd):
             pos=self._tile_aleatorio_livre(minimo=5)
             if not pos: break
-            camp=AcampamentoBarbaro(pos[0],pos[1],barb.id,self.gerador_ids.novo('B'))
+            camp=AcampamentoBarbaro(pos[0],pos[1],barb.id,self.gerador_ids.novo('B'),
+                                    turno_agressividade=turno_agressividade,max_guerreiros=max_guerreiros)
             self.acampamentos_barbaros.append(camp)
             candidatos=[pos]+[(pos[0]+dx,pos[1]+dy) for dx,dy in VIZINHOS_8]
             self.random.shuffle(candidatos)
-            n=self.random.randint(1,3); criados=0
+            n=1 if max_guerreiros<=1 else self.random.randint(1,max_guerreiros)
+            criados=0
             for x,y in candidatos:
                 if criados>=n: break
                 if not self.mundo.dentro(x,y) or not self.mundo.passavel(x,y) or self.unidade_em(x,y) or self.cidade_em(x,y): continue
-                self._adicionar_unidade(Unidade('Guerreiro',x,y,barb.id,self.gerador_ids.novo('U')),emitir_evento=False)
+                u=Unidade('Guerreiro',x,y,barb.id,self.gerador_ids.novo('U'))
+                u.origem_acampamento_id=camp.id
+                self._adicionar_unidade(u,emitir_evento=False)
                 criados+=1
 
     def acampamento_em(self,x,y):
         return next((a for a in self.acampamentos_barbaros if a.ativo and a.x==x and a.y==y),None)
+
+    def guerreiros_do_acampamento(self, acampamento):
+        if acampamento is None:
+            return []
+        return [u for u in self.unidades if u.tipo=='Guerreiro' and u.dono_id==acampamento.dono_id
+                and getattr(u,'origem_acampamento_id',None)==acampamento.id]
+
+    def custo_manutencao_jogador(self, jogador):
+        total=0
+        for u in jogador.unidades:
+            total += manutencao_ouro('unidade',u.tipo)
+        for c in jogador.cidades:
+            for nome in c.construcoes:
+                total += manutencao_ouro('construcao',nome)
+        return total
 
     def jogador_por_id(self, jogador_id):
         return next((j for j in self.jogadores if j.id == jogador_id), None)
@@ -412,7 +436,7 @@ class Jogo:
             self.gerador_ids.observar(j.uid)
             j.tecnologias=set(jd.get('tecnologias',['Conhecimento Inicial']))
             j.politicas=set(jd.get('politicas',[])); j.era=jd.get('era','Antiga')
-            j.pesquisa_atual=jd.get('pesquisa_atual'); j.progresso_pesquisa=jd.get('progresso_pesquisa',0)
+            j.pesquisa_atual=jd.get('tecnologia_em_pesquisa',jd.get('pesquisa_atual')); j.progresso_pesquisa=jd.get('ciencia_investida',jd.get('progresso_pesquisa',0))
             j.ouro=jd.get('ouro',0); j.ciencia=jd.get('ciencia',0); j.fe=jd.get('fe',0)
             j.capital_id=jd.get('capital_id')
             j.explorado={self._tupla_ponto(p) for p in jd.get('explorado',[])}
@@ -445,6 +469,7 @@ class Jogo:
             u.melhorias_construidas=ud.get('melhorias_construidas',0)
             u.vida=ud.get('vida',u.vida_max); u.experiencia=ud.get('experiencia',0); u.nivel=ud.get('nivel',1)
             u.modificadores_temporarios=list(ud.get('modificadores_temporarios',[]))
+            u.origem_acampamento_id=ud.get('origem_acampamento_id')
             self._adicionar_unidade(u,emitir_evento=False); unidades_por_id[u.id]=u
             pendencias.append((u,ud))
         for u,ud in pendencias:
@@ -453,7 +478,9 @@ class Jogo:
             u.carga=[unidades_por_id[x] for x in ud.get('carga_ids',[]) if x in unidades_por_id]
 
         for ad in dados.get('acampamentos_barbaros',[]):
-            a=AcampamentoBarbaro(ad['x'],ad['y'],ad.get('dono_id',self.jogador_barbaro.id if self.jogador_barbaro else -1),ad.get('id'))
+            a=AcampamentoBarbaro(ad['x'],ad['y'],ad.get('dono_id',self.jogador_barbaro.id if self.jogador_barbaro else -1),ad.get('id'),
+                                turno_agressividade=ad.get('turno_agressividade',DIFICULDADES.get(self.configuracao.get('dificuldade','Padrão'),{}).get('turno_agressividade_barbaros',20)),
+                                max_guerreiros=ad.get('max_guerreiros',GUERREIROS_POR_ACAMPAMENTO.get(self.configuracao.get('densidade_barbaros','Médio'),3)))
             a.ativo=ad.get('ativo',True)
             if a.id: self.gerador_ids.observar(a.id)
             self.acampamentos_barbaros.append(a)
@@ -1781,20 +1808,28 @@ class Jogo:
             for linha in linhas:
                 yy=self.desenhar_texto_quebrado(linha,self.fonte,(225,225,225),caixa.x+28,yy,largura_texto,2,caixa.bottom-70)
             dados=UNIDADES.get(u.tipo,{})
-            self.desenhar_texto_quebrado(f'Custo-base: {dados.get("custo_producao",0)} de Produção | Era: {dados.get("era","-")}',self.fonte_pequena,(190,205,220),caixa.x+28,caixa.bottom-57,largura_texto,1,caixa.bottom-15)
+            tags=', '.join(dados.get('tags',[])) or 'nenhuma'
+            rodape=(f'Custo-base: {dados.get("custo_producao",0)} de Produção | Era: {dados.get("era","-")} | '
+                    f'Manutenção: {dados.get("manutencao_ouro",0)} Ouro/t | Tags: {tags}')
+            self.desenhar_texto_quebrado(rodape,self.fonte_pequena,(190,205,220),caixa.x+28,caixa.bottom-62,largura_texto,1,caixa.bottom-15)
             return
 
         x,y=ctx.get('x'),ctx.get('y'); terreno=self.mundo.terreno(x,y)
         variante=self.mundo.variante_em(x,y); melhoria=self.mundo.melhoria_em(x,y)
-        titulo=f'{terreno} — ({x}, {y})'
+        camp=self.acampamento_em(x,y)
+        titulo=(f'Acampamento Bárbaro — ({x}, {y})' if camp else f'{terreno} — ({x}, {y})')
         self.desenhar_texto_quebrado(titulo,self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+22,caixa.width-85,1,caixa.y+65)
         base=self.mundo.rendimentos_base_tile(x,y)
         nomes={'alimento':'Alimento','producao':'Produção','ouro':'Ouro','ciencia':'Ciência','fe':'Fé'}
         partes=[f'{nomes.get(k,k)} {v:+d}' for k,v in base.items() if v]
         linhas=[f'Rendimento natural do tile: {" | ".join(partes) if partes else "nenhum"}']
-        camp=self.acampamento_em(x,y)
         if camp:
-            linhas.append('Acampamento bárbaro: ativo. Pode abrigar Guerreiros agressivos; combate será implementado na etapa militar.')
+            guerreiros=self.guerreiros_do_acampamento(camp)
+            estado='AGRESSIVO' if camp.agressivo_no_turno(self.turno) else 'territorial / dormente'
+            linhas.insert(0,f'Acampamento Bárbaro ativo. ID: {camp.id}.')
+            linhas.insert(1,f'Guerreiros vinculados: {len(guerreiros)} / limite inicial {camp.max_guerreiros}.')
+            linhas.insert(2,f'Estado atual: {estado}. Agressividade externa a partir do turno {camp.turno_agressividade}.')
+            linhas.insert(3,'Antes da ativação, os Guerreiros permanecem próximos ao acampamento; depois passam a procurar civilizações.')
         if self.mundo.tile_adjacente_rio(x,y):
             bacia=self.mundo.bacia_do_tile(x,y)
             linhas.append(f'Rio: este tile é adjacente a um rio da Bacia {bacia if bacia is not None else "não identificada"} e pode receber efeitos ribeirinhos.')
@@ -1874,6 +1909,8 @@ class Jogo:
             f'Fé global: {estoque["fe"]} | +{taxa["fe"]}/turno',
             f'Lealdade: {estoque["lealdade"]} total | +{taxa["lealdade"]}/turno',
             f'Felicidade média: {self.felicidade_media(j):.1f} (indicador local por cidade)',
+            f'Manutenção preparada: {self.custo_manutencao_jogador(j)} Ouro/turno (valores atuais = 0)',
+            f'Pesquisa atual: {j.tecnologia_em_pesquisa or "nenhuma"} | Ciência investida: {j.ciencia_investida}',
         ]
         bloco_linhas(linhas1,xs[0],topo+28,larguras[0])
 
@@ -1990,6 +2027,9 @@ class Jogo:
         if botao == 1 and duplo:
             if cidade is not None:
                 self.abrir_cidade(cidade)
+                return
+            if self.acampamento_em(x,y) is not None:
+                self.abrir_ajuda_tile(x,y)
                 return
             if unidade is not None:
                 self.abrir_ajuda_unidade(unidade)
@@ -2214,9 +2254,9 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.21',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.22',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
-            elif self.modal=='tecnologia': self.desenhar_modal_generico('Tecnologia',[f'Era atual: {self.jogador_humano.era}',f'Tecnologias: {", ".join(sorted(self.jogador_humano.tecnologias))}',f'Ciência total: {self.totais_civilizacao(self.jogador_humano)["ciencia"]}'])
+            elif self.modal=='tecnologia': self.desenhar_modal_generico('Tecnologia',[f'Era atual: {self.jogador_humano.era}',f'Tecnologias: {", ".join(sorted(self.jogador_humano.tecnologias))}',f'Ciência disponível: {self.jogador_humano.ciencia}',f'Pesquisa atual: {self.jogador_humano.tecnologia_em_pesquisa or "nenhuma"}',f'Ciência investida: {self.jogador_humano.ciencia_investida}'])
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
             elif self.modal=='economia': self.desenhar_modal_generico('Economia',['Menu reservado para Ouro, comércio, manutenção e rotas comerciais.'])
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()

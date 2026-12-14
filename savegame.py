@@ -1,7 +1,7 @@
 import json
 import os
 
-SAVE_VERSION = 2
+SAVE_VERSION = 3
 ARQUIVO_SAVE_PADRAO = os.path.join(os.path.dirname(__file__), 'tlc_civ_save.json')
 
 
@@ -37,6 +37,8 @@ def serializar_jogo(jogo):
             'era': j.era,
             'pesquisa_atual': j.pesquisa_atual,
             'progresso_pesquisa': j.progresso_pesquisa,
+            'tecnologia_em_pesquisa': j.tecnologia_em_pesquisa,
+            'ciencia_investida': j.ciencia_investida,
             'ouro': j.ouro,
             'ciencia': j.ciencia,
             'fe': j.fe,
@@ -76,10 +78,12 @@ def serializar_jogo(jogo):
             'carga_ids': [x.id for x in u.carga],
             'vida': u.vida, 'experiencia': u.experiencia, 'nivel': u.nivel,
             'modificadores_temporarios': u.modificadores_temporarios,
+            'origem_acampamento_id': getattr(u, 'origem_acampamento_id', None),
         })
 
     acampamentos = [
-        {'id': a.id, 'x': a.x, 'y': a.y, 'dono_id': a.dono_id, 'ativo': a.ativo}
+        {'id': a.id, 'x': a.x, 'y': a.y, 'dono_id': a.dono_id, 'ativo': a.ativo,
+         'turno_agressividade': a.turno_agressividade, 'max_guerreiros': a.max_guerreiros}
         for a in jogo.acampamentos_barbaros
     ]
 
@@ -101,7 +105,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.21',
+        'game_version': '0.22',
         'configuracao': jogo.configuracao,
         'turno': jogo.turno,
         'rng_state': jogo.random.getstate(),
@@ -139,8 +143,8 @@ def ler_save(caminho=ARQUIVO_SAVE_PADRAO):
     with open(caminho, 'r', encoding='utf-8') as arq:
         dados = json.load(arq)
     versao = int(dados.get('save_version', 0))
-    if versao not in (1, SAVE_VERSION):
-        raise ValueError(f'Save incompatível: versão {versao}; esperado 1 ou {SAVE_VERSION}.')
+    if versao not in (1, 2, SAVE_VERSION):
+        raise ValueError(f'Save incompatível: versão {versao}; esperado 1, 2 ou {SAVE_VERSION}.')
     return dados
 
 

@@ -1,4 +1,5 @@
 from world import VIZINHOS_8
+from data import DIFICULDADES
 
 
 class ControladorIA:
@@ -47,12 +48,11 @@ class ControladorIA:
 
 
 class ControladorBarbaro:
-    """IA agressiva leve para bárbaros.
+    """IA bárbara leve com fase territorial e fase agressiva.
 
-    Antes, cada Guerreiro calculava até oito caminhos completos por turno. Como
-    os Guerreiros iniciais têm movimento curto, a v0.21 usa uma aproximação
-    local: escolhe o vizinho passável que mais reduz a distância até o alvo.
-    Isso elimina a principal fonte de microtravamentos sem mudar a intenção da IA.
+    Até o turno de agressividade do acampamento, os Guerreiros permanecem perto
+    de sua origem. Depois disso passam a se aproximar dos alvos conhecidos sem
+    pathfinding global pesado.
     """
     def __init__(self, jogador_id):
         self.jogador_id = jogador_id
@@ -70,8 +70,39 @@ class ControladorBarbaro:
                 alvos.extend((u.x, u.y) for u in outro.unidades if not u.esta_embarcada)
         return alvos
 
+    def _acampamento_origem(self, jogo, unidade):
+        cid = getattr(unidade, 'origem_acampamento_id', None)
+        if cid:
+            return next((a for a in jogo.acampamentos_barbaros if a.id == cid and a.ativo), None)
+        return None
+
+    def _turno_agressividade_padrao(self, jogo):
+        return int(DIFICULDADES.get(jogo.configuracao.get('dificuldade', 'Padrão'), {}).get('turno_agressividade_barbaros', 20))
+
+    def _mover_perto_acampamento(self, jogo, unidade, acampamento):
+        # Antes da ativação os bárbaros são territoriais: às vezes ficam parados e,
+        # quando se movem, não passam de raio 2 em torno do acampamento.
+        if acampamento is None or jogo.random.random() < 0.45:
+            return
+        candidatos=[]
+        for dx,dy in VIZINHOS_8:
+            p=(unidade.x+dx, unidade.y+dy)
+            if not jogo.mundo.dentro(*p) or not jogo.mundo.passavel_para(*p, unidade.dominio):
+                continue
+            if max(abs(p[0]-acampamento.x), abs(p[1]-acampamento.y)) > 2:
+                continue
+            ocupante=jogo.unidade_em(*p)
+            if ocupante is not None and ocupante is not unidade:
+                continue
+            if jogo.cidade_em(*p) is not None:
+                continue
+            custo=jogo.mundo.custo_movimento((unidade.x,unidade.y),p,unidade.dominio)
+            candidatos.append((custo,jogo.random.random(),p))
+        if candidatos:
+            candidatos.sort(key=lambda item:(item[0],item[1]))
+            jogo.ordenar_movimento_unidade(unidade,candidatos[0][2])
+
     def _mover_em_direcao(self, jogo, unidade, alvo):
-        distancia_atual = abs(alvo[0] - unidade.x) + abs(alvo[1] - unidade.y)
         candidatos = []
         for dx, dy in VIZINHOS_8:
             p = (unidade.x + dx, unidade.y + dy)
@@ -88,33 +119,38 @@ class ControladorBarbaro:
             candidatos.append((nova_dist, custo, jogo.random.random(), p))
 
         if not candidatos:
-            jogo.mover_unidade_aleatoria(unidade)
             return
-
         candidatos.sort(key=lambda item: (item[0], item[1], item[2]))
-        melhor = candidatos[0]
-        # Se nenhuma opção melhora a distância, ainda escolhe a melhor disponível;
-        # isso ajuda a contornar pequenas barreiras sem pathfinding global.
-        destino = melhor[3]
-        jogo.ordenar_movimento_unidade(unidade, destino)
+        jogo.ordenar_movimento_unidade(unidade, candidatos[0][3])
 
     def iterar_turno(self, jogo, jogador):
         alvos = self._alvos(jogo)
         unidades = list(jogador.unidades)
         total = len(unidades)
-        if not alvos:
-            if total == 0:
-                yield 'sem unidades ativas'
+        if total == 0:
+            yield 'sem unidades ativas'
             return
 
         for indice, unidade in enumerate(unidades, 1):
             if unidade.movimento <= 0 or unidade.esta_embarcada:
                 yield f'unidade {indice}/{total}: aguardando'
                 continue
-            alvo = min(alvos, key=lambda p: abs(p[0]-unidade.x) + abs(p[1]-unidade.y))
-            self._mover_em_direcao(jogo, unidade, alvo)
-            yield f'unidade {indice}/{total}: {unidade.tipo}'
+
+            camp=self._acampamento_origem(jogo,unidade)
+            turno_ativacao = camp.turno_agressividade if camp else self._turno_agressividade_padrao(jogo)
+            if jogo.turno < turno_ativacao:
+                self._mover_perto_acampamento(jogo,unidade,camp)
+                yield f'unidade {indice}/{total}: territorial até T{turno_ativacao}'
+                continue
+
+            if alvos:
+                alvo=min(alvos,key=lambda p:abs(p[0]-unidade.x)+abs(p[1]-unidade.y))
+                self._mover_em_direcao(jogo,unidade,alvo)
+                yield f'unidade {indice}/{total}: agressiva'
+            else:
+                yield f'unidade {indice}/{total}: sem alvo'
 
     def jogar_turno(self, jogo, jogador):
         for _ in self.iterar_turno(jogo, jogador):
             pass
+
