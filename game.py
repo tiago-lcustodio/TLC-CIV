@@ -25,6 +25,7 @@ import visual
 import city_production_ui
 import territory
 import territory_ui
+import combat
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -884,6 +885,11 @@ class Jogo:
         if unidade.movimento <= 0 or unidade.esta_embarcada:
             unidade.cancelar_rota(); return False
         origem=(unidade.x,unidade.y)
+        bloqueados={(u.x,u.y) for u in self.unidades if u.dono_id!=unidade.dono_id and not u.esta_embarcada}
+        bloqueados.update((c.x,c.y) for c in self.cidades if c.dono_id!=unidade.dono_id)
+        bloqueados.update((a.x,a.y) for a in self.acampamentos_barbaros if a.ativo and a.dono_id!=unidade.dono_id)
+        bloqueados.discard(origem)
+        if destino in bloqueados: return False
         if destino == origem:
             rota=[]
         elif (max(abs(destino[0]-origem[0]),abs(destino[1]-origem[1])) == 1
@@ -892,7 +898,7 @@ class Jogo:
             # Movimento adjacente não precisa disparar Dijkstra pelo mapa inteiro.
             rota=[destino]
         else:
-            rota = self.mundo.caminho(origem, destino, unidade.dominio)
+            rota = self.mundo.caminho(origem, destino, unidade.dominio, bloqueados=bloqueados)
         if not rota and destino != origem: return False
         unidade.definir_rota(rota)
         unidade.mover_ate_esgotar(lambda origem, destino: self.mundo.custo_movimento(origem, destino, unidade.dominio))
@@ -967,6 +973,9 @@ class Jogo:
         if self.unidade_em(*destino_terra) is not None:
             self.mensagem = 'O quadrado de desembarque está ocupado.'; return
 
+        cidade_destino=self.cidade_em(*destino_terra)
+        if self.acampamento_em(*destino_terra) or (cidade_destino and cidade_destino.dono_id!=transportador.dono_id):
+            self.mensagem='Desembarque bloqueado por cidade ou acampamento.'; return
         candidatos = self._adjacentes_passaveis(destino_terra[0], destino_terra[1], transportador.dominio)
         rotas = []
         for agua in candidatos:
@@ -1046,7 +1055,7 @@ class Jogo:
     def _spawn(self,c,tipo):
         dom=UNIDADES[tipo]['dominio']
         for x,y in self._tiles_adjacentes(c):
-            if self.unidade_em(x,y) is None and self.cidade_em(x,y) is None and self.mundo.passavel_para(x,y,dom): return x,y
+            if self.unidade_em(x,y) is None and self.cidade_em(x,y) is None and self.acampamento_em(x,y) is None and self.mundo.passavel_para(x,y,dom): return x,y
         if dom=='terra' and self.unidade_em(c.x,c.y) is None: return c.x,c.y
         return None
 
@@ -1251,7 +1260,7 @@ class Jogo:
         if self.unidade_selecionada:
             u=self.unidade_selecionada
             mov=f'{u.movimento:.1f}'.rstrip('0').rstrip('.')
-            status=f'{u.tipo} | Mov {mov}/{u.movimento_max}'
+            status=f'{u.tipo} | Mov {mov}/{u.movimento_max} | PV {u.vida}/{u.vida_max}'
             if u.fortificada: status+=' | Defesa'
             if u.capacidade_transporte: status+=f' | Carga {len(u.carga)}/{u.capacidade_transporte}'
         else:
@@ -1477,6 +1486,12 @@ class Jogo:
             if not self.assets.desenhar(self.tela,'unidade',u.tipo,centro,17 if sobre_cidade else 25,centralizado=True):
                 fonte=self.fonte_mini if sobre_cidade else self.fonte_marcador_unidade
                 t=fonte.render(u.marcador,True,(255,255,255)); self.tela.blit(t,t.get_rect(center=centro))
+            if u.vida < u.vida_max:
+                barra=pygame.Rect(sx+3,sy+TAMANHO_TILE-5,TAMANHO_TILE-6,4)
+                pygame.draw.rect(self.tela,(45,25,25),barra)
+                fracao=max(0,min(1,u.vida/max(1,u.vida_max)))
+                cor=(82,205,105) if fracao>0.5 else (236,180,65) if fracao>0.25 else (230,75,65)
+                pygame.draw.rect(self.tela,cor,(barra.x,barra.y,int(barra.width*fracao),barra.height))
             if u.fortificada: self.tela.blit(self.fonte_mini.render('DF',True,(255,245,160)),(sx+1,sy+1))
             if u.capacidade_transporte and u.carga:
                 self.tela.blit(self.fonte_mini.render(f'+{len(u.carga)}',True,(255,245,160)),(sx+1,sy+TAMANHO_TILE-11))
@@ -1877,9 +1892,11 @@ class Jogo:
                 if fortificadas:
                     self.selecionar_unidade(fortificadas[-1])
                     self.mensagem = f'{fortificadas[-1].tipo} selecionado — fortificando {cidade.nome}.'
+                elif unidades_humanas:
+                    self.selecionar_unidade(unidades_humanas[-1])
                 else:
                     self.selecionar_unidade(None)
-                    self.mensagem = f'{cidade.nome}: nenhuma unidade fortificada. Duplo clique abre a cidade.'
+                    self.mensagem = f'{cidade.nome}: nenhuma unidade própria. Duplo clique abre a cidade.'
                 return
             if unidade is not None:
                 self.selecionar_unidade(unidade)
@@ -1896,6 +1913,18 @@ class Jogo:
             return
         if sel.dono_id != self.jogador_humano.id:
             self.mensagem = 'Você não pode dar ordens a uma unidade de outra civilização.'
+            return
+
+        # Alvos hostis têm precedência sobre movimento, cidade e embarque.
+        estrangeiras=[u for u in unidades_todas if u.dono_id!=sel.dono_id]
+        if estrangeiras:
+            hostis=[u for u in estrangeiras if combat.hostis(self,sel.dono_id,u.dono_id)]
+            alvo=min(hostis,key=lambda u:(u.vida,str(u.id))) if hostis else estrangeiras[-1]
+            _,self.mensagem=combat.executar(self,sel,alvo)
+            return
+        camp=self.acampamento_em(x,y)
+        if camp is not None:
+            _,self.mensagem=combat.limpar_acampamento(self,sel,camp)
             return
 
         # Embarque: unidade terrestre selecionada + botão direito sobre transporte amigo.
@@ -2023,6 +2052,11 @@ class Jogo:
                         self.proximo_turno()
                     elif e.key==pygame.K_b and self.pode_fundar():
                         self.fundar_cidade()
+                    elif e.key==pygame.K_f:
+                        u=self.unidade_selecionada
+                        if u and u.dono_id==self.jogador_humano.id and not u.esta_embarcada and u.movimento>0:
+                            u.fortificar()
+                            self.mensagem=f'{u.tipo} fortificado. Repouso completo recupera PV.'
                 elif e.type==pygame.MOUSEBUTTONDOWN:
                     pos=e.pos
                     if e.button==1 and self.rect_menu_jogo.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Jogo' else 'Jogo'; continue
@@ -2085,12 +2119,12 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.29',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.30',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra e conquista de cidades em etapas futuras.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
             elif self.modal=='economia': self.desenhar_modal_generico('Economia',[f'Tesouro: {self.jogador_humano.ouro}', f'Manutenção: {self.custo_manutencao_jogador(self.jogador_humano)}/turno', f'Saldo previsto: {self.taxas_civilizacao(self.jogador_humano)["ouro"]:+d}/turno', 'Déficit: tesouro negativo; gastos indisponíveis. Comércio em etapa futura.'])
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
-            elif self.modal=='militar': self.desenhar_modal_generico('Militar',['Menu reservado para forças armadas, exércitos e informações de combate.'])
+            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Por enquanto apenas bárbaros são hostis; cidades não podem ser conquistadas.'])
             pygame.display.flip(); relogio.tick(60)

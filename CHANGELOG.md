@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.29 — IA e expansão civilizacional (em homologação)
+## 0.30 — combate (em homologação)
+
+- Motor combat.py compartilhado: ataque corpo a corpo e à distância, dano determinístico limitado, retaliação simultânea no corpo a corpo, fortificação, proteção urbana e de muralhas, cura em repouso e eliminação de unidades. Embarcação destruída perde a carga.
+- Hostilidade entre bárbaros e demais jogadores; IA usa o motor de combate, mantendo a fase territorial dos bárbaros. Sem declaração de guerra, conquista de cidades ou promoções nesta etapa.
+- Clique direito em alvo visível, tecla F para fortificar, PV no status e barras de vida no mapa; painel Militar funcional. Acampamentos desocupados podem ser desativados por unidade terrestre corpo a corpo.
+- Rotas bloqueiam unidades e cidades estrangeiras e acampamentos hostis; desembarque e nascimento não atravessam esses bloqueios. Save 4 preservado.
+- Testes de combate adicionados; execução Python e homologação gráfica pendentes.
+
+## 0.29 — IA e expansão civilizacional (publicada em main)
 
 - IA por prioridades, com produção de colonos, trabalhadores, edifícios, batedores, galés e reserva militar; contabiliza unidades em construção e existentes.
 - Colonos fundam novas cidades em terreno explorado, ponderando alimento, produção, rios, recursos e distância. Meta provisória de seis cidades, distância mínima quatro para IA e um colono por vez.

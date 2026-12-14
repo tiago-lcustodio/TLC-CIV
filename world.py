@@ -628,8 +628,9 @@ class Mundo:
         if dominio=='terra' and self.tem_estrada(*destino): return 0.5
         return 1.0
 
-    def caminho(self, origem, destino, dominio='terra'):
-        if origem==destino: return []
+    def caminho(self, origem, destino, dominio='terra', bloqueados=None):
+        bloqueados=set(bloqueados or ())
+        if origem==destino or destino in bloqueados: return []
         if not self.passavel_para(destino[0],destino[1],dominio): return []
         # Dijkstra: estradas tornam a melhor rota potencialmente diferente da rota mais curta em tiles.
         fila=[(0.0,origem)]; custo={origem:0.0}; anteriores={origem:None}
@@ -640,7 +641,7 @@ class Mundo:
             x,y=atual
             for dx,dy in VIZINHOS_8:
                 prox=(x+dx,y+dy)
-                if not self.dentro(*prox) or not self.passavel_para(*prox,dominio): continue
+                if prox in bloqueados or not self.dentro(*prox) or not self.passavel_para(*prox,dominio): continue
                 novo=atual_custo+self.custo_movimento(atual,prox,dominio)
                 if novo < custo.get(prox,1e18)-1e-9:
                     custo[prox]=novo; anteriores[prox]=atual; heapq.heappush(fila,(novo,prox))

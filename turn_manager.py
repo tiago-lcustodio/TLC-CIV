@@ -2,6 +2,7 @@
 from events import ON_TURN_START, ON_TURN_END
 from economy import aplicar_manutencao
 import research
+import combat
 
 
 def sequencia_proximo_turno(self):
@@ -10,6 +11,7 @@ def sequencia_proximo_turno(self):
     manutencoes=[(j, self.custo_manutencao_jogador(j)) for j in self.jogadores if j.tipo != 'barbaro']
     processadas=set()
     self.eventos.emitir(ON_TURN_END,self.turno,ano=self.calendario.ano)
+    combat.curar_unidades(self.jogador_humano)
     self.status_processamento_turno='Encerrando seu turno — cidades humanas'
     for indice,total,cidade,novas in self.iterar_cidades_jogador(self.jogador_humano,notificar=True,processadas=processadas):
         self._mensagens_processamento_turno.extend(novas)
@@ -61,6 +63,7 @@ def sequencia_proximo_turno(self):
                     controlador.jogar_turno(self,outro)
                     yield
 
+            combat.curar_unidades(outro)
             if outro.tipo != 'barbaro':
                 for indice_c,total_c,cidade,novas in self.iterar_cidades_jogador(outro,notificar=False,processadas=processadas):
                     self._mensagens_processamento_turno.extend(novas)

@@ -1,6 +1,7 @@
 from world import VIZINHOS_8
 from data import DIFICULDADES
 import ai_strategy as estrategia
+import combat
 
 
 class ControladorIA:
@@ -17,6 +18,9 @@ class ControladorIA:
         for indice,u in enumerate(unidades,1):
             if u not in jogador.unidades or u.esta_embarcada or u.movimento<=0:
                 yield f'unidade {indice}/{len(unidades)}: aguardando'
+                continue
+            if combat.atacar_alvo_ia(jogo,jogador,u):
+                yield f'unidade {indice}/{len(unidades)}: combate'
                 continue
             custos,pais=estrategia.mapa_local(jogo,jogador,u)
             if u.tipo=='Colono':
@@ -117,6 +121,7 @@ class ControladorBarbaro:
         jogo.ordenar_movimento_unidade(unidade, candidatos[0][3])
 
     def iterar_turno(self, jogo, jogador):
+        jogo.atualizar_visibilidade_jogador(jogador)
         alvos = self._alvos(jogo)
         unidades = list(jogador.unidades)
         total = len(unidades)
@@ -136,6 +141,9 @@ class ControladorBarbaro:
                 yield f'unidade {indice}/{total}: territorial até T{turno_ativacao}'
                 continue
 
+            if combat.atacar_alvo_ia(jogo,jogador,unidade):
+                yield f'unidade {indice}/{total}: combate'
+                continue
             if alvos:
                 alvo=min(alvos,key=lambda p:abs(p[0]-unidade.x)+abs(p[1]-unidade.y))
                 self._mover_em_direcao(jogo,unidade,alvo)

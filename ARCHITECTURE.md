@@ -72,3 +72,7 @@ O mundo valida terreno e registra a obra; territory.verificar e territory.execut
 ### IA v0.29
 
 ai_strategy.py separa planejamento local da orquestração de ControladorIA. Dijkstra limitado a área explorada, raio e custo máximos de oito, com ocupação e fronteiras como restrições. A IA usa mover_ate_esgotar e as funções de obras compartilhadas; a fundação passa pela validação pode_fundar_unidade também usada pelo humano. A seleção de produção considera filas das outras cidades. Estado de decisão é recalculado a cada turno, sem novo campo persistido. O turn manager continua incremental. IA bárbara permanece inalterada.
+
+### Combate v0.30
+
+combat.py centraliza hostilidade, validação, previsão, resolução, cura e escolha de alvos. A interface e ambos os controladores de IA usam o mesmo motor. O evento ON_COMBAT_END registra os resultados. O turno cura unidades fortificadas que conservaram o movimento integral antes de sua renovação; a vida e a experiência já fazem parte do save 4. Mundo.caminho aceita bloqueios opcionais. A hostilidade temporária entre bárbaros e não bárbaros será substituída pelo estado diplomático quando houver guerra.
