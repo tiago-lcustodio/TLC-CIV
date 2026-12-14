@@ -34,6 +34,8 @@ def serializar_jogo(jogo):
             'humor_relacoes': dict(j.humor_relacoes),
             'fronteiras_abertas': sorted(j.fronteiras_abertas),
             'ultimos_presentes': dict(j.ultimos_presentes),
+            'guerras': dict(j.guerras),
+            'treguas': dict(j.treguas),
             'tecnologias': sorted(j.tecnologias),
             'politicas': sorted(j.politicas),
             'era': j.era,
@@ -108,7 +110,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.31',
+        'game_version': '0.32',
         'configuracao': jogo.configuracao,
         'turno': jogo.turno,
         'rng_state': jogo.random.getstate(),

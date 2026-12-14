@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.31 — diplomacia básica (em homologação)
+## 0.32 — guerra e paz (em homologação)
+
+- Guerra bilateral por declaração unilateral confirmada no menu; cancela fronteiras abertas, reduz atitude e habilita combate e trânsito em território inimigo (exceto centros urbanos e ocupação).
+- Paz negociável após cinco turnos; adversário superior pode recusar até 15 turnos. Trégua bilateral de dez turnos, fronteiras fechadas e saída de tropas sem reentrada. Sem conquista nesta etapa.
+- IA considera rivalidade de vizinhos, poder militar, atitude e trégua para declarar guerra. Produção militar e aproximação de inimigos visíveis em guerra; CPU-CPU pode firmar paz automaticamente após 15 turnos. Humano não é obrigado a aceitar paz.
+- Persistência opcional de guerras e tréguas no save 4. Testes novos; execução e homologação pendentes.
+
+## 0.31 — diplomacia básica (homologada em main)
 
 - Contatos recíprocos por detecção de cidades/unidades; IA também conhece outras IAs.
 - Presentes de 10 ouro transferidos ao destinatário, +15 atitude (limite ±100), intervalo de 10 turnos. Acordo bilateral permanente de fronteiras abertas se destinatário tiver atitude >=10; encerramento sem tropas em territórios alheios.

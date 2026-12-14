@@ -6,6 +6,7 @@ from requirements import MotorRequisitos
 from world import VIZINHOS_8
 import territory
 import diplomacy
+import combat
 
 RAIO_BUSCA=8
 DISTANCIA_CIDADES=4
@@ -175,7 +176,29 @@ def agir_explorador(jogo,jogador,u,custos,pais):
 
 
 def agir_militar(jogo,jogador,u,custos,pais):
-    # Sem combate ainda: patrulha e reserva territorial, sem atacar.
+    # Em guerra, aproxima-se de alvos visíveis, sem sitiar cidades ainda.
+    if jogador.guerras and combat.pode_atacar(u):
+        if u.vida<35:
+            u.fortificar()
+            return 'recuperando vida'
+        inimigos=[b for b in jogo.unidades if not b.esta_embarcada
+                  and (b.x,b.y) in jogador.visivel
+                  and combat.hostis(jogo,u.dono_id,b.dono_id)
+                  and (combat.a_distancia(u) or u.dominio==b.dominio)]
+        candidatos=[]
+        for p,custo in custos.items():
+            if custo<=0: continue
+            for b in inimigos:
+                atual=distancia((u.x,u.y),(b.x,b.y))
+                nova=distancia(p,(b.x,b.y))
+                if nova<atual:
+                    candidatos.append((max(0,nova-u.alcance),custo,nova,p))
+        if candidatos:
+            deslocar(jogo,jogador,u,min(candidatos)[-1],pais)
+            if u.movimento>0 and combat.atacar_alvo_ia(jogo,jogador,u):
+                return 'ataque em campanha'
+            return 'aproximando-se de inimigo'
+    # Em paz (ou sem alvos), patrulha e reserva territorial.
     origem=(u.x,u.y)
     centros={(c.x,c.y) for c in jogador.cidades}
     if centros and min(distancia(origem,p) for p in centros)<=1:
@@ -225,10 +248,13 @@ def escolher_producao(jogo,jogador,cidade):
         if cidade.populacao<dados.get('populacao_min',0): return
         if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
             opcoes.append((score,-dados['custo_producao'],cat,nome))
-    if nc+cont['Colono']<META_CIDADES and cont['Colono']==0 and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
+    if not jogador.guerras and nc+cont['Colono']<META_CIDADES and cont['Colono']==0 and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
         oferecer('unidade','Colono',100)
     if terrestres and cont['Trabalhador']<max(1,min(nc,(terrestres+2)//3)):
         oferecer('unidade','Trabalhador',90)
+    if jogador.guerras and militares<3*nc:
+        for nome,score in [('Guerreiro',105),('Lanceiro',115),('Arqueiro',110)]:
+            oferecer('unidade',nome,score)
     if militares<nc:
         for nome,score in [('Guerreiro',67),('Lanceiro',75),('Arqueiro',72)]:
             oferecer('unidade',nome,score)

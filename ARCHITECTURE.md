@@ -80,3 +80,7 @@ combat.py centraliza hostilidade, validação, previsão, resolução, cura e es
 ### Diplomacia v0.31
 
 diplomacy.py centraliza contato bilateral, transferência de ouro, atitude e permissão territorial. diplomacy_ui.py é apenas interface. Jogador.fronteiras_abertas guarda UIDs; acordo só é válido quando ambos registram o outro. ultimos_presentes guarda turno por destinatário. Save 4 mantém compatibilidade com defaults vazios. Human e IA consultam bloqueios_fronteira. ON_DIPLOMACY registra mudanças. Guerra futura substituirá a paz padrão. A negociação CPU-CPU ocorre após a atualização da visão global, no fechamento do turno.
+
+### Guerra e paz v0.32
+
+Jogador.guerras e Jogador.treguas são mapas por UID, simétricos e persistidos no save 4. diplomacy.em_guerra é consultado por combat.hostis e pode_entrar; declaração cancela acordos; paz elimina estado de guerra e grava primeiro turno de nova declaração. diplomacy.processar_cpu integra decisões ao fechamento do turno. IA de campanha reutiliza planejamento local, sem ataques a cidades. A interface apenas chama o motor; confirmação é transitória.

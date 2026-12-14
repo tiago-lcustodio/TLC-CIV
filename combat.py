@@ -2,6 +2,7 @@
 from data import UNIDADES
 from events import ON_COMBAT_END
 from modifiers import MotorModificadores
+import diplomacy
 
 CURA_REPOUSO = 15
 
@@ -10,7 +11,7 @@ def hostis(jogo, a, b):
     if a == b:
         return False
     ja, jb = jogo.jogador_por_id(a), jogo.jogador_por_id(b)
-    return bool(ja and jb and ((ja.tipo == 'barbaro') != (jb.tipo == 'barbaro')))
+    return bool(ja and jb and (((ja.tipo == 'barbaro') != (jb.tipo == 'barbaro')) or diplomacy.em_guerra(ja,jb)))
 
 
 def distancia(a, b):

@@ -5,6 +5,8 @@ CUSTO_PRESENTE=10
 BONUS_PRESENTE=15
 INTERVALO_PRESENTE=10
 HUMOR_ACORDO=10
+DURACAO_TREGUA=10
+GUERRA_MINIMA=5
 
 
 def elegivel(a,b):
@@ -16,11 +18,12 @@ def conhecidos(a,b):
 
 
 def fronteiras_abertas(a,b):
-    return conhecidos(a,b) and b.uid in a.fronteiras_abertas and a.uid in b.fronteiras_abertas
+    return conhecidos(a,b) and not em_guerra(a,b) and b.uid in a.fronteiras_abertas and a.uid in b.fronteiras_abertas
 
 
 def estado(a,b):
     if not conhecidos(a,b): return 'Sem contato'
+    if em_guerra(a,b): return 'Em guerra'
     return 'Paz · Fronteiras abertas' if fronteiras_abertas(a,b) else 'Paz · Fronteiras fechadas'
 
 
@@ -53,6 +56,7 @@ def alterar_humor(a,b,delta):
 
 def pode_presentear(jogo,a,b):
     if not conhecidos(a,b): return False,'Primeiro estabeleça contato.'
+    if em_guerra(a,b): return False,'Presentes indisponíveis durante a guerra.'
     if jogo.turno-a.ultimos_presentes.get(b.uid,-INTERVALO_PRESENTE)<INTERVALO_PRESENTE:
         return False,'Aguarde o intervalo de 10 turnos entre presentes.'
     if a.ouro<CUSTO_PRESENTE: return False,'Ouro insuficiente.'
@@ -72,6 +76,7 @@ def presentear(jogo,a,b):
 
 def propor_fronteiras(jogo,a,b):
     if not conhecidos(a,b): return False,'Primeiro estabeleça contato.'
+    if em_guerra(a,b): return False,'Negocie a paz primeiro.'
     if fronteiras_abertas(a,b): return False,'Acordo já está ativo.'
     if b.humor_com(a.uid)<HUMOR_ACORDO: return False,'Proposta recusada: requer relação cordial (+10).'
     a.fronteiras_abertas.add(b.uid)
@@ -98,7 +103,7 @@ def encerrar_fronteiras(jogo,a,b):
 
 
 def pode_entrar(a,b):
-    return a.id==b.id or a.tipo=='barbaro' or b.tipo=='barbaro' or fronteiras_abertas(a,b)
+    return a.id==b.id or a.tipo=='barbaro' or b.tipo=='barbaro' or em_guerra(a,b) or fronteiras_abertas(a,b)
 
 
 def bloqueios_fronteira(jogo,jogador,origem=None):
@@ -133,12 +138,122 @@ def limitar_rota(jogo,jogador,origem,rota):
     return saida
 
 
+def em_guerra(a,b):
+    return conhecidos(a,b) and b.uid in a.guerras and a.uid in b.guerras
+
+
+def tregua_restante(jogo,a,b):
+    return max(0,max(a.treguas.get(b.uid,0),b.treguas.get(a.uid,0))-jogo.turno)
+
+
+def pode_declarar(jogo,a,b):
+    if not conhecidos(a,b): return False,'Primeiro estabeleça contato.'
+    if em_guerra(a,b): return False,'Guerra já declarada.'
+    if tregua_restante(jogo,a,b): return False,'Trégua vigente: aguarde o fim do tratado.'
+    if not (a.cidades or a.unidades) or not (b.cidades or b.unidades):
+        return False,'Um dos povos não possui entidades ativas.'
+    return True,''
+
+
+def _nome(j):
+    return j.nome if j.tipo=='cidade_estado' else j.civilizacao
+
+
+def _avisar(jogo,a,b,texto):
+    if a.humano or b.humano:
+        jogo.adicionar_notificacao(texto)
+
+
+def declarar_guerra(jogo,a,b):
+    ok,motivo=pode_declarar(jogo,a,b)
+    if not ok: return False,motivo
+    a.fronteiras_abertas.discard(b.uid)
+    b.fronteiras_abertas.discard(a.uid)
+    a.guerras[b.uid]=b.guerras[a.uid]=jogo.turno
+    alterar_humor(b,a,-60)
+    alterar_humor(a,b,-30)
+    jogo.eventos.emitir(ON_DIPLOMACY,jogo.turno,acao='guerra',origem=a.uid,destino=b.uid)
+    texto=f'{_nome(a)} declarou guerra a {_nome(b)}.'
+    _avisar(jogo,a,b,texto)
+    return True,texto
+
+
+def poder_militar(j):
+    return sum(max(0,u.forca)*max(0,u.vida)/max(1,u.vida_max)
+               for u in j.unidades if not u.esta_embarcada and u.alcance>0)
+
+
+def duracao_guerra(jogo,a,b):
+    return jogo.turno-min(a.guerras.get(b.uid,jogo.turno),b.guerras.get(a.uid,jogo.turno))
+
+
+def pode_paz(jogo,a,b):
+    if not em_guerra(a,b): return False,'Não há guerra ativa.'
+    duracao=duracao_guerra(jogo,a,b)
+    if duracao<GUERRA_MINIMA: return False,f'Guerra recente: aguarde {GUERRA_MINIMA-duracao} turno(s).'
+    if b.humano: return False,'O jogador humano precisa consentir.'
+    if duracao<15 and poder_militar(b)>poder_militar(a):
+        return False,'Proposta recusada: o adversário ainda acredita ter vantagem.'
+    return True,''
+
+
+def propor_paz(jogo,a,b):
+    ok,motivo=pode_paz(jogo,a,b)
+    if not ok: return False,motivo
+    a.guerras.pop(b.uid,None)
+    b.guerras.pop(a.uid,None)
+    a.fronteiras_abertas.discard(b.uid)
+    b.fronteiras_abertas.discard(a.uid)
+    fim=jogo.turno+DURACAO_TREGUA
+    a.treguas[b.uid]=b.treguas[a.uid]=fim
+    alterar_humor(a,b,10)
+    alterar_humor(b,a,10)
+    jogo.eventos.emitir(ON_DIPLOMACY,jogo.turno,acao='paz',origem=a.uid,destino=b.uid,tregua_ate=fim)
+    texto=f'{_nome(a)} e {_nome(b)} firmaram paz. Trégua até o turno {fim}.'
+    _avisar(jogo,a,b,texto)
+    return True,texto
+
+
+def vizinhos(jogo,a,b):
+    ta=set()
+    tb=set()
+    for c in a.cidades: ta.update(jogo.territorio_cidade(c))
+    for c in b.cidades: tb.update(jogo.territorio_cidade(c))
+    return any((x+dx,y+dy) in tb for x,y in ta for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)))
+
+
+def processar_guerras_cpu(jogo):
+    povos=sorted((j for j in jogo.jogadores if j.tipo!='barbaro'),key=lambda j:j.uid)
+    for i,a in enumerate(povos):
+        for b in povos[i+1:]:
+            if not conhecidos(a,b): continue
+            if em_guerra(a,b):
+                # O humano decide se deseja pedir paz; CPU-CPU pode negociar.
+                if not a.humano and not b.humano and duracao_guerra(jogo,a,b)>=15:
+                    propor_paz(jogo,a,b)
+                continue
+            if jogo.turno<50 or jogo.turno%10 or tregua_restante(jogo,a,b) or not vizinhos(jogo,a,b):
+                continue
+            if not fronteiras_abertas(a,b):
+                alterar_humor(a,b,-5)
+                alterar_humor(b,a,-5)
+            for atacante,alvo in ((a,b),(b,a)):
+                if atacante.humano or atacante.tipo!='civilizacao' or atacante.guerras:
+                    continue
+                if atacante.humor_com(alvo.uid)>-20 or fronteiras_abertas(atacante,alvo):
+                    continue
+                forca=poder_militar(atacante)
+                if forca>=30 and forca>=1.5*max(1,poder_militar(alvo)):
+                    if declarar_guerra(jogo,atacante,alvo)[0]: break
+
+
 def processar_cpu(jogo):
+    processar_guerras_cpu(jogo)
     # Negociações automáticas somente entre CPUs; não aceitam acordos em nome do humano.
     povos=sorted((j for j in jogo.jogadores if not j.humano and j.tipo!='barbaro'),key=lambda j:j.uid)
     for i,a in enumerate(povos):
         for b in povos[i+1:]:
-            if not conhecidos(a,b) or fronteiras_abertas(a,b): continue
+            if not conhecidos(a,b) or fronteiras_abertas(a,b) or em_guerra(a,b) or tregua_restante(jogo,a,b): continue
             if b.humor_com(a.uid)>=HUMOR_ACORDO:
                 propor_fronteiras(jogo,a,b)
             elif a.humor_com(b.uid)>=HUMOR_ACORDO:

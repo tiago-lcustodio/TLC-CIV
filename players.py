@@ -38,6 +38,8 @@ class Jogador:
         self.humor_relacoes = {}
         self.fronteiras_abertas = set()
         self.ultimos_presentes = {}
+        self.guerras = {}  # UID adversário -> turno da declaração
+        self.treguas = {}  # UID adversário -> primeiro turno permitido para nova guerra
 
 
     @property

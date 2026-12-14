@@ -455,6 +455,8 @@ class Jogo:
             j.humor_relacoes={str(k):int(v) for k,v in jd.get('humor_relacoes',{}).items()}
             j.fronteiras_abertas=set(jd.get('fronteiras_abertas',[]))
             j.ultimos_presentes={str(k):int(v) for k,v in jd.get('ultimos_presentes',{}).items()}
+            j.guerras={str(k):int(v) for k,v in jd.get('guerras',{}).items()}
+            j.treguas={str(k):int(v) for k,v in jd.get('treguas',{}).items()}
             self.jogadores.append(j)
             if j.tipo=='civilizacao' and not j.humano: self.controladores_ia[j.id]=ControladorIA(j.id)
             elif j.tipo=='barbaro': self.controladores_ia[j.id]=ControladorBarbaro(j.id); self.jogador_barbaro=j
@@ -1008,7 +1010,7 @@ class Jogo:
         u = self.unidade_selecionada
         if not u or u.dono_id != 0: return
         if cidade.dono_id != 0:
-            self.mensagem = 'Combate/conquista ainda não implementado.'; return
+            self.mensagem = 'Ataque as unidades inimigas; cerco e conquista virão na v0.33.'; return
         if u.dominio != 'terra':
             self.mensagem = 'Unidades navais não podem entrar em uma cidade terrestre.'; return
         if u.movimento <= 0:
@@ -2101,12 +2103,12 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.31',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra e conquista de cidades em etapas futuras.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.32',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra e tratados de paz disponíveis; conquista de cidades na próxima etapa.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
             elif self.modal=='economia': self.desenhar_modal_generico('Economia',[f'Tesouro: {self.jogador_humano.ouro}', f'Manutenção: {self.custo_manutencao_jogador(self.jogador_humano)}/turno', f'Saldo previsto: {self.taxas_civilizacao(self.jogador_humano)["ouro"]:+d}/turno', 'Déficit: tesouro negativo; gastos indisponíveis. Comércio em etapa futura.'])
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
-            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Por enquanto apenas bárbaros são hostis; cidades não podem ser conquistadas.'])
+            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Bárbaros e povos em guerra são hostis. Declare guerra no menu Diplomacia; cidades ainda não podem ser conquistadas.'])
             pygame.display.flip(); relogio.tick(60)

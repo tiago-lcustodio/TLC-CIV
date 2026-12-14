@@ -8,6 +8,7 @@ def abrir(jogo):
     jogo.dip_pagina=0
     jogo.dip_foco=None
     jogo.dip_msg=''
+    jogo.dip_confirmar=False
     jogo.dip_acoes=[]
 
 
@@ -29,7 +30,7 @@ def desenhar(jogo):
     botao(pygame.Rect(caixa.right-48,caixa.y+12,30,30),'X','fechar')
     outro=jogo.jogador_por_uid(jogo.dip_foco) if jogo.dip_foco else None
     if outro and diplomacy.conhecidos(j,outro):
-        if altura<430 or largura<340:
+        if altura<480 or largura<340:
             txt('Amplie a janela para negociar.',caixa.y+70)
             botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
             return
@@ -37,16 +38,28 @@ def desenhar(jogo):
         txt(f'Líder: {outro.lider_nome or "—"}',caixa.y+99)
         humor=outro.humor_com(j.uid)
         txt(f'Relação conosco: {Jogador.texto_humor(humor)} ({humor:+d})',caixa.y+125)
-        txt(diplomacy.estado(j,outro),caixa.y+151,cor=(180,220,190))
-        txt(f'Tesouro: {j.ouro} ouro | Presente: 10 ouro, +15 relação',caixa.y+177)
-        ok,motivo=diplomacy.pode_presentear(jogo,j,outro)
-        y=caixa.y+210
-        botao(pygame.Rect(x,y,util,32),'Enviar presente (10 ouro)','presente',outro.uid,ok)
-        if not ok: txt(motivo,y+34,cor=(230,190,140))
-        ativo=diplomacy.fronteiras_abertas(j,outro)
-        botao(pygame.Rect(x,y+62,util,32),'Encerrar acordo' if ativo else 'Propor fronteiras abertas','encerrar' if ativo else 'propor',outro.uid)
-        txt('Acordo bilateral; cidades e unidades estrangeiras continuam bloqueando passagem.',y+96)
-        txt(jogo.dip_msg,y+127,cor=(245,210,150))
+        guerra=diplomacy.em_guerra(j,outro)
+        txt(diplomacy.estado(j,outro),caixa.y+151,cor=(240,140,125) if guerra else (180,220,190))
+        tregua=diplomacy.tregua_restante(jogo,j,outro)
+        txt(f'Tesouro: {j.ouro} ouro | Trégua: {tregua} turno(s)' if tregua else f'Tesouro: {j.ouro} ouro',caixa.y+177)
+        y=caixa.y+205
+        if guerra:
+            txt(f'Guerra há {diplomacy.duracao_guerra(jogo,j,outro)} turno(s).',y)
+            botao(pygame.Rect(x,y+33,util,32),'Propor tratado de paz','paz',outro.uid)
+            txt('Paz restaura fronteiras fechadas e impõe trégua de 10 turnos.',y+70)
+        elif jogo.dip_confirmar:
+            txt('Confirmar declaração? Acordos de fronteira serão cancelados.',y,cor=(240,150,130))
+            botao(pygame.Rect(x,y+34,util,32),'Confirmar declaração de guerra','guerra',outro.uid)
+            botao(pygame.Rect(x,y+73,util,32),'Cancelar','cancelar')
+        else:
+            ok,motivo=diplomacy.pode_presentear(jogo,j,outro)
+            botao(pygame.Rect(x,y,util,30),'Enviar presente (10 ouro, +15 relação)','presente',outro.uid,ok)
+            if not ok: txt(motivo,y+31,cor=(230,190,140))
+            ativo=diplomacy.fronteiras_abertas(j,outro)
+            botao(pygame.Rect(x,y+53,util,30),'Encerrar acordo' if ativo else 'Propor fronteiras abertas','encerrar' if ativo else 'propor',outro.uid)
+            pode,_=diplomacy.pode_declarar(jogo,j,outro)
+            botao(pygame.Rect(x,y+91,util,30),'Declarar guerra','confirmar',outro.uid,pode)
+        txt(jogo.dip_msg,y+126,cor=(245,210,150))
         botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
         return
     txt('Povos encontrados | Fronteiras fechadas por padrão.',caixa.y+57)
@@ -72,7 +85,8 @@ def desenhar(jogo):
 
 def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
-        if jogo.dip_foco: jogo.dip_foco=None; jogo.dip_msg=''
+        if jogo.dip_confirmar: jogo.dip_confirmar=False
+        elif jogo.dip_foco: jogo.dip_foco=None; jogo.dip_msg=''
         else: jogo.modal=None
         return
     if e.type==pygame.MOUSEWHEEL and not jogo.dip_foco:
@@ -82,11 +96,14 @@ def tratar_evento(jogo,e):
     for rect,acao,valor in jogo.dip_acoes:
         if not rect.collidepoint(e.pos): continue
         if acao=='fechar': jogo.modal=None
-        elif acao=='voltar': jogo.dip_foco=None; jogo.dip_msg=''
+        elif acao=='voltar': jogo.dip_foco=None; jogo.dip_msg=''; jogo.dip_confirmar=False
         elif acao=='pagina': jogo.dip_pagina=max(0,jogo.dip_pagina+valor)
-        elif acao=='foco': jogo.dip_foco=valor; jogo.dip_msg=''
+        elif acao=='foco': jogo.dip_foco=valor; jogo.dip_msg=''; jogo.dip_confirmar=False
+        elif acao=='confirmar': jogo.dip_confirmar=True; jogo.dip_msg=''
+        elif acao=='cancelar': jogo.dip_confirmar=False
         else:
             outro=jogo.jogador_por_uid(valor)
-            fn={'presente':diplomacy.presentear,'propor':diplomacy.propor_fronteiras,'encerrar':diplomacy.encerrar_fronteiras}[acao]
+            fn={'presente':diplomacy.presentear,'propor':diplomacy.propor_fronteiras,'encerrar':diplomacy.encerrar_fronteiras,'guerra':diplomacy.declarar_guerra,'paz':diplomacy.propor_paz}[acao]
             _,jogo.dip_msg=fn(jogo,jogo.jogador_humano,outro)
+            jogo.dip_confirmar=False
         return
