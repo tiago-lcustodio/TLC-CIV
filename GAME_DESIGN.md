@@ -30,3 +30,7 @@ Legibilidade primeiro: textos sem sobreposição, contraste, cores e ícones con
 A ciência é global. Sem seleção, acumula livremente. Com pesquisa selecionada, o saldo disponível é investido no fechamento do turno, até o custo total; excedente permanece no estoque. Trocar ou pausar devolve o investimento. A pesquisa exige todos os pré-requisitos e não pode saltar eras. A IA usa o mesmo motor. A descoberta mais avançada define a era; o calendário não define automaticamente a era.
 
 Catálogo experimental: Agricultura (6, +1 alimento/cidade), Navegação (8, Galé), Cerimonial (8, Templo), Escrita (12, requer Agricultura e Cerimonial, +1 ciência/cidade) e Organização Cívica (18, requer Escrita e Navegação, Era Clássica, +1 ouro/cidade). Estes conteúdos testam o motor e serão revistos na construção da árvore definitiva. As melhorias Fazenda e Pasto continuam disponíveis inicialmente. Saves anteriores conservam unidades, edifícios e produções existentes.
+
+## Árvore tecnológica na v0.25
+
+A pesquisa é inspecionada por cartões organizados em eras e ligados por pré-requisitos. Estados: concluída (verde), em pesquisa (azul), disponível (dourado), bloqueada (cinza), sempre acompanhados de texto. Selecionar um cartão não inicia pesquisa automaticamente; confirmar em Pesquisar. Pausar usa as mesmas regras da v0.24. O catálogo provisório de cinco tecnologias continua inalterado até a etapa de conteúdo da Era Antiga.

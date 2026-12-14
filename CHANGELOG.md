@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.24 — motor de pesquisa (em homologação)
+## 0.25 — árvore tecnológica visual (em homologação)
+
+- Substituído painel provisório por grafo horizontal gerado a partir do catálogo, ordenado por eras e profundidade de dependências.
+- Cartões com estado textual e cor, custo de ciência, progresso e previsão; painel de detalhes, seleção explícita e pausa. Conexões relacionadas ao cartão selecionado são destacadas.
+- Rolagem horizontal/vertical, setas, roda, arraste, Home/End e controles de navegação; recorte do grafo para redimensionamento da janela.
+- Extraído tech_layout.py, independente de Pygame, com sete testes automatizados de layout. Os sete e os nove testes de pesquisa passaram localmente. A interface gráfica exige homologação.
+- Catálogo e regras de pesquisa permanecem os da 0.24. Formato de save 4 preservado; apenas metadado de versão atualizado.
+
+## 0.24 — motor de pesquisa (homologada em main)
 
 - Motor declarativo de pesquisa: validação de catálogo, pré-requisitos, consumo de ciência, evento de descoberta e avanço de era.
 - Ciência livre permanece no estoque; o fechamento do turno investe pontos na pesquisa atual. Pausar ou trocar devolve o investimento. Uma conclusão por civilização por turno.

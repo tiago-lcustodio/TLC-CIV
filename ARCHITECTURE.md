@@ -16,7 +16,8 @@
 | economy.py | Rendimentos, estimativas de produção, manutenção e saldo líquido |
 | turn_manager.py | Sequência incremental de turnos |
 | research.py | Validação de catálogo e motor de pesquisa sem Pygame |
-| tech_ui.py | Painel provisório de tecnologias |
+| tech_layout.py | Layout determinístico do grafo de tecnologias, sem Pygame |
+| tech_ui.py | Renderização e interação da árvore tecnológica |
 | ui_text.py | Quebra de texto, sem dependência do Pygame |
 | tests/ | Testes automatizados do núcleo |
 
@@ -45,3 +46,7 @@ Cada cidade é processada no máximo uma vez por turno global. A taxa de produç
 ### Contrato de pesquisa v0.24
 
 O fechamento de turno chama research.processar depois dos rendimentos de todas as cidades. O saldo de ciência não investido é preservado, efeitos de descoberta valem a partir do turno seguinte e somente uma tecnologia pode ser concluída por jogador por turno. A era é a maior era de uma tecnologia concluída; saltos de mais de uma era são bloqueados. research.selecionar é a entrada validada para humano e IA. Os campos de persistência existentes pesquisa_atual e progresso_pesquisa são reutilizados. MotorRequisitos.verificar_item combina requisitos explícitos, desbloqueios declarados pelas tecnologias e obsolescência. Conteúdo novo deve usar o catálogo em vez de listas fixas; a UI de produção ainda precisará de paginação quando o catálogo crescer.
+
+### Interface tecnológica v0.25
+
+tech_layout.gerar_layout valida o catálogo, agrupa tecnologias por era e nível de dependência dentro da era e gera retângulos, faixas e polilinhas. Conexões longas contornam cartões intermediários por baixo. tech_ui renderiza apenas cartões visíveis e recorta o grafo no viewport; estado de foco e rolagem é transitório e não entra no save. A seleção de pesquisa continua usando research.selecionar. A visualização não altera o catálogo ou as regras econômicas. Em catálogos grandes, o roteamento de múltiplas arestas pode precisar de otimização de legibilidade.
