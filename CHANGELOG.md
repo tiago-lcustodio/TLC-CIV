@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.23 — economia, produção e turnos (em homologação)
+## 0.24 — motor de pesquisa (em homologação)
+
+- Motor declarativo de pesquisa: validação de catálogo, pré-requisitos, consumo de ciência, evento de descoberta e avanço de era.
+- Ciência livre permanece no estoque; o fechamento do turno investe pontos na pesquisa atual. Pausar ou trocar devolve o investimento. Uma conclusão por civilização por turno.
+- IA seleciona tecnologias acessíveis pelo menor custo e utiliza o catálogo de produção com os mesmos requisitos do humano.
+- Painel provisório de tecnologia com seleção, pausa, pré-requisitos, progresso e estimativa. Árvore visual fica para 0.25.
+- Cinco tecnologias experimentais; Navegação libera Galé e Cerimonial libera Templo. Agricultura, Escrita e Organização Cívica concedem bônus; a última avança para a Era Clássica. Valores não definitivos.
+- Requisitos e desbloqueios declarados aplicados à produção e à construção de melhorias. Projetos já iniciados em saves anteriores podem terminar normalmente.
+- Formato de save 4 preservado; campos de pesquisa existentes reutilizados. Novos testes de pesquisa adicionados; execução integrada e interface precisam ser homologadas.
+
+## 0.23 — economia, produção e turnos (homologada em main)
 
 - Produção acumula pontos com a taxa real de cada turno, com previsão dinâmica. Excedente não passa para o próximo projeto.
 - Revoltas pausam a produção; unidades prontas aguardam espaço livre sem perder o investimento.

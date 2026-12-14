@@ -24,3 +24,9 @@ Legibilidade primeiro: textos sem sobreposição, contraste, cores e ícones con
 - Ouro: estoque global, saldo líquido = rendimentos menos manutenção de unidades, construções e melhorias territoriais. Custos atuais continuam zero. Déficit pode deixar tesouro negativo e impede gastos; sem penalidade adicional por enquanto.
 - Alimento e crescimento mantêm os limiares cumulativos anteriores; consumo populacional, fome e rebalanceamento não foram introduzidos. Ciência e fé continuam sendo acumuladas; investimento de ciência será definido na v0.24.
 - Save 4 conserva pontos investidos; versões anteriores estimam o progresso por taxa inicial e turnos transcorridos.
+
+## Pesquisa tecnológica na v0.24
+
+A ciência é global. Sem seleção, acumula livremente. Com pesquisa selecionada, o saldo disponível é investido no fechamento do turno, até o custo total; excedente permanece no estoque. Trocar ou pausar devolve o investimento. A pesquisa exige todos os pré-requisitos e não pode saltar eras. A IA usa o mesmo motor. A descoberta mais avançada define a era; o calendário não define automaticamente a era.
+
+Catálogo experimental: Agricultura (6, +1 alimento/cidade), Navegação (8, Galé), Cerimonial (8, Templo), Escrita (12, requer Agricultura e Cerimonial, +1 ciência/cidade) e Organização Cívica (18, requer Escrita e Navegação, Era Clássica, +1 ouro/cidade). Estes conteúdos testam o motor e serão revistos na construção da árvore definitiva. As melhorias Fazenda e Pasto continuam disponíveis inicialmente. Saves anteriores conservam unidades, edifícios e produções existentes.

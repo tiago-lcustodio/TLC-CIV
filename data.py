@@ -137,7 +137,7 @@ UNIDADES = {
     },
     'Galé': {
         'nome': 'Galé', 'sigla': 'GA', 'letra': 'G', 'marcador': 'G~', 'icone': '⛵', 'movimento': 3, 'dominio': 'mar_raso',
-        'custo_producao': 16, 'tecnologia': None, 'era': 'Antiga',
+        'custo_producao': 16, 'tecnologia': 'Navegação', 'era': 'Antiga',
         'requisitos': [{'tipo': 'costeira'}],
         'populacao_min': 0, 'consome_populacao': 0, 'melhorias_max': 0,
         'capacidade_transporte': 1,
@@ -151,7 +151,7 @@ UNIDADES = {
 CONSTRUCOES = {
     'Templo': {
         'nome': 'Templo', 'sigla': 'TP', 'custo_producao': 20,
-        'tecnologia': None, 'era': 'Antiga', 'requisitos': [],
+        'tecnologia': 'Cerimonial', 'era': 'Antiga', 'requisitos': [],
         'tags': ['religiao', 'cidade', 'antiga'], 'manutencao_ouro': 0,
         'obsolescencia': {'substituido_por': None, 'tecnologia': None},
         'modificadores': [
@@ -172,7 +172,31 @@ TECNOLOGIAS = {
         'custo_ciencia': 0, 'desbloqueia_unidades': [],
         'desbloqueia_construcoes': [], 'desbloqueios': [], 'requisitos': [], 'modificadores': [],
         'tags': ['inicial'],
-    }
+    },
+    # Catálogo provisório para validar o motor.
+    'Agricultura': {
+        'nome': 'Agricultura', 'era': 'Antiga', 'pre_requisitos': ['Conhecimento Inicial'],
+        'custo_ciencia': 6, 'tags': ['agricultura'],
+        'modificadores': [{'atributo': 'alimento_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
+    },
+    'Navegação': {
+        'nome': 'Navegação', 'era': 'Antiga', 'pre_requisitos': ['Conhecimento Inicial'],
+        'custo_ciencia': 8, 'tags': ['naval'], 'desbloqueia_unidades': ['Galé'],
+    },
+    'Cerimonial': {
+        'nome': 'Cerimonial', 'era': 'Antiga', 'pre_requisitos': ['Conhecimento Inicial'],
+        'custo_ciencia': 8, 'tags': ['religiao'], 'desbloqueia_construcoes': ['Templo'],
+    },
+    'Escrita': {
+        'nome': 'Escrita', 'era': 'Antiga', 'pre_requisitos': ['Agricultura', 'Cerimonial'],
+        'custo_ciencia': 12, 'tags': ['ciencia'],
+        'modificadores': [{'atributo': 'ciencia_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
+    },
+    'Organização Cívica': {
+        'nome': 'Organização Cívica', 'era': 'Clássica', 'pre_requisitos': ['Escrita', 'Navegação'],
+        'custo_ciencia': 18, 'tags': ['governo'],
+        'modificadores': [{'atributo': 'ouro_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
+    },
 }
 
 POLITICAS = {}

@@ -1,5 +1,6 @@
 from world import VIZINHOS_8
-from data import DIFICULDADES
+from data import DIFICULDADES, UNIDADES, CONSTRUCOES
+from requirements import MotorRequisitos
 
 
 class ControladorIA:
@@ -32,13 +33,19 @@ class ControladorIA:
         total_cidades = len(cidades)
         for indice, cidade in enumerate(cidades, 1):
             if cidade.producao_nome is None and not cidade.em_revolta:
-                opcoes = ['Guerreiro', 'Trabalhador']
-                if cidade.populacao >= 2:
-                    opcoes.append('Colono')
-                if jogo.cidade_tem_agua_rasa_adjacente(cidade):
-                    opcoes.append('Galé')
+                opcoes = []
+                for categoria, catalogo in (('unidade', UNIDADES), ('construcao', CONSTRUCOES)):
+                    for nome, dados in catalogo.items():
+                        if categoria == 'construcao' and nome in cidade.construcoes:
+                            continue
+                        if cidade.populacao < dados.get('populacao_min', 0):
+                            continue
+                        if MotorRequisitos.verificar_item(categoria, nome, jogador, jogo, cidade)[0]:
+                            opcoes.append((categoria, nome))
                 taxa = jogo.rendimentos_cidade(cidade)['producao']
-                cidade.iniciar_producao('unidade', jogo.random.choice(opcoes), jogador, taxa, jogo)
+                if opcoes and taxa > 0:
+                    categoria, nome = jogo.random.choice(opcoes)
+                    cidade.iniciar_producao(categoria, nome, jogador, taxa, jogo)
             yield f'cidade {indice}/{total_cidades}: {cidade.nome}'
 
     def jogar_turno(self, jogo, jogador):
@@ -153,4 +160,3 @@ class ControladorBarbaro:
     def jogar_turno(self, jogo, jogador):
         for _ in self.iterar_turno(jogo, jogador):
             pass
-

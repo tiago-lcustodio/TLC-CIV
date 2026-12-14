@@ -15,6 +15,8 @@
 | savegame.py | Persistência JSON versionada |
 | economy.py | Rendimentos, estimativas de produção, manutenção e saldo líquido |
 | turn_manager.py | Sequência incremental de turnos |
+| research.py | Validação de catálogo e motor de pesquisa sem Pygame |
+| tech_ui.py | Painel provisório de tecnologias |
 | ui_text.py | Quebra de texto, sem dependência do Pygame |
 | tests/ | Testes automatizados do núcleo |
 
@@ -39,3 +41,7 @@ UTF-8, nomes de código em português compatíveis com o legado, arquivos snake_
 ### Contrato econômico v0.23
 
 Cada cidade é processada no máximo uma vez por turno global. A taxa de produção é capturada no começo do processamento da cidade; a revolta impede avanço. Pontos investidos são persistidos, sem carregar excedente. A manutenção é capturada antes das ações e descontada no fechamento. O motor de pesquisa futuro consumirá ciência pelo mesmo ciclo, sem duplicar a geração de recursos.
+
+### Contrato de pesquisa v0.24
+
+O fechamento de turno chama research.processar depois dos rendimentos de todas as cidades. O saldo de ciência não investido é preservado, efeitos de descoberta valem a partir do turno seguinte e somente uma tecnologia pode ser concluída por jogador por turno. A era é a maior era de uma tecnologia concluída; saltos de mais de uma era são bloqueados. research.selecionar é a entrada validada para humano e IA. Os campos de persistência existentes pesquisa_atual e progresso_pesquisa são reutilizados. MotorRequisitos.verificar_item combina requisitos explícitos, desbloqueios declarados pelas tecnologias e obsolescência. Conteúdo novo deve usar o catálogo em vez de listas fixas; a UI de produção ainda precisará de paginação quando o catálogo crescer.

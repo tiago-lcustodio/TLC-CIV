@@ -286,7 +286,7 @@ class Cidade:
                 return False, 'Unidade inválida.'
             if esta_obsoleto('unidade', nome, jogador):
                 return False, f'{nome} tornou-se obsoleta e foi substituída por uma opção mais recente.'
-            ok, motivo = MotorRequisitos.verificar(dados, jogador, jogo=jogo, cidade=self)
+            ok, motivo = MotorRequisitos.verificar_item(categoria, nome, jogador, jogo=jogo, cidade=self)
             if not ok:
                 return False, motivo
             if self.populacao < dados.get('populacao_min', 0):
@@ -301,7 +301,7 @@ class Cidade:
                 return False, f'{nome} tornou-se obsoleta e foi substituída por uma opção mais recente.'
             if nome in self.construcoes:
                 return False, f'{nome} já existe na cidade.'
-            ok, motivo = MotorRequisitos.verificar(dados, jogador, jogo=jogo, cidade=self)
+            ok, motivo = MotorRequisitos.verificar_item(categoria, nome, jogador, jogo=jogo, cidade=self)
             if not ok:
                 return False, motivo
             custo = dados['custo_producao']

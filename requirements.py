@@ -1,4 +1,4 @@
-from data import TECNOLOGIAS, POLITICAS, CIVILIZACOES, ERAS
+from data import TECNOLOGIAS, POLITICAS, CIVILIZACOES, ERAS, UNIDADES, CONSTRUCOES, MELHORIAS
 
 
 class MotorRequisitos:
@@ -56,6 +56,31 @@ class MotorRequisitos:
                 minimo = requisito.get('minimo', 0)
                 if getattr(jogador, recurso, 0) < minimo:
                     return False, f'Requer {minimo} de {recurso}.'
+        return True, ''
+
+    @staticmethod
+    def desbloqueios_da_fonte(fonte):
+        resultado = {(d.get('tipo', 'outro'), d.get('id')) for d in fonte.get('desbloqueios', [])}
+        resultado.update(('unidade', n) for n in fonte.get('desbloqueia_unidades', []))
+        resultado.update(('construcao', n) for n in fonte.get('desbloqueia_construcoes', []))
+        return resultado
+
+    @classmethod
+    def verificar_item(cls, categoria, nome, jogador, jogo=None, cidade=None, tile=None):
+        catalogos = {'unidade': UNIDADES, 'construcao': CONSTRUCOES, 'melhoria': MELHORIAS}
+        dados = catalogos.get(categoria, {}).get(nome)
+        if dados is None:
+            return False, 'Item desconhecido.'
+        ok, motivo = cls.verificar(dados, jogador, jogo, cidade, tile)
+        if not ok:
+            return ok, motivo
+        fontes = [n for n, t in TECNOLOGIAS.items()
+                  if (categoria, nome) in cls.desbloqueios_da_fonte(t)]
+        if fontes and not any(n in jogador.tecnologias for n in fontes):
+            return False, 'Requer: ' + ' ou '.join(fontes)
+        from catalog import esta_obsoleto
+        if esta_obsoleto(categoria, nome, jogador):
+            return False, 'Item obsoleto.'
         return True, ''
 
     @staticmethod

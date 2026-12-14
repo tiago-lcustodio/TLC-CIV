@@ -1,6 +1,7 @@
 """Sequência incremental de turnos, independente do Pygame."""
 from events import ON_TURN_START, ON_TURN_END
 from economy import aplicar_manutencao
+import research
 
 
 def sequencia_proximo_turno(self):
@@ -72,6 +73,21 @@ def sequencia_proximo_turno(self):
             self.atualizar_visibilidade_jogador(outro)
             yield
 
+    # Pesquisa após todos os rendimentos: efeitos passam a valer no próximo turno.
+    self.status_processamento_turno='Processando pesquisas...'
+    for jogador in [self.jogador_humano] + outros:
+        if jogador.tipo != 'civilizacao':
+            continue
+        if not jogador.humano:
+            research.escolher_ia(jogador, self)
+        nome = research.processar(jogador, self.turno, self.eventos, self)
+        if nome:
+            texto=f'{jogador.civilizacao}: pesquisa concluída — {nome}.'
+            self._mensagens_processamento_turno.append(texto)
+            if jogador.humano:
+                self.adicionar_notificacao(texto)
+        yield
+
     self.status_processamento_turno='Fechando balanços de ouro...'
     for jogador, custo in manutencoes:
         aplicar_manutencao(jogador, custo)
@@ -102,4 +118,3 @@ def sequencia_proximo_turno(self):
 
     self.status_processamento_turno='Turno concluído.'
     yield
-
