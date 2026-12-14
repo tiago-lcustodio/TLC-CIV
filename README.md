@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.32 em homologação (branch `dev`). A v0.31 foi publicada em `main`.
+**Estado:** protótipo v0.33 em homologação (branch `dev`). A v0.32 foi publicada em `main`.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -71,3 +71,7 @@ Abra Diplomacia e converse com um povo conhecido. Presentes transferem 10 ouro e
 ## Guerra e paz
 
 No menu Diplomacia, converse com um povo conhecido e confirme Declarar guerra. Acordos de fronteira são cancelados; tropas podem entrar em território inimigo e atacar unidades visíveis com clique direito. Cidades continuam bloqueadas. Após cinco turnos, pode propor paz; adversário militarmente superior pode recusar até o 15º turno. A paz fecha fronteiras e impõe trégua de 10 turnos. Retire as tropas usando as regras de saída de território fechado.
+
+## Cerco e conquista
+
+Durante guerra, elimine a guarnição e clique com o botão direito na cidade com unidade militar terrestre ao alcance. Arqueiros reduzem resistência até 1; só corpo a corpo sobrevivente conquista. A cidade mantém edifícios e território, mas tem produção suspensa e rendimentos reduzidos durante cinco turnos de ocupação. Muralhas aumentam resistência e defesa.

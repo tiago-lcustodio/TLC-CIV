@@ -30,7 +30,8 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
     ultima=max(0,(len(nomes)-1)//linhas)
     pagina=min(ultima,max(0,jogo.producao_pagina))
     jogo.producao_pagina=pagina
-    livre=cidade.producao_nome is None and not cidade.em_revolta
+    ocupada=cidade.ocupada(jogo.turno)
+    livre=cidade.producao_nome is None and not cidade.em_revolta and not ocupada
     for i,nome in enumerate(nomes[pagina*linhas:(pagina+1)*linhas]):
         dados=catalogo[nome]
         ok,motivo=MotorRequisitos.verificar_item(categoria,nome,jogo.jogador_humano,jogo,cidade)
@@ -39,7 +40,7 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
         if cidade.populacao<dados.get('populacao_min',0):
             ok,motivo=False,'População insuficiente.'
         if not livre:
-            ok,motivo=False,'Cidade em revolta.' if cidade.em_revolta else 'Produção em andamento.'
+            ok,motivo=False,'Cidade sob ocupação militar.' if ocupada else 'Cidade em revolta.' if cidade.em_revolta else 'Produção em andamento.'
         eta=estimar_turnos(dados['custo_producao'],0,taxa)
         label=f'{nome} — {eta}t' if ok and eta is not None else f'{nome} — sem produção' if ok else f'{nome} — bloqueado'
         rect=pygame.Rect(x,y+32+i*34,largura,30)

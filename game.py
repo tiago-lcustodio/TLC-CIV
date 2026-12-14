@@ -28,6 +28,7 @@ import territory_ui
 import combat
 import diplomacy
 import diplomacy_ui
+import siege
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -473,6 +474,8 @@ class Jogo:
             c.melhorias=[tuple(m) for m in cd.get('melhorias',[])]; c.raio_territorio=cd.get('raio_territorio',1)
             c.tiles_territorio={self._tupla_ponto(p) for p in cd.get('tiles_territorio',[])}
             c.limites_lealdade_atingidos=set(cd.get('limites_lealdade_atingidos',[])); c.modificadores_temporarios=list(cd.get('modificadores_temporarios',[]))
+            c.dano_cerco=max(0,min(c.resistencia_max-1,int(cd.get('dano_cerco',0))))
+            c.ultimo_ataque=int(cd.get('ultimo_ataque',-1)); c.ocupacao_ate=int(cd.get('ocupacao_ate',0))
             self._adicionar_cidade(c,emitir_evento=False)
 
         unidades_por_id={}
@@ -810,16 +813,7 @@ class Jogo:
         jogador.capital_id=restantes[0].id if restantes else None
 
     def _transferir_cidade(self,cidade,novo_jogador,motivo='transferência'):
-        antigo=self.jogador_por_id(cidade.dono_id)
-        if antigo:
-            self._redefinir_capital_se_preciso(antigo,cidade)
-            if cidade in antigo.cidades: antigo.cidades.remove(cidade)
-        cidade.dono_id=novo_jogador.id
-        cidade.lealdade=0
-        cidade.em_revolta=False
-        if cidade not in novo_jogador.cidades: novo_jogador.cidades.append(cidade)
-        if novo_jogador.capital_id is None: novo_jogador.capital_id=cidade.id
-        self._sincronizar_capitais()
+        antigo=siege.transferir_propriedade(self,cidade,novo_jogador)
         self.eventos.emitir(ON_CITY_SECESSION,self.turno,cidade_id=cidade.id,
                             antigo_dono=antigo.uid if antigo else None,novo_dono=novo_jogador.uid,motivo=motivo)
 
@@ -1010,7 +1004,7 @@ class Jogo:
         u = self.unidade_selecionada
         if not u or u.dono_id != 0: return
         if cidade.dono_id != 0:
-            self.mensagem = 'Ataque as unidades inimigas; cerco e conquista virão na v0.33.'; return
+            _,self.mensagem=siege.executar(self,u,cidade); return
         if u.dominio != 'terra':
             self.mensagem = 'Unidades navais não podem entrar em uma cidade terrestre.'; return
         if u.movimento <= 0:
@@ -1123,7 +1117,7 @@ class Jogo:
         if secedeu or c.dono_id != jogador.id:
             return mensagens
 
-        if c.em_revolta:
+        if c.em_revolta or c.ocupada(self.turno):
             return mensagens
         spawn = self._spawn(c,c.producao_nome) if c.producao_tipo=='unidade' else None
         antes = c.producao_investida
@@ -1475,6 +1469,11 @@ class Jogo:
             if not self.assets.desenhar(self.tela,'cidade','Capital' if c.capital else 'Comum',centro,28,centralizado=True):
                 txt=self.fonte_icone_grande.render('◈',True,(255,255,255)); self.tela.blit(txt,txt.get_rect(center=centro))
             estado = ' [REVOLTA]' if c.em_revolta else ''
+            if c.ocupada(self.turno): estado+=' [OCUPADA]'
+            if c.resistencia<c.resistencia_max:
+                estado+=f' {c.resistencia}/{c.resistencia_max}'
+                pygame.draw.rect(self.tela,(48,28,25),(sx+3,sy+1,TAMANHO_TILE-6,4))
+                pygame.draw.rect(self.tela,(225,174,80),(sx+3,sy+1,max(1,int((TAMANHO_TILE-6)*c.resistencia/c.resistencia_max)),4))
             nome=self.fonte_pequena.render(f'{c.nome} ({c.populacao}){estado}',True,(255,255,255))
             fundo=pygame.Rect(sx-2,sy-18,nome.get_width()+12,18)
             pygame.draw.rect(self.tela,(36,40,46),fundo,border_radius=3)
@@ -1516,7 +1515,7 @@ class Jogo:
     # ---------- modais ----------
     def abrir_cidade(self,cidade):
         if cidade.dono_id!=0:
-            self.mensagem=f'{cidade.nome} pertence a {self.jogador_por_id(cidade.dono_id).civilizacao}. Diplomacia/conquista virá depois.'; return
+            self.mensagem=f'{cidade.nome} | Resistência {cidade.resistencia}/{cidade.resistencia_max} | {self.jogador_por_id(cidade.dono_id).civilizacao}'; return
         self.selecionar_unidade(None); self.cidade_modal=cidade; self.modal='cidade'; self.menu_aberto=None
         city_production_ui.abrir(self)
 
@@ -1540,6 +1539,8 @@ class Jogo:
         limite=c.limite_proxima_populacao(); prox_leal=c.proximo_limite_lealdade()
 
         estado=' | EM REVOLTA' if c.em_revolta else ''
+        if c.ocupada(self.turno): estado+=f' | Ocupação: {c.ocupacao_ate-self.turno}t'
+        estado+=f' | Resistência {c.resistencia}/{c.resistencia_max}'
         resumo=f'População: {c.populacao} | próximo alimento: {limite} | território: raio {c.raio_territorio}{estado}'
         self.desenhar_texto_quebrado(resumo,self.fonte_pequena,(220,220,220),caixa.x+25,caixa.y+58,caixa.width-50,1,caixa.y+84)
 
@@ -2103,12 +2104,12 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.32',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra e tratados de paz disponíveis; conquista de cidades na próxima etapa.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.33',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
             elif self.modal=='economia': self.desenhar_modal_generico('Economia',[f'Tesouro: {self.jogador_humano.ouro}', f'Manutenção: {self.custo_manutencao_jogador(self.jogador_humano)}/turno', f'Saldo previsto: {self.taxas_civilizacao(self.jogador_humano)["ouro"]:+d}/turno', 'Déficit: tesouro negativo; gastos indisponíveis. Comércio em etapa futura.'])
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
-            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Bárbaros e povos em guerra são hostis. Declare guerra no menu Diplomacia; cidades ainda não podem ser conquistadas.'])
+            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Declare guerra no menu Diplomacia. Derrote a guarnição, ataque a cidade e conquiste-a com unidade terrestre corpo a corpo.'])
             pygame.display.flip(); relogio.tick(60)

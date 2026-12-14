@@ -7,6 +7,7 @@ from world import VIZINHOS_8
 import territory
 import diplomacy
 import combat
+import siege
 
 RAIO_BUSCA=8
 DISTANCIA_CIDADES=4
@@ -185,6 +186,9 @@ def agir_militar(jogo,jogador,u,custos,pais):
                   and (b.x,b.y) in jogador.visivel
                   and combat.hostis(jogo,u.dono_id,b.dono_id)
                   and (combat.a_distancia(u) or u.dominio==b.dominio)]
+        if u.dominio=='terra':
+            inimigos.extend(c for c in jogo.cidades if (c.x,c.y) in jogador.visivel
+                            and combat.hostis(jogo,u.dono_id,c.dono_id))
         candidatos=[]
         for p,custo in custos.items():
             if custo<=0: continue
@@ -195,7 +199,7 @@ def agir_militar(jogo,jogador,u,custos,pais):
                     candidatos.append((max(0,nova-u.alcance),custo,nova,p))
         if candidatos:
             deslocar(jogo,jogador,u,min(candidatos)[-1],pais)
-            if u.movimento>0 and combat.atacar_alvo_ia(jogo,jogador,u):
+            if u.movimento>0 and (combat.atacar_alvo_ia(jogo,jogador,u) or siege.atacar_cidade_ia(jogo,jogador,u)):
                 return 'ataque em campanha'
             return 'aproximando-se de inimigo'
     # Em paz (ou sem alvos), patrulha e reserva territorial.
@@ -232,7 +236,7 @@ def ha_expansao(jogo,jogador,cidade):
 
 
 def escolher_producao(jogo,jogador,cidade):
-    if cidade.producao_nome or cidade.em_revolta: return None
+    if cidade.producao_nome or cidade.em_revolta or cidade.ocupada(getattr(jogo,'turno',0)): return None
     taxa=jogo.rendimentos_cidade(cidade)['producao']
     if taxa<=0: return None
     cont=contagem_unidades(jogador)

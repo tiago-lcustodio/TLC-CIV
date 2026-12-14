@@ -66,6 +66,7 @@ def serializar_jogo(jogo):
             'populacao': c.populacao, 'alimento': c.alimento, 'producao': c.producao,
             'lealdade': c.lealdade, 'felicidade': c.felicidade, 'em_revolta': c.em_revolta,
             'capital': c.capital,
+            'dano_cerco': c.dano_cerco, 'ultimo_ataque': c.ultimo_ataque, 'ocupacao_ate': c.ocupacao_ate,
             'melhorias': [list(m) for m in c.melhorias],
             'raio_territorio': c.raio_territorio,
             'tiles_territorio': _set_points(c.tiles_territorio),
@@ -110,7 +111,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.32',
+        'game_version': '0.33',
         'configuracao': jogo.configuracao,
         'turno': jogo.turno,
         'rng_state': jogo.random.getstate(),

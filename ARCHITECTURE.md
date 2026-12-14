@@ -84,3 +84,7 @@ diplomacy.py centraliza contato bilateral, transferência de ouro, atitude e per
 ### Guerra e paz v0.32
 
 Jogador.guerras e Jogador.treguas são mapas por UID, simétricos e persistidos no save 4. diplomacy.em_guerra é consultado por combat.hostis e pode_entrar; declaração cancela acordos; paz elimina estado de guerra e grava primeiro turno de nova declaração. diplomacy.processar_cpu integra decisões ao fechamento do turno. IA de campanha reutiliza planejamento local, sem ataques a cidades. A interface apenas chama o motor; confirmação é transitória.
+
+### Cerco e conquista v0.33
+
+siege.py integra validação, dano urbano, reparo, transferência de cidade e decisão de ataque da IA. A transferência de propriedade também atende secessões via wrapper original; ON_CITY_CAPTURED é distinto de ON_CITY_SECESSION. Cidade guarda dano_cerco, ultimo_ataque e ocupacao_ate no save 4 com defaults retrocompatíveis. Resistência máxima é derivada de população e muralha. Economia e produção consultam ocupação. A ordem incremental de cidades usa IDs processados para evitar rendimento duplicado após conquista no mesmo fechamento.

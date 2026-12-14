@@ -218,6 +218,20 @@ class Cidade:
         self.tiles_territorio = set()
         self.limites_lealdade_atingidos = set()
         self.modificadores_temporarios = []
+        self.dano_cerco = 0
+        self.ultimo_ataque = -1
+        self.ocupacao_ate = 0
+
+    @property
+    def resistencia_max(self):
+        return 100+20*max(0,self.populacao-1)+(40 if 'Muralha' in self.construcoes else 0)
+
+    @property
+    def resistencia(self):
+        return max(1,self.resistencia_max-self.dano_cerco)
+
+    def ocupada(self,turno):
+        return turno<self.ocupacao_ate
 
     def limite_proxima_populacao(self):
         i = self.populacao - 1
@@ -276,6 +290,8 @@ class Cidade:
             return False, 'A cidade não pertence ao jogador.'
         if self.em_revolta:
             return False, 'A cidade está em revolta.'
+        if jogo is not None and self.ocupada(getattr(jogo,'turno',0)):
+            return False, 'Cidade sob ocupação militar.'
         if categoria not in ('unidade', 'construcao'):
             return False, 'Categoria inválida.'
         if self.producao_nome is not None:

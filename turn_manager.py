@@ -4,6 +4,7 @@ from economy import aplicar_manutencao
 import research
 import combat
 import diplomacy
+import siege
 
 
 def sequencia_proximo_turno(self):
@@ -99,6 +100,7 @@ def sequencia_proximo_turno(self):
 
     self.status_processamento_turno='Atualizando efeitos temporários...'
     self._avancar_efeitos_temporarios()
+    siege.reparar_cidades(self)
     yield
 
     self.status_processamento_turno='Avançando calendário e preparando o novo turno...'

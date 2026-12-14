@@ -2,6 +2,7 @@ from world import VIZINHOS_8
 from data import DIFICULDADES
 import ai_strategy as estrategia
 import combat
+import siege
 
 
 class ControladorIA:
@@ -21,6 +22,9 @@ class ControladorIA:
                 continue
             if combat.atacar_alvo_ia(jogo,jogador,u):
                 yield f'unidade {indice}/{len(unidades)}: combate'
+                continue
+            if siege.atacar_cidade_ia(jogo,jogador,u):
+                yield f'unidade {indice}/{len(unidades)}: cerco'
                 continue
             custos,pais=estrategia.mapa_local(jogo,jogador,u)
             if u.tipo=='Colono':

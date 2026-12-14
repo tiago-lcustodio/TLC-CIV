@@ -98,6 +98,13 @@ def detalhamento_rendimentos_cidade(self, cidade):
         'lealdade': valores.get('lealdade', 1),
         'felicidade': valores.get('felicidade', 0),
     }
+    if getattr(cidade,'ocupacao_ate',0)>getattr(self,'turno',0):
+        anteriores=dict(finais)
+        for chave in ('alimento','ouro','ciencia','fe'):
+            finais[chave]=finais[chave]//2
+        finais['producao']=0
+        finais['lealdade']=0
+        detalhes.append(('Ocupação militar',{k:finais[k]-v for k,v in anteriores.items() if finais[k]!=v}))
     if cidade.em_revolta:
         finais['producao'] = 0
     return finais, detalhes

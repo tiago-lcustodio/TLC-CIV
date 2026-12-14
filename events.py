@@ -14,6 +14,7 @@ ON_COMBAT_END = 'combat_end'
 ON_RELIGION_FOUNDED = 'religion_founded'
 ON_CITY_REVOLT = 'city_revolt'
 ON_CITY_SECESSION = 'city_secession'
+ON_CITY_CAPTURED = 'city_captured'
 ON_FIRST_CONTACT = 'first_contact'
 ON_DIPLOMACY = 'diplomacy'
 
