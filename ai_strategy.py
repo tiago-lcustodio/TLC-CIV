@@ -1,0 +1,247 @@
+"""Decisões civilizacionais v0.29. Busca limitada, sem dependência de Pygame."""
+import heapq
+from collections import Counter
+from data import UNIDADES, CONSTRUCOES, MELHORIAS
+from requirements import MotorRequisitos
+from world import VIZINHOS_8
+import territory
+
+RAIO_BUSCA=8
+DISTANCIA_CIDADES=4
+META_CIDADES=6
+
+
+def distancia(a,b):
+    return max(abs(a[0]-b[0]),abs(a[1]-b[1]))
+
+
+def mapa_local(jogo,jogador,u):
+    """A IA só planeja sobre terreno explorado; ocupação é uma restrição física."""
+    origem=(u.x,u.y)
+    conhecidos=set(jogador.explorado)
+    conhecidos.add(origem)
+    ocupados={(o.x,o.y) for o in jogo.unidades if o is not u and not o.esta_embarcada}
+    cidades_inimigas={(c.x,c.y) for c in jogo.cidades if c.dono_id!=jogador.id}
+    estrangeiro=set()
+    for c in jogo.cidades:
+        if c.dono_id!=jogador.id:
+            estrangeiro.update(jogo.territorio_cidade(c))
+    campos={(a.x,a.y) for a in jogo.acampamentos_barbaros if a.ativo}
+    bloqueados=ocupados|cidades_inimigas|estrangeiro|campos
+    bloqueados.discard(origem)
+    custos={origem:0.0}
+    pais={origem:None}
+    fila=[(0.0,origem)]
+    while fila:
+        custo,p=heapq.heappop(fila)
+        if custo>custos[p]+1e-9: continue
+        for dx,dy in VIZINHOS_8:
+            q=(p[0]+dx,p[1]+dy)
+            if q not in conhecidos or q in bloqueados or distancia(origem,q)>RAIO_BUSCA:
+                continue
+            if not jogo.mundo.passavel_para(*q,u.dominio): continue
+            novo=custo+jogo.mundo.custo_movimento(p,q,u.dominio)
+            if novo>RAIO_BUSCA or novo>=custos.get(q,float('inf'))-1e-9: continue
+            custos[q]=novo
+            pais[q]=p
+            heapq.heappush(fila,(novo,q))
+    return custos,pais
+
+
+def deslocar(jogo,jogador,u,alvo,pais):
+    if alvo not in pais: return False
+    rota=[]
+    p=alvo
+    while pais[p] is not None:
+        rota.append(p)
+        p=pais[p]
+    rota.reverse()
+    if not rota: return False
+    u.definir_rota(rota)
+    passos=u.mover_ate_esgotar(lambda a,b:jogo.mundo.custo_movimento(a,b,u.dominio))
+    u.cancelar_rota()
+    if passos:
+        jogo.atualizar_visibilidade_jogador(jogador)
+    return bool(passos)
+
+
+def fronteira(jogo,jogador,custos):
+    def novidade(p):
+        return sum(jogo.mundo.dentro(p[0]+dx,p[1]+dy) and (p[0]+dx,p[1]+dy) not in jogador.explorado
+                   for dx in range(-2,3) for dy in range(-2,3))
+    candidatos=[(novidade(p)/(1+c*0.2),-c,p) for p,c in custos.items() if c>0 and novidade(p)>0]
+    return max(candidatos)[-1] if candidatos else None
+
+
+def local_fundacao(jogo,jogador,p):
+    if p not in jogador.explorado or not jogo.mundo.passavel(*p):
+        return False
+    if jogo.cidade_dona_tile(*p) is not None or jogo.cidade_em(*p) is not None:
+        return False
+    if jogo.acampamento_em(*p): return False
+    return all(distancia(p,(c.x,c.y))>=DISTANCIA_CIDADES
+               for c in jogo.cidades if c.dono_id==jogador.id or (c.x,c.y) in jogador.visivel)
+
+
+def valor_local(jogo,jogador,p):
+    base=jogo.mundo.rendimentos_base_tile(*p)
+    valor=3*base.get('alimento',0)+3*base.get('producao',0)+base.get('ouro',0)
+    if jogo.mundo.tile_adjacente_rio(*p): valor+=3
+    for dx,dy in VIZINHOS_8:
+        q=(p[0]+dx,p[1]+dy)
+        if q not in jogador.explorado or jogo.cidade_dona_tile(*q) is not None: continue
+        if jogo.mundo.variante_em(*q): valor+=2
+        if jogo.mundo.terreno(*q)=='Água Rasa': valor+=1
+    return valor
+
+
+def alvo_colono(jogo,jogador,custos):
+    candidatos=[(valor_local(jogo,jogador,p)-0.7*c,-c,p)
+                for p,c in custos.items() if local_fundacao(jogo,jogador,p)]
+    return max(candidatos)[-1] if candidatos else None
+
+
+def agir_colono(jogo,jogador,u,custos,pais):
+    if not jogador.cidades and jogo.pode_fundar_unidade(jogador,u):
+        return 'fundou capital' if jogo.fundar_cidade_cpu(jogador,u) else 'fundação bloqueada'
+    alvo=alvo_colono(jogo,jogador,custos)
+    if alvo is None:
+        alvo=fronteira(jogo,jogador,custos)
+        if alvo is not None: deslocar(jogo,jogador,u,alvo,pais)
+        return 'buscando região para fundar'
+    deslocar(jogo,jogador,u,alvo,pais)
+    if (u.x,u.y)==alvo and jogo.pode_fundar_unidade(jogador,u):
+        if jogo.fundar_cidade_cpu(jogador,u): return 'fundou cidade'
+    return 'colono a caminho'
+
+
+def valor_obra(jogo,tipo,tile):
+    if tipo=='Estrada': return 0
+    bonus,_=jogo.mundo.prever_bonus_melhoria(*tile,tipo)
+    pesos={'producao':4,'alimento':3,'ouro':2,'ciencia':3,'fe':1}
+    return sum(pesos.get(k,1)*v for k,v in bonus.items())
+
+
+def executar_obra_local(jogo,jogador,u):
+    opcoes=[(valor_obra(jogo,n,p),n,p) for n,p,ok,_ in territory.opcoes(jogo,jogador,u)
+            if ok and n!='Estrada']
+    if not opcoes: return False
+    _,nome,p=max(opcoes)
+    return territory.executar(jogo,jogador,u,nome,p)[0]
+
+
+def alvos_obras(jogo,jogador,naval=False):
+    """Candidatos econômicos em território próprio, sem alterar estado."""
+    nomes=['Barco de Pesca'] if naval else ['Fazenda','Pasto','Mina']
+    for cidade in jogador.cidades:
+        for p in sorted(jogo.territorio_cidade(cidade)):
+            if p not in jogador.explorado: continue
+            if jogo.mundo.melhoria_em(*p) or jogo.acampamento_em(*p): continue
+            for nome in nomes:
+                if not jogo.mundo.pode_construir_melhoria(*p,nome): continue
+                if not MotorRequisitos.verificar_item('melhoria',nome,jogador,jogo,cidade,p)[0]: continue
+                if jogador.ouro<MELHORIAS[nome].get('custo_ouro',0) and MELHORIAS[nome].get('custo_ouro',0): continue
+                yield nome,p
+
+
+def agir_trabalhador(jogo,jogador,u,custos,pais):
+    if executar_obra_local(jogo,jogador,u): return 'obra concluída'
+    candidatos=[]
+    for nome,p in alvos_obras(jogo,jogador,u.tipo=='Galé'):
+        posicoes=[p]
+        if nome=='Mina' and jogo.mundo.terreno(*p)=='Montanha':
+            posicoes=[(p[0]+dx,p[1]+dy) for dx,dy in VIZINHOS_8]
+        for q in posicoes:
+            if q in custos and custos[q]>0:
+                candidatos.append((valor_obra(jogo,nome,p)/(1+0.4*custos[q]),-custos[q],q))
+    if candidatos:
+        deslocar(jogo,jogador,u,max(candidatos)[-1],pais)
+        if u.movimento>0 and executar_obra_local(jogo,jogador,u): return 'obra concluída'
+        return 'a caminho de melhoria'
+    # Não bloqueia o único espaço de saída da cidade quando o trabalho acabou.
+    origem=(u.x,u.y)
+    centros={(c.x,c.y) for c in jogador.cidades}
+    if centros and min(distancia(origem,p) for p in centros)<=1:
+        livres=[(c,p) for p,c in custos.items() if c>0 and min(distancia(p,q) for q in centros)>=2]
+        if livres: deslocar(jogo,jogador,u,min(livres)[-1],pais)
+    return 'sem obra disponível'
+
+
+def agir_explorador(jogo,jogador,u,custos,pais):
+    alvo=fronteira(jogo,jogador,custos)
+    if alvo is not None:
+        deslocar(jogo,jogador,u,alvo,pais)
+        return 'explorando'
+    return 'aguardando'
+
+
+def agir_militar(jogo,jogador,u,custos,pais):
+    # Sem combate ainda: patrulha e reserva territorial, sem atacar.
+    origem=(u.x,u.y)
+    centros={(c.x,c.y) for c in jogador.cidades}
+    if centros and min(distancia(origem,p) for p in centros)<=1:
+        livres=[(c,p) for p,c in custos.items() if c>0 and min(distancia(p,q) for q in centros)>=2]
+        if livres:
+            deslocar(jogo,jogador,u,min(livres)[-1],pais)
+            return 'liberando espaço de produção'
+    if jogador.cidades:
+        cidade=min(jogador.cidades,key=lambda c:distancia(origem,(c.x,c.y)))
+        centro=(cidade.x,cidade.y)
+        if distancia(origem,centro)>2:
+            candidatos=[(distancia(p,centro),c,p) for p,c in custos.items() if p not in centros]
+            if candidatos: deslocar(jogo,jogador,u,min(candidatos)[-1],pais)
+            return 'retornando ao território'
+    if not u.fortificada: u.fortificar()
+    return 'reserva militar'
+
+
+def contagem_unidades(jogador):
+    cont=Counter(u.tipo for u in jogador.unidades)
+    cont.update(c.producao_nome for c in jogador.cidades if c.producao_tipo=='unidade' and c.producao_nome)
+    return cont
+
+
+def ha_expansao(jogo,jogador,cidade):
+    centro=(cidade.x,cidade.y)
+    # Verificação barata; a rota real é calculada pelo colono.
+    return any(local_fundacao(jogo,jogador,(x,y))
+               for x in range(centro[0]-RAIO_BUSCA,centro[0]+RAIO_BUSCA+1)
+               for y in range(centro[1]-RAIO_BUSCA,centro[1]+RAIO_BUSCA+1))
+
+
+def escolher_producao(jogo,jogador,cidade):
+    if cidade.producao_nome or cidade.em_revolta: return None
+    taxa=jogo.rendimentos_cidade(cidade)['producao']
+    if taxa<=0: return None
+    cont=contagem_unidades(jogador)
+    nc=len(jogador.cidades)
+    militares=sum(cont[n] for n,d in UNIDADES.items() if 'militar' in d.get('tags',[]) and n not in ('Batedor','Galé'))
+    terrestres=sum(1 for _ in alvos_obras(jogo,jogador))
+    pesca=any(alvos_obras(jogo,jogador,True))
+    opcoes=[]
+    def oferecer(cat,nome,score):
+        if score<=0: return
+        dados=(UNIDADES if cat=='unidade' else CONSTRUCOES).get(nome)
+        if dados is None or (cat=='construcao' and nome in cidade.construcoes): return
+        if cidade.populacao<dados.get('populacao_min',0): return
+        if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
+            opcoes.append((score,-dados['custo_producao'],cat,nome))
+    if nc+cont['Colono']<META_CIDADES and cont['Colono']==0 and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
+        oferecer('unidade','Colono',100)
+    if terrestres and cont['Trabalhador']<max(1,min(nc,(terrestres+2)//3)):
+        oferecer('unidade','Trabalhador',90)
+    if militares<nc:
+        for nome,score in [('Guerreiro',67),('Lanceiro',75),('Arqueiro',72)]:
+            oferecer('unidade',nome,score)
+    if cont['Batedor']<1 and nc>0:
+        oferecer('unidade','Batedor',65)
+    if pesca and cont['Galé']<max(1,min(nc,2)):
+        oferecer('unidade','Galé',64)
+    for nome,score in [('Oficina',85),('Biblioteca',80),('Celeiro',73),('Mercado',62),('Templo',40),('Muralha',30)]:
+        oferecer('construcao',nome,score)
+    if militares<2*nc:
+        for nome,score in [('Guerreiro',20),('Lanceiro',24),('Arqueiro',23)]:
+            oferecer('unidade',nome,score)
+    if not opcoes: return None
+    _,_,cat,nome=max(opcoes)
+    return cat,nome

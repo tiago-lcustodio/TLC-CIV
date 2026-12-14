@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.28 em homologação (branch `dev`). A v0.27 foi homologada e publicada em `main`.
+**Estado:** protótipo v0.29 em homologação (branch `dev`). A v0.28 foi homologada e publicada em `main`.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -55,3 +55,7 @@ A v0.27 amplia o catálogo com novas tecnologias, três unidades e quatro edifí
 ## Melhorias territoriais
 
 Selecione Trabalhador ou Galé e abra Melhorias. A lista informa coordenadas, requisitos, bônus e custos. Minas requerem Metalurgia; pesca em água rasa requer Navegação e 5 ouro por instalação. Trabalhadores podem minerar montanhas adjacentes sem atravessá-las. As obras terrestres consomem uma carga, e toda obra consome o movimento restante. Estradas continuam disponíveis.
+
+## IA civilizacional
+
+A IA busca locais conhecidos para fundar novas cidades, explora com batedores, melhora território com trabalhadores e pesca com galés. Produção prioriza expansão, economia e uma reserva militar limitada. Combate, diplomacia e rotas comerciais ainda serão implementados.

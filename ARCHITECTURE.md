@@ -68,3 +68,7 @@ As novas unidades reutilizam domínio, atributos e regras de produção existent
 ### Obras territoriais v0.28
 
 O mundo valida terreno e registra a obra; territory.verificar e territory.executar validam ator, propriedade, tecnologia e custo. A UI usa as mesmas funções que a futura IA. A previsão de bônus usa Mundo.prever_bonus_melhoria, compartilhada com a contabilidade real. O save conserva os registros existentes; nenhuma migração é necessária. Minas em montanhas não alteram a passabilidade. Não há estoque de minério nem consumo de recursos estratégicos nesta versão.
+
+### IA v0.29
+
+ai_strategy.py separa planejamento local da orquestração de ControladorIA. Dijkstra limitado a área explorada, raio e custo máximos de oito, com ocupação e fronteiras como restrições. A IA usa mover_ate_esgotar e as funções de obras compartilhadas; a fundação passa pela validação pode_fundar_unidade também usada pelo humano. A seleção de produção considera filas das outras cidades. Estado de decisão é recalculado a cada turno, sem novo campo persistido. O turn manager continua incremental. IA bárbara permanece inalterada.

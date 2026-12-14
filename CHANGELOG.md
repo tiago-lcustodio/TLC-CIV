@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.28 — melhorias territoriais (em homologação)
+## 0.29 — IA e expansão civilizacional (em homologação)
+
+- IA por prioridades, com produção de colonos, trabalhadores, edifícios, batedores, galés e reserva militar; contabiliza unidades em construção e existentes.
+- Colonos fundam novas cidades em terreno explorado, ponderando alimento, produção, rios, recursos e distância. Meta provisória de seis cidades, distância mínima quatro para IA e um colono por vez.
+- Trabalhadores e galés executam melhorias usando territory.executar, sem bônus ou recursos gratuitos. Batedores buscam áreas ainda não exploradas.
+- Busca de caminhos local limitada a raio/custo 8; evita ocupação, acampamentos e território estrangeiro. Reservas militares tentam liberar espaços de produção. Bárbaros preservados.
+- Humano e IA compartilham validação da fundação. Pesquisa mantém seleção de menor custo; sem combate, escolta, estradas automáticas ou colonização ultramarina nesta etapa.
+- Sete testes novos cadastrados; execução da suíte e simulação prolongada pendentes. Save 4 preservado.
+
+## 0.28 — melhorias territoriais (homologada em main)
 
 - Mina funcional em Grama, Neve e Montanha, desbloqueada por Metalurgia; Trabalhador em terreno passável pode minerar montanha adjacente visível.
 - Galé instala Barco de Pesca em Água Rasa própria por 5 ouro e movimento do turno; Navegação desbloqueia a melhoria. Pesca profunda fica para depois.

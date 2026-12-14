@@ -1,56 +1,42 @@
 from world import VIZINHOS_8
-from data import DIFICULDADES, UNIDADES, CONSTRUCOES
-from requirements import MotorRequisitos
+from data import DIFICULDADES
+import ai_strategy as estrategia
 
 
 class ControladorIA:
-    """IA civilizacional simples e isolada do motor.
+    """IA econômica e expansionista; cada yield devolve controle à interface."""
+    def __init__(self,jogador_id):
+        self.jogador_id=jogador_id
 
-    A partir da v0.21, o turno também pode ser consumido incrementalmente pelo
-    Turn Manager. Cada ``yield`` devolve o controle ao loop do Pygame, evitando
-    que dezenas de unidades/cidades sejam resolvidas dentro de um único frame.
-    """
-    def __init__(self, jogador_id):
-        self.jogador_id = jogador_id
-
-    def iterar_turno(self, jogo, jogador):
-        unidades = list(jogador.unidades)
-        total_unidades = len(unidades)
-        for indice, unidade in enumerate(unidades, 1):
-            if unidade.esta_embarcada:
-                yield f'unidade {indice}/{total_unidades}: embarcada'
+    def iterar_turno(self,jogo,jogador):
+        jogo.atualizar_visibilidade_jogador(jogador)
+        unidades=list(jogador.unidades)
+        # Civis liberam espaços e executam projetos antes da reserva militar.
+        ordem={'Colono':0,'Trabalhador':1,'Galé':2,'Batedor':3}
+        unidades.sort(key=lambda u:ordem.get(u.tipo,4))
+        for indice,u in enumerate(unidades,1):
+            if u not in jogador.unidades or u.esta_embarcada or u.movimento<=0:
+                yield f'unidade {indice}/{len(unidades)}: aguardando'
                 continue
-            if unidade.tipo == 'Colono' and unidade.movimento > 0 and not jogo.cidade_em(unidade.x, unidade.y):
-                if len(jogador.cidades) == 0:
-                    jogo.fundar_cidade_cpu(jogador, unidade)
-                    yield f'unidade {indice}/{total_unidades}: fundou cidade'
-                    continue
-            if unidade.movimento > 0:
-                jogo.mover_unidade_aleatoria(unidade)
-            yield f'unidade {indice}/{total_unidades}: {unidade.tipo}'
+            custos,pais=estrategia.mapa_local(jogo,jogador,u)
+            if u.tipo=='Colono':
+                detalhe=estrategia.agir_colono(jogo,jogador,u,custos,pais)
+            elif u.tipo in ('Trabalhador','Galé'):
+                detalhe=estrategia.agir_trabalhador(jogo,jogador,u,custos,pais)
+            elif u.tipo=='Batedor':
+                detalhe=estrategia.agir_explorador(jogo,jogador,u,custos,pais)
+            else:
+                detalhe=estrategia.agir_militar(jogo,jogador,u,custos,pais)
+            yield f'unidade {indice}/{len(unidades)}: {detalhe}'
+        cidades=list(jogador.cidades)
+        for indice,c in enumerate(cidades,1):
+            escolha=estrategia.escolher_producao(jogo,jogador,c)
+            if escolha:
+                c.iniciar_producao(*escolha,jogador,jogo.rendimentos_cidade(c)['producao'],jogo)
+            yield f'cidade {indice}/{len(cidades)}: {c.nome} — {c.producao_nome or "aguardando"}'
 
-        cidades = list(jogador.cidades)
-        total_cidades = len(cidades)
-        for indice, cidade in enumerate(cidades, 1):
-            if cidade.producao_nome is None and not cidade.em_revolta:
-                opcoes = []
-                for categoria, catalogo in (('unidade', UNIDADES), ('construcao', CONSTRUCOES)):
-                    for nome, dados in catalogo.items():
-                        if categoria == 'construcao' and nome in cidade.construcoes:
-                            continue
-                        if cidade.populacao < dados.get('populacao_min', 0):
-                            continue
-                        if MotorRequisitos.verificar_item(categoria, nome, jogador, jogo, cidade)[0]:
-                            opcoes.append((categoria, nome))
-                taxa = jogo.rendimentos_cidade(cidade)['producao']
-                if opcoes and taxa > 0:
-                    categoria, nome = jogo.random.choice(opcoes)
-                    cidade.iniciar_producao(categoria, nome, jogador, taxa, jogo)
-            yield f'cidade {indice}/{total_cidades}: {cidade.nome}'
-
-    def jogar_turno(self, jogo, jogador):
-        # Compatibilidade com chamadas antigas/testes: consome o iterador inteiro.
-        for _ in self.iterar_turno(jogo, jogador):
+    def jogar_turno(self,jogo,jogador):
+        for _ in self.iterar_turno(jogo,jogador):
             pass
 
 

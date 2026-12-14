@@ -859,9 +859,17 @@ class Jogo:
         return False
 
     # ---------- movimento / transporte ----------
+    def pode_fundar_unidade(self,jogador,u):
+        return bool(u and u in jogador.unidades and u.dono_id==jogador.id
+                    and not u.esta_embarcada and u.tipo=='Colono' and u.movimento>0
+                    and self.mundo.passavel(u.x,u.y)
+                    and self.cidade_em(u.x,u.y) is None
+                    and self.cidade_dona_tile(u.x,u.y) is None
+                    and self.acampamento_em(u.x,u.y) is None
+                    and all(o.dono_id==jogador.id for o in self.unidades_em(u.x,u.y)))
+
     def pode_fundar(self):
-        u = self.unidade_selecionada
-        return bool(u and u.dono_id == 0 and not u.esta_embarcada and u.tipo == 'Colono' and u.movimento > 0 and self.cidade_em(u.x, u.y) is None and self.cidade_dona_tile(u.x, u.y) is None)
+        return self.pode_fundar_unidade(self.jogador_humano,self.unidade_selecionada)
 
     def trabalhador_pode_melhorar(self):
         u=self.unidade_selecionada
@@ -1003,16 +1011,19 @@ class Jogo:
 
     def confirmar_fundacao(self):
         nome=self.campo_nome.strip(); u=self.unidade_selecionada
-        if not nome or not u or u.tipo!='Colono' or u.movimento<=0: return
+        if not nome or not self.pode_fundar_unidade(self.jogador_humano,u): return
         c=Cidade(nome,u.x,u.y,u.dono_id); self._adicionar_cidade(c); self._remover_unidade(u)
         self.modal=None; self.atualizar_visibilidade_todos(); self.verificar_primeiros_contatos(); self.mensagem=f'Cidade {nome} fundada.'
 
     def fundar_cidade_cpu(self,jogador,unidade):
+        if not self.pode_fundar_unidade(jogador,unidade): return False
         lista=CIVILIZACOES.get(jogador.civilizacao,{}).get('cidades',[])
         usados={c.nome for c in jogador.cidades}
         nome=next((n for n in lista if n not in usados),None) or f'{jogador.civilizacao} {len(jogador.cidades)+1}'
         self._adicionar_cidade(Cidade(nome,unidade.x,unidade.y,jogador.id,self.gerador_ids.novo('C')))
         self._remover_unidade(unidade)
+        self.atualizar_visibilidade_jogador(jogador)
+        return True
 
     def construir_melhoria(self,tipo):
         u=self.unidade_selecionada
@@ -2074,7 +2085,7 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.28',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.29',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Atributos-base de combate e consultas de bacias preparados para as próximas etapas.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
