@@ -50,6 +50,7 @@ def transferir_propriedade(jogo,c,novo):
         if c in antigo.cidades: antigo.cidades.remove(c)
         if antigo.capital_id==c.id:
             antigo.capital_id=antigo.cidades[0].id if antigo.cidades else None
+    c.descartar_projetos()
     c.dono_id=novo.id
     c.lealdade=0
     c.em_revolta=False
@@ -62,10 +63,6 @@ def transferir_propriedade(jogo,c,novo):
 def conquistar(jogo,u,c):
     novo=jogo.jogador_por_id(u.dono_id)
     antigo=transferir_propriedade(jogo,c,novo)
-    # Não transfere uma fila de produção que pode depender de tecnologia inimiga.
-    c.producao_tipo=c.producao_nome=None
-    c.custo_producao_atual=c.producao_por_turno_inicio=0
-    c.turnos_producao_total=c.turnos_producao_restantes=c.producao_investida=0
     c.felicidade=max(-4,c.felicidade-2)
     c.modificadores_temporarios=[]
     c.ocupacao_ate=jogo.turno+DURACAO_OCUPACAO

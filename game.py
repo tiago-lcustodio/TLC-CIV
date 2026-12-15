@@ -38,6 +38,8 @@ import religion_ui
 import victory
 import victory_ui
 import barbaros
+import activities
+import activities_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -496,6 +498,9 @@ class Jogo:
             c.custo_producao_atual=cd.get('custo_producao_atual',0); c.producao_por_turno_inicio=cd.get('producao_por_turno_inicio',0)
             c.turnos_producao_total=cd.get('turnos_producao_total',0); c.turnos_producao_restantes=cd.get('turnos_producao_restantes',0)
             c.producao_investida=cd.get('producao_investida', economy.progresso_legado(c.custo_producao_atual,c.turnos_producao_total,c.turnos_producao_restantes,c.producao_por_turno_inicio)) if c.producao_nome else 0
+            c.projetos_pausados={k:v for k,v in cd.get('projetos_pausados',{}).items() if isinstance(k,str) and type(v) is int and v>0}
+            legado=UNIDADES.get(c.producao_nome,{}).get('consome_populacao',0) if c.producao_tipo=='unidade' else 0
+            c.producao_populacao_paga=int(cd.get('producao_populacao_paga',legado))
             c.populacao=cd.get('populacao',1); c.alimento=cd.get('alimento',0); c.producao=cd.get('producao',0)
             c.lealdade=cd.get('lealdade',0); c.felicidade=cd.get('felicidade',1); c.em_revolta=cd.get('em_revolta',c.felicidade<=-5); c.capital=cd.get('capital',False)
             c.melhorias=[tuple(m) for m in cd.get('melhorias',[])]; c.raio_territorio=cd.get('raio_territorio',1)
@@ -552,6 +557,7 @@ class Jogo:
         self.rect_menu_jogo = pygame.Rect(10, 1, 72, 26)
         self.rect_menu_ajuda = pygame.Rect(88, 1, 72, 26)
         self.rect_classificacao = pygame.Rect(166, 1, 124, 26)
+        self.rect_atividades = pygame.Rect(296, 1, 164, 26)
         self.rect_novo = pygame.Rect(10, ALTURA_BARRA_MENU, 155, 30)
         self.rect_salvar = pygame.Rect(10, ALTURA_BARRA_MENU + 30, 155, 30)
         self.rect_carregar = pygame.Rect(10, ALTURA_BARRA_MENU + 60, 155, 30)
@@ -1062,6 +1068,9 @@ class Jogo:
         if not nome or not self.pode_fundar_unidade(self.jogador_humano,u): return
         c=Cidade(nome,u.x,u.y,u.dono_id); self._adicionar_cidade(c); self._remover_unidade(u)
         self.modal=None; self.atualizar_visibilidade_todos(); self.verificar_primeiros_contatos(); self.mensagem=f'Cidade {nome} fundada.'
+        if len(self.jogador_humano.cidades)==1:
+            self.adicionar_notificacao('Primeira cidade fundada! Escolha uma pesquisa e uma produção no painel Atividades.')
+            activities_ui.abrir(self)
 
     def fundar_cidade_cpu(self,jogador,unidade):
         if not self.pode_fundar_unidade(jogador,unidade): return False
@@ -1173,7 +1182,7 @@ class Jogo:
             mensagens.append(texto)
             if notificar: self.adicionar_notificacao(texto)
         elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
-            texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço livre.'
+            texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço ou população suficiente.'
             mensagens.append(texto)
             if notificar: self.adicionar_notificacao(texto)
         return mensagens
@@ -1249,6 +1258,8 @@ class Jogo:
             self._abrir_proxima_saudacao()
         if self.modal is None:
             self._abrir_proxima_notificacao()
+        if activities.listar(self):
+            self.mensagem+=f' | Atividades: {len(activities.listar(self))} pendência(s).'
 
     def processar_turno_incremental(self):
         """Consome uma pequena quantidade de trabalho por frame.
@@ -1302,6 +1313,11 @@ class Jogo:
         pygame.draw.rect(self.tela,(30,33,38),(0,0,self.largura_tela,ALTURA_BARRA_MENU))
         for rect,txt in ((self.rect_menu_jogo,'Jogo'),(self.rect_menu_ajuda,'Ajuda'),(self.rect_classificacao,'Classificação')):
             surf=self.fonte_pequena.render(txt,True,(235,235,235)); self.tela.blit(surf,surf.get_rect(center=rect.center))
+
+        if not self.processando_turno and self.resultado_partida is None:
+            qtd=len(activities.listar(self))
+            self.botao(self.rect_atividades,f'Atividades ({qtd})',True,(94,77,48) if qtd else None)
+        else: self.botao(self.rect_atividades,'Atividades',False)
 
         # Linha 2: status, turno/ano e recursos gerais.
         pygame.draw.rect(self.tela,(39,43,49),(0,ALTURA_BARRA_MENU,self.largura_tela,ALTURA_BARRA_STATUS))
@@ -1362,7 +1378,7 @@ class Jogo:
         self.botao(self.rect_proximo_turno,'Próximo Turno',controles_ativos,(57,102,69) if controles_ativos else None)
         self.botao(self.rect_status_geral,'Status Geral',controles_ativos,(61,70,82) if controles_ativos else None)
         for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
-            self.botao(rect,txt,controles_ativos)
+            self.botao(rect,txt,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)))
         if controles_ativos and self.pode_fundar(): self.botao(self.rect_fundar,'Fundar Cidade',True,(128,88,48))
         elif controles_ativos and self.unidade_selecionada and self.unidade_selecionada.tipo in ('Trabalhador','Galé'):
             self.botao(self.rect_obras,'Melhorias',True)
@@ -2042,6 +2058,9 @@ class Jogo:
             if fechar:
                 self.modal=None; self.notificacao_atual=None; self._abrir_proxima_notificacao()
             return
+        if self.modal=='atividades':
+            activities_ui.tratar_evento(self,e)
+            return
         if self.modal=='status_geral':
             fechar=(e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE) or (e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and self.rect_fechar_status.collidepoint(e.pos))
             if fechar: self.modal=None
@@ -2115,6 +2134,8 @@ class Jogo:
                     pos=e.pos
                     if e.button==1 and self.rect_menu_jogo.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Jogo' else 'Jogo'; continue
                     if e.button==1 and self.rect_menu_ajuda.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Ajuda' else 'Ajuda'; continue
+                    if e.button==1 and self.rect_atividades.collidepoint(pos):
+                        activities_ui.abrir(self); continue
                     if e.button==1 and self.rect_classificacao.collidepoint(pos):
                         self.modal='classificacao'; self.menu_aberto=None; victory_ui.abrir(self); continue
                     if self.menu_aberto=='Jogo' and e.button==1:
@@ -2138,7 +2159,10 @@ class Jogo:
                     if e.button==1:
                         for rect,nome in modal_botoes:
                             if rect.collidepoint(pos):
-                                self.modal=nome; abriu=True
+                                abriu=True
+                                if nome in ('tecnologia','politica','religiao','economia') and not self.jogador_humano.cidades:
+                                    self.mensagem='Funde uma cidade para desbloquear esta função.'; break
+                                self.modal=nome
                                 if nome=='tecnologia': tech_ui.abrir(self)
                                 if nome=='diplomacia': diplomacy_ui.abrir(self)
                                 if nome=='economia': trade_ui.abrir(self)
@@ -2177,10 +2201,11 @@ class Jogo:
             elif self.modal=='cidade': self.desenhar_modal_cidade()
             elif self.modal=='aviso': self.desenhar_modal_aviso()
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
+            elif self.modal=='atividades': activities_ui.desenhar(self)
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.1',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.2',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

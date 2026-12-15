@@ -67,6 +67,8 @@ def serializar_jogo(jogo):
             'custo_producao_atual': c.custo_producao_atual,
             'producao_por_turno_inicio': c.producao_por_turno_inicio,
             'producao_investida': c.producao_investida,
+            'projetos_pausados': dict(c.projetos_pausados),
+            'producao_populacao_paga': c.producao_populacao_paga,
             'turnos_producao_total': c.turnos_producao_total,
             'turnos_producao_restantes': c.turnos_producao_restantes,
             'populacao': c.populacao, 'alimento': c.alimento, 'producao': c.producao,
@@ -118,7 +120,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.39.1',
+        'game_version': '0.39.2',
         'configuracao': jogo.configuracao,
         'resultado_partida': getattr(jogo,'resultado_partida',None),
         'turno': jogo.turno,

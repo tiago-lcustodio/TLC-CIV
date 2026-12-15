@@ -15,6 +15,7 @@ class TestResearch(unittest.TestCase):
     def setUp(self):
         self.j = Jogador(0, 'Teste', (0, 0, 0), 'Romanos')
         self.c = Cidade('Roma', 1, 1, 0, 'C1')
+        self.j.cidades=[self.c]
 
     def test_catalogo(self):
         research.validar_catalogo()

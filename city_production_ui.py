@@ -24,25 +24,25 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
         jogo.botao(rect,rotulo,True,(86,105,126) if cat==categoria else None)
         jogo.producao_acoes.append((rect,'categoria',cat))
     # Espaço inferior reservado aos controles e ao motivo de bloqueio.
+    if cidade.producao_nome:
+        rect=pygame.Rect(x,y+32,largura,27)
+        jogo.botao(rect,'Pausar produção atual',True)
+        jogo.producao_acoes.append((rect,'pausar',None))
+        y+=34
     linhas=max(0,(caixa.bottom-y-100)//34)
     if linhas==0:
         return
     ultima=max(0,(len(nomes)-1)//linhas)
     pagina=min(ultima,max(0,jogo.producao_pagina))
     jogo.producao_pagina=pagina
-    ocupada=cidade.ocupada(jogo.turno)
-    livre=cidade.producao_nome is None and not cidade.em_revolta and not ocupada
     for i,nome in enumerate(nomes[pagina*linhas:(pagina+1)*linhas]):
         dados=catalogo[nome]
-        ok,motivo=MotorRequisitos.verificar_item(categoria,nome,jogo.jogador_humano,jogo,cidade)
-        if categoria=='construcao' and nome in cidade.construcoes:
-            ok,motivo=False,'Já construído.'
-        if cidade.populacao<dados.get('populacao_min',0):
-            ok,motivo=False,'População insuficiente.'
-        if not livre:
-            ok,motivo=False,'Cidade sob ocupação militar.' if ocupada else 'Cidade em revolta.' if cidade.em_revolta else 'Produção em andamento.'
-        eta=estimar_turnos(dados['custo_producao'],0,taxa)
-        label=f'{nome} — {eta}t' if ok and eta is not None else f'{nome} — sem produção' if ok else f'{nome} — bloqueado'
+        ok,motivo=cidade.verificar_producao(categoria,nome,jogo.jogador_humano,jogo)
+        investido=cidade.progresso_pausado(categoria,nome)
+        eta=estimar_turnos(dados['custo_producao'],investido,taxa)
+        ativa=(categoria,nome)==(cidade.producao_tipo,cidade.producao_nome)
+        prefixo='Retomar ' if investido else ''
+        label=f'{nome} — atual' if ativa else f'{prefixo}{nome} — {eta}t' if ok and eta is not None else f'{nome} — sem produção' if ok else f'{nome} — bloqueado'
         rect=pygame.Rect(x,y+32+i*34,largura,30)
         visual.botao_item(jogo,rect,label,ok,categoria,nome)
         jogo.producao_acoes.append((rect,'item',(categoria,nome,ok,motivo)))
@@ -77,6 +77,8 @@ def tratar_evento(jogo,e):
             jogo.producao_categoria=valor
             jogo.producao_pagina=0
             jogo.producao_mensagem=''
+        elif acao=='pausar':
+            _,jogo.producao_mensagem=jogo.cidade_modal.cancelar_producao(jogo.jogador_humano)
         elif acao=='pagina':
             jogo.producao_pagina=max(0,jogo.producao_pagina+valor)
         else:

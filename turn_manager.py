@@ -95,7 +95,8 @@ def sequencia_proximo_turno(self):
             texto=f'{jogador.civilizacao}: pesquisa concluída — {nome}.'
             self._mensagens_processamento_turno.append(texto)
             if jogador.humano:
-                self.adicionar_notificacao(texto)
+                sugestao=' Escolha a próxima pesquisa em Atividades.' if research.disponiveis(jogador,self) else ' Todas as tecnologias disponíveis foram pesquisadas.'
+                self.adicionar_notificacao(texto+sugestao)
         yield
 
     self.status_processamento_turno='Processando rotas comerciais...'

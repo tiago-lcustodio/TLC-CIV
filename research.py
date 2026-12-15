@@ -41,6 +41,8 @@ def validar_catalogo(catalogo=None):
 def verificar_pesquisa(jogador, nome, jogo=None):
     if jogador.tipo != 'civilizacao':
         return False, 'Somente civilizações pesquisam nesta versão.'
+    if not jogador.cidades:
+        return False, 'Funde uma cidade antes de pesquisar.'
     dados = TECNOLOGIAS.get(nome)
     if dados is None:
         return False, 'Tecnologia desconhecida.'

@@ -203,6 +203,8 @@ class Cidade:
         self.turnos_producao_total = 0
         self.turnos_producao_restantes = 0
         self.producao_investida = 0
+        self.projetos_pausados = {}
+        self.producao_populacao_paga = 0
         self.populacao = 1
         self.alimento = 0
         self.producao = 0
@@ -286,7 +288,7 @@ class Cidade:
                 novo=dict(mod); novo['duracao']=duracao; ativos.append(novo)
         self.modificadores_temporarios=ativos
 
-    def iniciar_producao(self, categoria, nome, jogador, producao_por_turno=1, jogo=None):
+    def verificar_producao(self, categoria, nome, jogador, jogo=None):
         if self.dono_id != jogador.id:
             return False, 'A cidade não pertence ao jogador.'
         if self.em_revolta:
@@ -295,8 +297,8 @@ class Cidade:
             return False, 'Cidade sob ocupação militar.'
         if categoria not in ('unidade', 'construcao'):
             return False, 'Categoria inválida.'
-        if self.producao_nome is not None:
-            return False, 'A cidade já possui uma produção em andamento.'
+        if (categoria,nome)==(self.producao_tipo,self.producao_nome):
+            return False, 'Projeto já em andamento.'
         if categoria == 'unidade':
             dados = UNIDADES.get(nome)
             if not dados:
@@ -309,7 +311,7 @@ class Cidade:
             if self.populacao < dados.get('populacao_min', 0):
                 return False, f'População insuficiente para produzir {nome}.'
             custo = dados['custo_producao']
-            self.populacao -= dados.get('consome_populacao', 0)
+
         else:
             dados = CONSTRUCOES.get(nome)
             if not dados:
@@ -323,9 +325,41 @@ class Cidade:
                 return False, motivo
             custo = dados['custo_producao']
 
-        taxa = max(0, int(producao_por_turno))
-        turnos = estimar_turnos(custo, 0, taxa) or 0
-        self.producao_investida = 0
+        return True, ''
+
+    def progresso_pausado(self,categoria,nome):
+        return self.projetos_pausados.get(f'{categoria}:{nome}',0)
+
+    def _limpar_producao(self):
+        self.producao_tipo=self.producao_nome=None
+        self.custo_producao_atual=self.producao_por_turno_inicio=0
+        self.turnos_producao_total=self.turnos_producao_restantes=self.producao_investida=0
+        self.producao_populacao_paga=0
+
+    def cancelar_producao(self,jogador):
+        if self.dono_id!=jogador.id or not self.producao_nome:
+            return False,'Nenhuma produção própria em andamento.'
+        chave=f'{self.producao_tipo}:{self.producao_nome}'
+        if self.producao_investida:
+            self.projetos_pausados[chave]=self.producao_investida
+        # Somente saves legados podem ter pago população antecipadamente.
+        self.populacao+=self.producao_populacao_paga
+        self._limpar_producao()
+        return True,'Produção pausada; progresso preservado.'
+
+    def descartar_projetos(self):
+        # Troca de dono: não herda projetos dependentes de tecnologia alheia.
+        self._limpar_producao()
+        self.projetos_pausados.clear()
+
+    def iniciar_producao(self,categoria,nome,jogador,producao_por_turno=1,jogo=None):
+        ok,motivo=self.verificar_producao(categoria,nome,jogador,jogo)
+        if not ok: return False,motivo
+        custo=(UNIDADES if categoria=='unidade' else CONSTRUCOES)[nome]['custo_producao']
+        taxa=max(0,int(producao_por_turno))
+        if self.producao_nome: self.cancelar_producao(jogador)
+        self.producao_investida=min(custo,self.projetos_pausados.pop(f'{categoria}:{nome}',0))
+        turnos=estimar_turnos(custo,self.producao_investida,taxa) or 0
         self.producao_tipo = categoria
         self.producao_nome = nome
         self.custo_producao_atual = custo
@@ -343,15 +377,16 @@ class Cidade:
         if self.producao_investida < self.custo_producao_atual or not pode_concluir:
             return None
 
+        if self.producao_tipo=='unidade':
+            dados=UNIDADES[self.producao_nome]
+            if not self.producao_populacao_paga:
+                consumo=dados.get('consome_populacao',0)
+                if self.populacao<max(dados.get('populacao_min',0),consumo+1):
+                    return None
+                self.populacao-=consumo
         resultado = (self.producao_tipo, self.producao_nome)
         if self.producao_tipo == 'construcao' and self.producao_nome not in self.construcoes:
             self.construcoes.append(self.producao_nome)
 
-        self.producao_tipo = None
-        self.producao_nome = None
-        self.custo_producao_atual = 0
-        self.producao_por_turno_inicio = 0
-        self.turnos_producao_total = 0
-        self.turnos_producao_restantes = 0
-        self.producao_investida = 0
+        self._limpar_producao()
         return resultado
