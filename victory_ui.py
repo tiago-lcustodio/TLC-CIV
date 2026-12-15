@@ -47,11 +47,11 @@ def desenhar(jogo):
             botao(pygame.Rect(x+i*(util//3),rodape,util//3-4,31),nome,acao)
     else:
         botao(pygame.Rect(x,rodape,110,31),'Fechar','fechar')
-    if altura<365 or largura<400:
+    if altura<400 or largura<400:
         txt('Amplie a janela para consultar a classificação.',caixa.y+120)
         return
     # A seleção mostra componentes sem expor posição de cidades ou tropas.
-    linhas_pagina=max(1,min(4,(altura-310)//42))
+    linhas_pagina=max(1,min(4,(altura-365)//42))
     ultima=max(0,(len(linhas)-1)//linhas_pagina)
     jogo.ranking_pagina=min(ultima,max(0,jogo.ranking_pagina))
     y=caixa.y+115

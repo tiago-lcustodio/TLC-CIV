@@ -4,7 +4,7 @@
 
 - Pontuação por cidades, população, território, tecnologias, edifícios, melhorias, tesouro, rotas, força militar e influência religiosa. Tesouro e força militar limitados na pontuação. Classificação compartilhada em caso de empate; eliminados não concorrem.
 - Limite configurável de 50/100/150/200 turnos ou sem prazo. Vitória por pontuação ou última civilização viável; derrota humana sem cidades nem colonos vivos. Cidades-estado e bárbaros não concorrem. Resultado avaliado ao fechar turno antes de iniciar o próximo.
-- Menu Classificação e tela final com composição de pontos, salvar resultado, nova partida e sair. Resultado persistido no save 4; partida finalizada não recebe ordens. Legados adotam limite 100 ou turno atual, o maior. Nove testes novos; homologação gráfica e execução pendentes.
+- Menu Classificação e tela final com composição de pontos, salvar resultado, nova partida e sair. Resultado persistido no save 4; partida finalizada não recebe ordens. Legados adotam limite 100 ou turno atual, o maior. Onze testes novos, incluindo encerramento antes do próximo turno e pontuação de rotas; homologação gráfica e execução pendentes.
 
 ## 0.37 — religião básica (homologada em main)
 

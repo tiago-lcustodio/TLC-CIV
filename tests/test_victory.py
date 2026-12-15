@@ -107,3 +107,40 @@ class TestVictory(unittest.TestCase):
         c.cidades=[Cidade('Tebas',8,8,2,'C3')]
         self.g.jogadores.append(c)
         self.assertEqual(victory.avaliar(self.g)['vencedores'],[])
+
+    def test_rotas_ativas_pontuam_e_guerra_cancela(self):
+        import diplomacy
+        import trade
+        self.a.tecnologias.add('Comércio')
+        self.a.ouro=30
+        self.c.construcoes=['Mercado']
+        self.a.explorado={(5,1)}
+        self.g.cidade_por_id=lambda i:{'C1':self.c,'C2':self.d}.get(i)
+        self.g.jogador_por_id=lambda i:{0:self.a,1:self.b}.get(i)
+        self.g.adicionar_notificacao=lambda t:None
+        diplomacy.registrar(self.g,self.a,self.b)
+        diplomacy.alterar_humor(self.b,self.a,15)
+        self.assertTrue(diplomacy.propor_fronteiras(self.g,self.a,self.b)[0])
+        self.assertTrue(trade.criar(self.g,self.a,self.c,self.d)[0])
+        self.assertEqual(victory.componentes(self.g,self.a)['rotas'],2)
+        diplomacy.declarar_guerra(self.g,self.a,self.b)
+        self.assertEqual(victory.componentes(self.g,self.a)['rotas'],0)
+
+    def test_turn_manager_nao_inicia_turno_101(self):
+        from turn_manager import sequencia_proximo_turno
+        from events import ON_TURN_START
+        self.g.turno=100
+        ano=self.g.calendario.ano
+        self.g.controladores_ia={}
+        self.g._mensagens_processamento_turno=[]
+        self.g.custo_manutencao_jogador=lambda j:0
+        self.g.iterar_cidades_jogador=lambda *a,**kw:iter(())
+        self.g._rotulo_jogador_processamento=lambda j:j.nome
+        self.g.atualizar_visibilidade_jogador=lambda j:None
+        self.g._avancar_efeitos_temporarios=lambda:None
+        self.g.adicionar_notificacao=lambda t:None
+        list(sequencia_proximo_turno(self.g))
+        self.assertEqual(self.g.turno,100)
+        self.assertEqual(self.g.calendario.ano,ano)
+        self.assertIsNotNone(self.g.resultado_partida)
+        self.assertFalse(any(e.tipo==ON_TURN_START for e in self.g.eventos.historico))
