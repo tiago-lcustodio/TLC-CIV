@@ -134,3 +134,7 @@ A camada visual não altera movimentos ou ordens: cinco estados próprios indica
 ## Planejamento urbano v0.39.10
 
 Fila de até cinco projetos por cidade. A ordem manual precede o governador; requisitos são conferidos ao enfileirar e novamente no início. Uma entrada bloqueada não é ignorada. A automação inicia em cidade ociosa e estável, no processamento urbano, sem produção extra ou transferência de excedente. Suspensão mantém o projeto ativo; pausa explícita de projeto preserva pontos e suspende automação. Governador é somente de produção, desligado por padrão, com escolha pela estratégia existente da IA. Não administra outros sistemas nem concede bônus. A troca de proprietário limpa fila e preferências.
+
+## Visão urbana v0.39.11
+
+Quatro portes visuais derivados de população, três grupos de arquitetura por era (Antiga/Clássica, Medieval/Renascimento, Industrial em diante), paleta de telhado por civilização e bandeira de capital. A muralha só aparece se construída; três estilos visuais por porte/era não alteram resistência ou defesa. A visão ampliada é um panorama simbólico; não é uma representação tile a tile nem atribui casas por habitante. Inventários das cidades próprias listam os edifícios, melhorias territoriais, estradas e unidades presentes no centro, com estado de fortificação. A evolução mecânica de muralhas por tecnologia será avaliada na expansão histórica; sem alteração de combate nesta revisão.

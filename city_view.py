@@ -1,0 +1,59 @@
+"""Projeção urbana somente de leitura; nenhum estado novo no save."""
+from collections import Counter
+from dataclasses import dataclass
+from data import ERAS
+
+PORTES=('Povoado','Vila','Cidade','Metrópole')
+MURALHAS=('Sem muralha','Muralha baixa','Muralha com torres','Muralha monumental')
+ROOFS={'Romanos':(167,79,57),'Gregos':(86,122,157),'Egípcios':(193,151,69),
+       'Persas':(129,88,151),'Fenícios':(155,75,115),'Celtas':(104,128,75)}
+
+@dataclass(frozen=True)
+class Miniatura:
+    porte: int
+    estilo: int
+    muralha: int
+    capital: bool
+    cor: tuple
+    telhado: tuple
+
+@dataclass(frozen=True)
+class Vista:
+    miniatura: Miniatura
+    populacao: int
+    edificios: tuple
+    melhorias: tuple
+    estradas: int
+    guarnicao: tuple
+    resistencia: int
+    resistencia_max: int
+    revolta: bool
+    ocupada: bool
+
+def porte(populacao):
+    return 0 if populacao<=2 else 1 if populacao<=5 else 2 if populacao<=9 else 3
+
+def estilo(era):
+    indice=ERAS.index(era) if era in ERAS else 0
+    return 0 if indice<=1 else 1 if indice<=3 else 2
+
+def miniatura(c,dono):
+    p=porte(c.populacao)
+    e=estilo(dono.era)
+    m=min(3,1+max(p-1,0,e)) if 'Muralha' in c.construcoes else 0
+    return Miniatura(p,e,m,bool(c.capital),tuple(dono.cor),ROOFS.get(dono.civilizacao,(137,104,72)))
+
+def descrever(jogo,c):
+    """Apenas cidades próprias: não consulta dados privados de povos estrangeiros."""
+    dono=jogo.jogador_por_id(c.dono_id)
+    if dono is None or dono.id!=jogo.jogador_humano.id:
+        raise ValueError('Vista detalhada disponível apenas em cidade própria.')
+    melhorias=Counter(tipo for tipo,x,y in c.melhorias
+                      if (x,y) in c.tiles_territorio and jogo.mundo.melhoria_em(x,y)==tipo)
+    estradas=sum(jogo.mundo.tem_estrada(x,y) for x,y in c.tiles_territorio)
+    presentes=[u for u in dono.unidades if (u.x,u.y)==(c.x,c.y) and not u.esta_embarcada]
+    guarnicao=Counter((u.tipo,bool(u.fortificada)) for u in presentes)
+    return Vista(miniatura(c,dono),c.populacao,tuple(sorted(set(c.construcoes))),
+                 tuple(sorted(melhorias.items())),estradas,
+                 tuple((tipo,fortificada,n) for (tipo,fortificada),n in sorted(guarnicao.items())),
+                 c.resistencia,c.resistencia_max,c.em_revolta,c.ocupada(jogo.turno))

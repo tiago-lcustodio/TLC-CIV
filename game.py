@@ -27,6 +27,9 @@ import visual
 import city_production_ui
 import city_management
 import city_management_ui
+import city_view
+import city_art
+import city_view_ui
 import territory
 import territory_ui
 import combat
@@ -1622,8 +1625,8 @@ class Jogo:
             pygame.draw.rect(self.tela,dono.cor,(sx+5,sy+5,TAMANHO_TILE-10,TAMANHO_TILE-10),border_radius=4)
             centro=(sx+TAMANHO_TILE//2,sy+TAMANHO_TILE//2)
             pygame.draw.rect(self.tela,(225,219,192),(sx+5,sy+5,TAMANHO_TILE-10,TAMANHO_TILE-10),1,border_radius=4)
-            if not self.assets.desenhar(self.tela,'cidade','Capital' if c.capital else 'Comum',centro,28,centralizado=True):
-                txt=self.fonte_icone_grande.render('◈',True,(255,255,255)); self.tela.blit(txt,txt.get_rect(center=centro))
+            sprite=city_art.sprite(city_view.miniatura(c,dono),32)
+            self.tela.blit(sprite,sprite.get_rect(center=centro))
             estado = ' [REVOLTA]' if c.em_revolta else ''
             if c.ocupada(self.turno): estado+=' [OCUPADA]'
             if c.resistencia<c.resistencia_max:
@@ -1744,6 +1747,9 @@ class Jogo:
         city_production_ui.desenhar(self,c,caixa,x,y,r['producao'])
 
         dx=caixa.x+min(525,caixa.width//2+45); largura_dir=caixa.right-dx-25
+        self.rect_vista_cidade=pygame.Rect(dx,y,max(1,min(190,largura_dir)),28)
+        self.botao(self.rect_vista_cidade,'Visão urbana')
+        y+=34
         self.tela.blit(self.fonte_negrito.render('Construções existentes',True,(240,240,240)),(dx,y)); yy2=y+28
         for nome in c.construcoes or ['Nenhuma']:
             yy2=self.desenhar_texto_quebrado(f'• {nome}',self.fonte,(220,220,220),dx,yy2,largura_dir,1,caixa.bottom-35)
@@ -2051,10 +2057,16 @@ class Jogo:
         if self.modal=='administracao':
             urban_ui.tratar_evento(self,e)
             return
+        if self.modal=='vista_cidade':
+            city_view_ui.tratar_evento(self,e)
+            return
         if self.modal=='gestao_cidade':
             city_management_ui.tratar_evento(self,e)
             return
         if self.modal=='cidade':
+            if e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and getattr(self,'rect_vista_cidade',pygame.Rect(0,0,0,0)).collidepoint(e.pos):
+                city_view_ui.abrir(self)
+                return
             if e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and getattr(self,'rect_fila_cidade',pygame.Rect(0,0,0,0)).collidepoint(e.pos):
                 city_management_ui.abrir(self)
                 return
@@ -2235,12 +2247,13 @@ class Jogo:
             elif self.modal=='administracao': urban_ui.desenhar(self)
             elif self.modal=='cidade': self.desenhar_modal_cidade()
             elif self.modal=='gestao_cidade': city_management_ui.desenhar(self)
+            elif self.modal=='vista_cidade': city_view_ui.desenhar(self)
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='atividades': activities_ui.desenhar(self)
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.10',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.11',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

@@ -1,11 +1,18 @@
 # Changelog
 
-## 0.39.10 — planejamento urbano e governadores
+## 0.39.11 — visão vetorial urbana e muralhas
+
+- Miniaturas próprias de quatro portes, três períodos arquitetônicos, telhado conforme civilização e bandeira de capital; três estilos de muralha exclusivamente visual, condicionados ao edifício real. Rótulos, fog of war e resistência preservados.
+- Visão urbana ampliada acessível na cidade: panorama procedural de casas, obras concluídas, melhorias e estradas, unidades presentes e sinais de dano. Listas paginadas de edifícios, território e guarnição, incluindo estado de fortificação. Inventários privados só de cidades próprias.
+- Geometria pura e cache limitado de superfícies; sem novos assets externos, novas dependências, mudanças de balanceamento ou schema de save.
+- Suíte: 242 cadastrados, 229 aprovados, 13 pulados por ausência de Pygame. Prévia geométrica conferida; homologação gráfica do jogo pendente.
+
+## 0.39.10 — planejamento urbano e governadores (homologada em main)
 
 - Painel Fila / Gov. por cidade e atalho no Status Geral. Fila de até cinco projetos, reordenação, retirada, revalidação de requisitos e bloqueio explícito sem saltar entradas.
 - Governador opcional de produção, desativado por padrão, usa prioridades da IA apenas em cidade ociosa sem fila. Sem gastos automáticos de ouro, alterações de crescimento, ordens de unidades ou bônus.
 - Suspensão da automação, escolha manual prioritária, progresso pausado preservado e avisos de início automático. Nenhum processamento adicional de produção no mesmo turno.
-- Save 4 com três campos opcionais; transferência limpa as preferências e fila. Suíte: 232 cadastrados, 220 passaram, 12 pulados por ausência de Pygame. Homologação gráfica pendente.
+- Save 4 com três campos opcionais; transferência limpa as preferências e fila. Suíte: 232 cadastrados, 220 passaram, 12 pulados por ausência de Pygame. Homologação gráfica confirmada pelo mantenedor.
 
 ## 0.39.9 — unidades e navegação no mapa (homologada em main)
 

@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.10, planejamento urbano e governadores opcionais.
+**Estado:** protótipo v0.39.11, arte procedural das cidades e visão urbana.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -150,3 +150,9 @@ Ao selecionar uma unidade surge uma ficha compacta centralizada na parte inferio
 Abra Cidade → Fila / Gov. (ou Status Geral → Cidades → Fila). Organize até cinco projetos futuros de unidades ou edifícios; use ↑/↓ para mudar a ordem, X para retirar. A primeira entrada válida inicia no próximo fechamento de turno em que a cidade estiver ociosa e estável, com produção positiva. A fila é estrita: se a primeira entrada perder requisitos, fica bloqueada até recuperá-los ou ser movida/removida. Unidades podem repetir; edifícios não. Projetos pausados preservam pontos conforme as regras anteriores. Suspender automação pausa a fila e o governador sem cancelar a produção atual. Cancelar a produção no painel urbano também suspende a automação; iniciar manualmente a retoma.
 
 Governador desligado por padrão, ativado por cidade: apenas escolhe projetos para cidades ociosas sem fila, usando prioridades da IA. Não troca a produção atual, não gasta ouro diretamente, não controla unidades, festivais, crescimento, pesquisa ou políticas. Saves 4 antigos mantêm gestão manual; transferência de cidade descarta fila e governador.
+
+## Revisão 0.39.11
+
+As cidades visíveis usam miniaturas vetoriais procedurais com quatro portes (população 1–2, 3–5, 6–9, 10+), telhados diferenciados, arquitetura por grupos de eras e bandeira de capital. Apenas cidades que efetivamente construíram Muralha têm anel defensivo, com três estilos visuais conforme porte/era. Não há bônus adicionais, novos custos ou níveis mecânicos de muralha; continuam vigentes as regras de resistência.
+
+Abra uma cidade própria → **Visão urbana** para ver o panorama esquemático: casas, edifícios concluídos, campos, pastos, minas, pesca, estrada (quando presente), sinais de dano e guarnição no centro. Abas Edifícios, Território e Guarnição exibem a composição real, incluindo quantidades e estado de fortificação. A quantidade de casas e o posicionamento dos elementos são simbólicos, e a miniatura estrangeira não exibe os inventários privados. Arte calculada e armazenada em cache, sem novas imagens externas, dependências ou campos de save. Upgrades mecânicos de muralha ficam para a expansão do catálogo tecnológico.

@@ -31,8 +31,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.7 | Segunda campanha auditada; demografia, consumo alimentar, felicidade e revoltas |
 | 0.39.8 (homologada) | Atividades com abertura opcional, avisos lidos, desbloqueios e crônicas do mundo |
 | 0.39.9 (homologada) | Indicadores das unidades, trajetórias visíveis, Tab e barra inferior |
-| 0.39.10 (em homologação) | Gestão urbana, fila de produção e governadores opcionais |
-| 0.39.11 | Visão vetorial urbana e evolução de muralhas |
+| 0.39.10 (homologada) | Gestão urbana, fila de produção e governadores opcionais |
+| 0.39.11 (em homologação) | Visão vetorial urbana e evolução de muralhas |
 | 0.39.12 | Automação de trabalhadores (A) e modernização de unidades |
 | 0.39.13 | Comércio local automático, caravanas e estradas geradas por rotas; remover estrada como melhoria manual do trabalhador |
 | 0.39.14 | Identidade, difusão e visibilidade das religiões |

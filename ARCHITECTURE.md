@@ -152,3 +152,7 @@ urban.py concentra consumo, reserva, seleção de melhorias, crescimento, fome, 
 ### Planejamento urbano v0.39.10
 
 `city_management.py` concentra validação, edição, restauração e avanço da fila; reutiliza `Cidade.iniciar_producao` e `ai_strategy.escolher_producao`. `city_management_ui.py` é o painel acessível pela cidade ou pela lista de cidades. O processamento de `Jogo._processar_cidade_turno` tenta iniciar apenas um projeto antes de avançar produção, após demografia e estabilidade. O save 4 recebe campos opcionais `fila_producao`, `fila_suspensa` e `governador`; os anteriores usam valores padrão.
+
+### Visão urbana v0.39.11
+
+`city_view.py` deriva modelos imutáveis para miniatura e vista própria do estado atual sem modificá-lo. `city_art.py` gera primitivas geométricas puras em coordenadas normalizadas e as rasteriza em superfícies Pygame; caches LRU limitados por assinatura visual e tamanho (256 miniaturas, 64 panoramas). `city_view_ui.py` usa o painel comum e inventários paginados. Mapa conserva filtro de visibilidade, rótulos e barras de resistência; Status Geral compartilha miniatura. Não há instrumentos de persistência novos, interferência no RNG ou dependência adicional.

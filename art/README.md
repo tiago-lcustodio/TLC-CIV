@@ -11,3 +11,7 @@ Para adicionar uma ilustração, use uma célula livre ou amplie o atlas, manten
 Para reexportar o SVG após edição, use Inkscape ou, opcionalmente, CairoSVG (`python -m pip install cairosvg` em ambiente de desenvolvimento, fora das dependências do jogo). Exporte no tamanho do viewBox, mantendo transparência. Execute `python -m unittest discover -s tests -v` para validar integridade e cobertura. Não é preciso instalar ferramenta de SVG para jogar.
 
 As ilustrações são originais do projeto, sem assets externos.
+
+### Cidades procedurais (0.39.11)
+
+A miniatura do mapa e a visão ampliada são desenhadas por `city_art.py` usando polígonos, retângulos, elipses e linhas vetoriais. `city_view.py` fornece os parâmetros derivados do jogo; a representação não interfere na partida. O atlas original permanece para os demais sprites e ícones e para fins de compatibilidade. Nenhum PNG novo é necessário.

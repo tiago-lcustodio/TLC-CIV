@@ -5,6 +5,8 @@ import movement
 import unit_view
 import combat
 import city_management_ui
+import city_view
+import city_art
 
 
 def abrir(jogo,tema):
@@ -97,7 +99,7 @@ def desenhar(jogo,tema):
             lista=j.cidades
             for c in lista[paginar(len(lista),max(1,(r.bottom-54-y)//116))]:
                 rect=pygame.Rect(x,y,util,108); ui.cartao(jogo,rect,ui.ALERTA if c.em_revolta or c.ocupada(jogo.turno) else cor)
-                jogo.assets.desenhar(jogo.tela,'cidade','Capital' if c.capital else 'Comum',(x+10,y+10),38)
+                jogo.tela.blit(city_art.sprite(city_view.miniatura(c,j),42),(x+8,y+7))
                 ui.texto(jogo,c.nome+(' • Capital' if c.capital else ''),x+58,y+7,util-170,jogo.fonte_negrito)
                 rend=jogo.rendimentos_cidade(c)
                 ui.texto(jogo,f'Pop {c.populacao} | Resistência {c.resistencia}/{c.resistencia_max} | Felicidade {c.felicidade} | Lealdade {c.lealdade}',x+58,y+26,util-170,cor=ui.SUAVE)
