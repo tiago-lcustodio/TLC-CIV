@@ -98,6 +98,8 @@ def encerrar_fronteiras(jogo,a,b):
         return False,'Retire as unidades de ambos os territórios antes de encerrar.'
     a.fronteiras_abertas.discard(b.uid)
     b.fronteiras_abertas.discard(a.uid)
+    import trade
+    trade.cancelar_entre(jogo,a,b)
     jogo.eventos.emitir(ON_DIPLOMACY,jogo.turno,acao='fronteiras_fechadas',origem=a.uid,destino=b.uid)
     return True,'Acordo encerrado.'
 
@@ -170,6 +172,8 @@ def declarar_guerra(jogo,a,b):
     a.fronteiras_abertas.discard(b.uid)
     b.fronteiras_abertas.discard(a.uid)
     a.guerras[b.uid]=b.guerras[a.uid]=jogo.turno
+    import trade
+    trade.cancelar_entre(jogo,a,b)
     alterar_humor(b,a,-60)
     alterar_humor(a,b,-30)
     jogo.eventos.emitir(ON_DIPLOMACY,jogo.turno,acao='guerra',origem=a.uid,destino=b.uid)

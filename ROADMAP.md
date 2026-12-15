@@ -15,8 +15,9 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.30 (homologada) | Motor de combate terrestre e naval, bárbaros e cura |
 | 0.31 (homologada) | Diplomacia, contatos, presentes e fronteiras |
 | 0.32 (homologada) | Guerra e paz entre civilizações |
-| 0.33 (em homologação) | Cerco, captura e consequências territoriais |
-| 0.34–0.37 | Comércio, políticas, governo e religião básicos |
+| 0.33 (homologada) | Cerco, captura e consequências territoriais |
+| 0.34 (em homologação) | Rotas comerciais internacionais e economia |
+| 0.35–0.37 | Políticas, governo e religião básicos |
 | 0.38–0.39 | Partida experimental completa na Era Antiga; pontuação, vitória e derrota |
 | 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |

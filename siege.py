@@ -42,6 +42,8 @@ def transferir_propriedade(jogo,c,novo):
     """Mantém a entidade, suas construções, território e melhorias."""
     antigo=jogo.jogador_por_id(c.dono_id)
     if antigo is novo: return antigo
+    import trade
+    trade.cancelar_cidade(jogo,c)
     if antigo:
         if c in antigo.cidades: antigo.cidades.remove(c)
         if antigo.capital_id==c.id:

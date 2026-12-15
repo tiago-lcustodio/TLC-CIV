@@ -88,3 +88,7 @@ Jogador.guerras e Jogador.treguas são mapas por UID, simétricos e persistidos 
 ### Cerco e conquista v0.33
 
 siege.py integra validação, dano urbano, reparo, transferência de cidade e decisão de ataque da IA. A transferência de propriedade também atende secessões via wrapper original; ON_CITY_CAPTURED é distinto de ON_CITY_SECESSION. Cidade guarda dano_cerco, ultimo_ataque e ocupacao_ate no save 4 com defaults retrocompatíveis. Resistência máxima é derivada de população e muralha. Economia e produção consultam ocupação. A ordem incremental de cidades usa IDs processados para evitar rendimento duplicado após conquista no mesmo fechamento.
+
+### Comércio v0.34
+
+trade.py gerencia rotas por jogador, com IDs estáveis de cidades e UID do parceiro original. Validação compartilhada por humano e CPU; estado derivado de diplomacia, propriedade, prazo e estabilidade. trade.processar paga uma vez por fechamento global; trade.rendimentos projeta o saldo sem alterar estado. Mudança diplomática ou de propriedade cancela as rotas imediatamente. trade_ui.py é interface. Save 4 mantém defaults vazios. Rotas são abstrações comerciais sem pathfinding ou unidade física.

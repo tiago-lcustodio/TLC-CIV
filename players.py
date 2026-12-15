@@ -40,6 +40,7 @@ class Jogador:
         self.ultimos_presentes = {}
         self.guerras = {}  # UID adversário -> turno da declaração
         self.treguas = {}  # UID adversário -> primeiro turno permitido para nova guerra
+        self.rotas_comerciais = []
 
 
     @property

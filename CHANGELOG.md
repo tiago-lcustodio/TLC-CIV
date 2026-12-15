@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.33 — cerco e conquista (em homologação)
+## 0.34 — comércio internacional (em homologação)
+
+- Comércio e Mercado liberam uma rota abstrata por cidade de origem, com destino estrangeiro explorado em alcance 12 e fronteiras abertas. Investimento 10 ouro; prazo 20 turnos; rendimentos +3 origem e +1 destino por turno.
+- Rendimentos globais processados uma vez por turno e incluídos no saldo previsto. Revolta e ocupação suspendem a rota; guerra, fim do acordo, conquista/secessão ou expiração encerram. Cancelamento sem reembolso.
+- Painel Economia com rotas próprias/recebidas, paginação, criação e cancelamento. CPU cria rotas com as mesmas regras e reserva inicial de 20 ouro. Save 4 com campo opcional. Sem caravanas, rotas físicas ou transporte de mercadorias.
+- Testes adicionados; homologação gráfica pendente.
+
+## 0.33 — cerco e conquista (homologada em main)
 
 - Resistência urbana escalada por população e muralha; ataque de unidades terrestres, guarnição prioritária, arqueiro reduz até 1 PV, corpo a corpo sobrevivente captura. Reparos após turno sem ataques.
 - Transferência preserva identidade, território, edifícios e melhorias; redefine capitais, cancela produção antiga e aplica ocupação de cinco turnos, redução de felicidade e reinício de lealdade. Durante ocupação produção/lealdade zeradas e rendimentos econômicos pela metade.

@@ -118,5 +118,7 @@ def taxas_civilizacao(self, jogador):
         r = self.rendimentos_cidade(cidade)
         for chave in taxas:
             taxas[chave] += r.get(chave, 0)
+    import trade
+    taxas['ouro'] += trade.rendimentos(self).get(jogador.id,0)
     taxas['ouro'] -= self.custo_manutencao_jogador(jogador)
     return taxas

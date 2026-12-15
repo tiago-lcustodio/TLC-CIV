@@ -29,6 +29,7 @@ import combat
 import diplomacy
 import diplomacy_ui
 import siege
+import trade_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -458,6 +459,7 @@ class Jogo:
             j.ultimos_presentes={str(k):int(v) for k,v in jd.get('ultimos_presentes',{}).items()}
             j.guerras={str(k):int(v) for k,v in jd.get('guerras',{}).items()}
             j.treguas={str(k):int(v) for k,v in jd.get('treguas',{}).items()}
+            j.rotas_comerciais=[dict(r) for r in jd.get('rotas_comerciais',[]) if isinstance(r,dict) and all(k in r for k in ('origem','destino','parceiro','inicio','fim'))]
             self.jogadores.append(j)
             if j.tipo=='civilizacao' and not j.humano: self.controladores_ia[j.id]=ControladorIA(j.id)
             elif j.tipo=='barbaro': self.controladores_ia[j.id]=ControladorBarbaro(j.id); self.jogador_barbaro=j
@@ -1998,6 +2000,9 @@ class Jogo:
                 self._abrir_proxima_saudacao()
                 if self.modal is None: self._abrir_proxima_notificacao()
             return
+        if self.modal=='economia':
+            trade_ui.tratar_evento(self,e)
+            return
         if self.modal=='diplomacia':
             diplomacy_ui.tratar_evento(self,e)
             return
@@ -2069,6 +2074,7 @@ class Jogo:
                                 self.modal=nome; abriu=True
                                 if nome=='tecnologia': tech_ui.abrir(self)
                                 if nome=='diplomacia': diplomacy_ui.abrir(self)
+                                if nome=='economia': trade_ui.abrir(self)
                                 break
                     if abriu: continue
                     if e.button==1 and self.pode_fundar() and self.rect_fundar.collidepoint(pos): self.fundar_cidade(); continue
@@ -2104,12 +2110,12 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.33',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.34',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
-            elif self.modal=='economia': self.desenhar_modal_generico('Economia',[f'Tesouro: {self.jogador_humano.ouro}', f'Manutenção: {self.custo_manutencao_jogador(self.jogador_humano)}/turno', f'Saldo previsto: {self.taxas_civilizacao(self.jogador_humano)["ouro"]:+d}/turno', 'Déficit: tesouro negativo; gastos indisponíveis. Comércio em etapa futura.'])
+            elif self.modal=='economia': trade_ui.desenhar(self)
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
             elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Declare guerra no menu Diplomacia. Derrote a guarnição, ataque a cidade e conquiste-a com unidade terrestre corpo a corpo.'])
             pygame.display.flip(); relogio.tick(60)

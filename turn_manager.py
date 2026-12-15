@@ -5,6 +5,7 @@ import research
 import combat
 import diplomacy
 import siege
+import trade
 
 
 def sequencia_proximo_turno(self):
@@ -93,6 +94,10 @@ def sequencia_proximo_turno(self):
                 self.adicionar_notificacao(texto)
         yield
 
+    self.status_processamento_turno='Processando rotas comerciais...'
+    trade.processar(self)
+    yield
+
     self.status_processamento_turno='Fechando balanços de ouro...'
     for jogador, custo in manutencoes:
         aplicar_manutencao(jogador, custo)
@@ -122,6 +127,7 @@ def sequencia_proximo_turno(self):
     self.verificar_primeiros_contatos()
     diplomacy.contatos_cpu(self)
     diplomacy.processar_cpu(self)
+    trade.processar_cpu(self)
     yield
 
     self.status_processamento_turno='Turno concluído.'
