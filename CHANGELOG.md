@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.39.9 — unidades e navegação no mapa
+## 0.39.10 — planejamento urbano e governadores
+
+- Painel Fila / Gov. por cidade e atalho no Status Geral. Fila de até cinco projetos, reordenação, retirada, revalidação de requisitos e bloqueio explícito sem saltar entradas.
+- Governador opcional de produção, desativado por padrão, usa prioridades da IA apenas em cidade ociosa sem fila. Sem gastos automáticos de ouro, alterações de crescimento, ordens de unidades ou bônus.
+- Suspensão da automação, escolha manual prioritária, progresso pausado preservado e avisos de início automático. Nenhum processamento adicional de produção no mesmo turno.
+- Save 4 com três campos opcionais; transferência limpa as preferências e fila. Suíte: 232 cadastrados, 220 passaram, 12 pulados por ausência de Pygame. Homologação gráfica pendente.
+
+## 0.39.9 — unidades e navegação no mapa (homologada em main)
 
 - Marcadores de estado próprios, com glifos e cores; PV continua independente, sprite selecionado tem prioridade em pilhas. Trajetórias próprias sem seleção em tracejado azul, destaque amarelo da selecionada e contorno do destino explorado; filtro de Fog of War preservado.
 - Tab/Próxima unidade não altera a seleção/câmera se não houver outra unidade livre; seleção automática original preservada.

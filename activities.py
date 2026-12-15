@@ -39,7 +39,14 @@ def listar(jogo):
             add('cidade',f'{c.nome}: danos urbanos',f'Resistência {c.resistencia}/{c.resistencia_max}.',c.id)
         if not c.em_revolta and not c.ocupada(jogo.turno):
             if not c.producao_nome:
-                add('cidade',f'{c.nome}: escolher produção','Retome um projeto ou escolha unidade/edifício.',c.id)
+                if c.fila_suspensa:
+                    add('cidade',f'{c.nome}: produção suspensa','Retome manualmente ou reative a fila/governador.',c.id)
+                elif c.fila_producao:
+                    cat,nome=c.fila_producao[0]
+                    ok,motivo=c.verificar_producao(cat,nome,j,jogo)
+                    if not ok: add('cidade',f'{c.nome}: fila bloqueada',f'{nome}: {motivo}',c.id)
+                elif not c.governador:
+                    add('cidade',f'{c.nome}: escolher produção','Retome um projeto ou escolha unidade/edifício.',c.id)
             elif c.producao_investida>=c.custo_producao_atual:
                 add('cidade',f'{c.nome}: produção aguardando','Verifique espaço livre ou população.',c.id)
     if j.cidades and j.ouro<0: add('economia','Tesouro deficitário',f'Saldo: {j.ouro} ouro.')

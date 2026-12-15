@@ -148,3 +148,7 @@ urban.py concentra consumo, reserva, seleção de melhorias, crescimento, fome, 
 ### Interface de unidades v0.39.9
 
 `unit_view.py` deriva estado, sprites de pilhas, caminhos conhecidos e geometria retangular sem Pygame. `unit_ui.py` renderiza marcadores, rotas e ficha contextual; os comandos chamam os métodos existentes de Jogo. A viewport reserva área da ficha somente quando há seleção; trilhos de rolagem e mensagem usam retângulos independentes. `movement.proxima_manual` ignora a unidade atual e retorna None quando nenhuma alternativa está livre; nesse caso Jogo não altera seleção nem câmera. Seleção automática continua usando `movement.proxima`. Nenhum campo novo no save, pois todos os indicadores derivam das entidades persistidas.
+
+### Planejamento urbano v0.39.10
+
+`city_management.py` concentra validação, edição, restauração e avanço da fila; reutiliza `Cidade.iniciar_producao` e `ai_strategy.escolher_producao`. `city_management_ui.py` é o painel acessível pela cidade ou pela lista de cidades. O processamento de `Jogo._processar_cidade_turno` tenta iniciar apenas um projeto antes de avançar produção, após demografia e estabilidade. O save 4 recebe campos opcionais `fila_producao`, `fila_suspensa` e `governador`; os anteriores usam valores padrão.

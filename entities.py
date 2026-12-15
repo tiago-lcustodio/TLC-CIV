@@ -220,6 +220,9 @@ class Cidade:
         self.turnos_producao_restantes = 0
         self.producao_investida = 0
         self.projetos_pausados = {}
+        self.fila_producao = []
+        self.fila_suspensa = False
+        self.governador = False
         self.producao_populacao_paga = 0
         self.populacao = 1
         self.alimento = 0
@@ -297,7 +300,7 @@ class Cidade:
                 novo=dict(mod); novo['duracao']=duracao; ativos.append(novo)
         self.modificadores_temporarios=ativos
 
-    def verificar_producao(self, categoria, nome, jogador, jogo=None):
+    def verificar_producao(self, categoria, nome, jogador, jogo=None, permitir_unidade_ativa=False):
         if self.dono_id != jogador.id:
             return False, 'A cidade não pertence ao jogador.'
         if self.em_revolta:
@@ -306,7 +309,7 @@ class Cidade:
             return False, 'Cidade sob ocupação militar.'
         if categoria not in ('unidade', 'construcao'):
             return False, 'Categoria inválida.'
-        if (categoria,nome)==(self.producao_tipo,self.producao_nome):
+        if (categoria,nome)==(self.producao_tipo,self.producao_nome) and not (permitir_unidade_ativa and categoria=='unidade'):
             return False, 'Projeto já em andamento.'
         if categoria == 'unidade':
             dados = UNIDADES.get(nome)
@@ -360,6 +363,9 @@ class Cidade:
         # Troca de dono: não herda projetos dependentes de tecnologia alheia.
         self._limpar_producao()
         self.projetos_pausados.clear()
+        self.fila_producao.clear()
+        self.fila_suspensa=False
+        self.governador=False
 
     def iniciar_producao(self,categoria,nome,jogador,producao_por_turno=1,jogo=None):
         ok,motivo=self.verificar_producao(categoria,nome,jogador,jogo)

@@ -130,3 +130,7 @@ Pendências continuam derivadas do estado, nunca obrigatórias. A abertura autom
 ## Interface de unidades v0.39.9
 
 A camada visual não altera movimentos ou ordens: cinco estados próprios indicados por glifos e cores, PV independente e prioridade visual em pilhas para a selecionada. Rotas próprias ativas permanecem visíveis mesmo sem seleção, desde que os tiles tenham sido explorados sem lacuna. Tab somente muda a seleção e a câmera para outra unidade livre. Ficha contextual inferior, central e compacta mostra atributos e ações permitidas; desaparece sem seleção e devolve espaço ao mapa. Ações estrangeiras não são oferecidas. Atalhos e save das ordens seguem as regras existentes.
+
+## Planejamento urbano v0.39.10
+
+Fila de até cinco projetos por cidade. A ordem manual precede o governador; requisitos são conferidos ao enfileirar e novamente no início. Uma entrada bloqueada não é ignorada. A automação inicia em cidade ociosa e estável, no processamento urbano, sem produção extra ou transferência de excedente. Suspensão mantém o projeto ativo; pausa explícita de projeto preserva pontos e suspende automação. Governador é somente de produção, desligado por padrão, com escolha pela estratégia existente da IA. Não administra outros sistemas nem concede bônus. A troca de proprietário limpa fila e preferências.

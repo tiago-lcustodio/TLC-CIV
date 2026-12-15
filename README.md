@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.9, indicadores e interface contextual das unidades.
+**Estado:** protótipo v0.39.10, planejamento urbano e governadores opcionais.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -144,3 +144,9 @@ O botão Ativ. / Avisos reúne três abas. **Pendências** apresenta atalhos com
 As unidades próprias exibem um marcador de estado com cor e símbolo: **!** (livre para ordens), **>** (em rota), **F** (fortificada), **Z** (espera voluntária) e **-** (movimento esgotado). Ferimentos mantêm sua barra de PV. Em pilhas o sprite selecionado tem prioridade. As trajetórias pendentes das unidades próprias permanecem no mapa, com tracejado azul discreto; a selecionada é desenhada em amarelo e o destino conhecido recebe contorno. Somente o trecho contíguo de terreno explorado aparece. Tab e Próxima unidade percorrem outras unidades livres; se não houver outra, seleção e câmera permanecem intactas.
 
 Ao selecionar uma unidade surge uma ficha compacta centralizada na parte inferior: sprite, civilização, estado, PV, movimento, força, defesa, alcance, experiência e capacidades relevantes (obras/carga). Os botões contextuais incluem Aguardar (G), Fortificar (F), Cancelar rota (X, quando aplicável), Fundar cidade ou Melhorias (B, conforme unidade) e Detalhes. Unidades estrangeiras não recebem ordens. Sem seleção (Esc), a ficha desaparece e sua área volta ao mapa. Barra superior dedicada aos dados gerais e ações de civilização; contador de outras unidades livres ao lado de Tab. Mensagem de estado e barras de rolagem em áreas próprias. Em janelas excepcionalmente pequenas, a ficha é omitida até ampliar a janela. Nenhuma alteração de custos, IA, balanceamento ou schema de save.
+
+## Revisão 0.39.10
+
+Abra Cidade → Fila / Gov. (ou Status Geral → Cidades → Fila). Organize até cinco projetos futuros de unidades ou edifícios; use ↑/↓ para mudar a ordem, X para retirar. A primeira entrada válida inicia no próximo fechamento de turno em que a cidade estiver ociosa e estável, com produção positiva. A fila é estrita: se a primeira entrada perder requisitos, fica bloqueada até recuperá-los ou ser movida/removida. Unidades podem repetir; edifícios não. Projetos pausados preservam pontos conforme as regras anteriores. Suspender automação pausa a fila e o governador sem cancelar a produção atual. Cancelar a produção no painel urbano também suspende a automação; iniciar manualmente a retoma.
+
+Governador desligado por padrão, ativado por cidade: apenas escolhe projetos para cidades ociosas sem fila, usando prioridades da IA. Não troca a produção atual, não gasta ouro diretamente, não controla unidades, festivais, crescimento, pesquisa ou políticas. Saves 4 antigos mantêm gestão manual; transferência de cidade descarta fila e governador.

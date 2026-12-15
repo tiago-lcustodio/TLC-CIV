@@ -78,7 +78,10 @@ def tratar_evento(jogo,e):
             jogo.producao_pagina=0
             jogo.producao_mensagem=''
         elif acao=='pausar':
-            _,jogo.producao_mensagem=jogo.cidade_modal.cancelar_producao(jogo.jogador_humano)
+            ok,jogo.producao_mensagem=jogo.cidade_modal.cancelar_producao(jogo.jogador_humano)
+            if ok:
+                jogo.cidade_modal.fila_suspensa=True
+                jogo.producao_mensagem+=' Fila e governador suspensos.'
         elif acao=='pagina':
             jogo.producao_pagina=max(0,jogo.producao_pagina+valor)
         else:

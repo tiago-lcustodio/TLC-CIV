@@ -4,6 +4,7 @@ import panel_ui as ui
 import movement
 import unit_view
 import combat
+import city_management_ui
 
 
 def abrir(jogo,tema):
@@ -101,10 +102,12 @@ def desenhar(jogo,tema):
                 rend=jogo.rendimentos_cidade(c)
                 ui.texto(jogo,f'Pop {c.populacao} | Resistência {c.resistencia}/{c.resistencia_max} | Felicidade {c.felicidade} | Lealdade {c.lealdade}',x+58,y+26,util-170,cor=ui.SUAVE)
                 ui.texto(jogo,'Produção: '+(c.producao_nome or 'nenhuma')+(' | Revolta' if c.em_revolta else ' | Ocupada' if c.ocupada(jogo.turno) else ''),x+58,y+44,util-170)
-                ui.texto(jogo,' · '.join(f'{n} {rend[k]:+d}' for k,n in [('alimento','Alim'),('producao','Prod'),('ouro','Ouro'),('ciencia','Ciên'),('fe','Fé')]),x+58,y+63,util-68,cor=ui.SUAVE)
-                botao(pygame.Rect(r.right-112,y+12,82,30),'Abrir','cidade',c.id)
+                ui.texto(jogo,' · '.join(f'{n} {rend[k]:+d}' for k,n in [('alimento','Alim'),('producao','Prod'),('ouro','Ouro'),('ciencia','Ciên'),('fe','Fé')]),x+58,y+63,util-170,cor=ui.SUAVE)
+                botao(pygame.Rect(r.right-112,y+12,82,27),'Abrir','cidade',c.id)
+                botao(pygame.Rect(r.right-112,y+43,82,27),f'Fila ({len(c.fila_producao)})','fila_cidade',c.id)
+                ui.texto(jogo,('Suspensa' if c.fila_suspensa else 'Gov. ativo' if c.governador else 'Manual'),r.right-112,y+79,82,cor=ui.SUAVE)
                 ligacao='Capital' if c.capital else 'Conectada à capital' if jogo.cidade_conectada_capital(c) else 'Sem ligação viária'
-                ui.texto(jogo,f'{c.id} | {ligacao} | Bacia: {jogo.mundo.cidade_na_bacia(c) or "—"}',x+58,y+82,util-68,cor=ui.SUAVE)
+                ui.texto(jogo,f'{c.id} | {ligacao} | Bacia: {jogo.mundo.cidade_na_bacia(c) or "—"}',x+58,y+82,util-170,cor=ui.SUAVE)
                 y+=116
             if not lista: txt('Nenhuma cidade fundada.',y)
         else:
@@ -146,10 +149,11 @@ def tratar_evento(jogo,e):
         elif acao=='aba': jogo.dash_aba=valor; jogo.dash_pagina=0
         elif acao=='pagina': jogo.dash_pagina=max(0,jogo.dash_pagina+valor)
         elif acao=='militar': abrir(jogo,'militar')
-        elif acao=='cidade':
+        elif acao in ('cidade','fila_cidade'):
             c=jogo.cidade_por_id(valor)
             if c in jogo.jogador_humano.cidades:
                 jogo.centralizar_camera(c.x,c.y); jogo.abrir_cidade(c)
+                if acao=='fila_cidade': city_management_ui.abrir(jogo)
         elif acao=='unidade':
             u=jogo.unidade_por_id(valor)
             if u in jogo.jogador_humano.unidades and not u.esta_embarcada:

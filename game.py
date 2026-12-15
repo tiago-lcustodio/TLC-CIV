@@ -25,6 +25,8 @@ import tech_ui
 from assets import GerenciadorAssets
 import visual
 import city_production_ui
+import city_management
+import city_management_ui
 import territory
 import territory_ui
 import combat
@@ -514,6 +516,7 @@ class Jogo:
             c.turnos_producao_total=cd.get('turnos_producao_total',0); c.turnos_producao_restantes=cd.get('turnos_producao_restantes',0)
             c.producao_investida=cd.get('producao_investida', economy.progresso_legado(c.custo_producao_atual,c.turnos_producao_total,c.turnos_producao_restantes,c.producao_por_turno_inicio)) if c.producao_nome else 0
             c.projetos_pausados={k:v for k,v in cd.get('projetos_pausados',{}).items() if isinstance(k,str) and type(v) is int and v>0}
+            city_management.carregar(c,cd)
             legado=UNIDADES.get(c.producao_nome,{}).get('consome_populacao',0) if c.producao_tipo=='unidade' else 0
             c.producao_populacao_paga=int(cd.get('producao_populacao_paga',legado))
             c.populacao=cd.get('populacao',1); c.alimento=cd.get('alimento',0); c.producao=cd.get('producao',0)
@@ -1183,6 +1186,9 @@ class Jogo:
         taxa=self.rendimentos_cidade(c)['producao']
         ok,motivo=c.iniciar_producao(categoria,nome,self.jogador_humano,taxa,self)
         if ok:
+            c.fila_suspensa=False
+            if categoria=='construcao' and (categoria,nome) in c.fila_producao:
+                c.fila_producao.remove((categoria,nome))
             self.mensagem=f'{c.nome} iniciou {nome}. Custo: {c.custo_producao_atual}; produção atual: {taxa}/turno.'
         else:
             self.mensagem=motivo
@@ -1241,10 +1247,12 @@ class Jogo:
 
         if c.em_revolta or c.ocupada(self.turno):
             return mensagens
+        taxa_producao=self.rendimentos_cidade(c)['producao']
+        escolha=city_management.proximo(self,jogador,c,taxa_producao)
+        if escolha and notificar:
+            self.adicionar_notificacao(f'{c.nome}: {escolha[0]} iniciou {escolha[1]}.','cidade')
         spawn = self._spawn(c,c.producao_nome) if c.producao_tipo=='unidade' else None
         antes = c.producao_investida
-        # Reavalia a capacidade após alterações de população e saída de revolta.
-        taxa_producao=self.rendimentos_cidade(c)['producao']
         resultado=c.avancar_producao(taxa_producao, pode_concluir=c.producao_tipo!='unidade' or spawn is not None)
         if resultado:
             categoria,nome=resultado
@@ -1257,7 +1265,9 @@ class Jogo:
             c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
             self.verificar_estabilidade_cidade(c,notificar=notificar)
             mensagens.append(texto)
-            if notificar: self.adicionar_notificacao(texto+' Escolha a próxima produção em Atividades.','cidade')
+            if notificar:
+                sufixo='' if not c.fila_suspensa and (c.fila_producao or c.governador) else ' Escolha a próxima produção em Atividades.'
+                self.adicionar_notificacao(texto+sufixo,'cidade')
         elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
             texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço ou população suficiente.'
             mensagens.append(texto)
@@ -1682,8 +1692,10 @@ class Jogo:
 
         self.rect_administracao_cidade=pygame.Rect(caixa.right-210,caixa.y+15,155,30)
         self.botao(self.rect_administracao_cidade,'Administração')
+        self.rect_fila_cidade=pygame.Rect(caixa.right-365,caixa.y+15,145,30)
+        self.botao(self.rect_fila_cidade,f'Fila ({len(c.fila_producao)}) / Gov.')
         titulo_cidade = f'{c.nome}' + (' — Capital' if c.capital else '') + f' — {self.jogador_humano.civilizacao}'
-        self.desenhar_texto_quebrado(titulo_cidade,self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+18,caixa.width-240,2,caixa.y+54)
+        self.desenhar_texto_quebrado(titulo_cidade,self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+18,caixa.width-395,2,caixa.y+54)
         r, detalhes=self.detalhamento_rendimentos_cidade(c)
         limite=c.limite_proxima_populacao(); prox_leal=c.proximo_limite_lealdade()
 
@@ -2039,7 +2051,13 @@ class Jogo:
         if self.modal=='administracao':
             urban_ui.tratar_evento(self,e)
             return
+        if self.modal=='gestao_cidade':
+            city_management_ui.tratar_evento(self,e)
+            return
         if self.modal=='cidade':
+            if e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and getattr(self,'rect_fila_cidade',pygame.Rect(0,0,0,0)).collidepoint(e.pos):
+                city_management_ui.abrir(self)
+                return
             if e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and getattr(self,'rect_administracao_cidade',pygame.Rect(0,0,0,0)).collidepoint(e.pos):
                 urban_ui.abrir(self)
                 return
@@ -2216,12 +2234,13 @@ class Jogo:
             if self.modal=='nome_cidade': self.desenhar_modal_nome()
             elif self.modal=='administracao': urban_ui.desenhar(self)
             elif self.modal=='cidade': self.desenhar_modal_cidade()
+            elif self.modal=='gestao_cidade': city_management_ui.desenhar(self)
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='atividades': activities_ui.desenhar(self)
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.9',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.10',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
