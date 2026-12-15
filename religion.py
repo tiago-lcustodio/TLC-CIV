@@ -2,6 +2,7 @@
 from data import CRENCAS, TECNOLOGIAS
 from events import ON_RELIGION_FOUNDED, ON_RELIGION_SPREAD, ON_RELIGION_CHANGED
 import diplomacy
+import trade
 
 CUSTO_FUNDACAO=40
 CUSTO_DIFUSAO=20
@@ -9,6 +10,38 @@ RAIO_PASSIVO=5
 RAIO_ATIVO=8
 LIMIAR=10
 MAX_PRESSAO=100
+MAX_NOME=28
+EMBLEMAS=dict(zip(CRENCAS,('Sol','Forja','Estrela','Chama','Laço')))
+
+def nome_padrao(jogo,j,c):
+    nome=f'Tradição de {c.nome}'[:MAX_NOME]
+    usados={r['nome'].casefold() for r in religioes(jogo).values()}
+    if nome.casefold() not in usados: return nome
+    suf=f' · {j.uid}'
+    return nome[:MAX_NOME-len(suf)]+suf
+
+def verificar_nome(jogo,nome):
+    if not isinstance(nome,str) or not nome.strip() or len(nome.strip())>MAX_NOME or not all(x.isprintable() for x in nome):
+        return False,'Digite um nome de 1 a 28 caracteres.'
+    if any(nome.strip().casefold()==r['nome'].casefold() for r in religioes(jogo).values()):
+        return False,'Esse nome religioso já existe.'
+    return True,''
+
+def identidade(jogo,uid):
+    r=religioes(jogo).get(uid)
+    j=next((j for j in jogo.jogadores if j.uid==uid),None)
+    if not r or not j: return None
+    # A cor da civilização de origem não muda quando a cidade é conquistada.
+    return dict(nome=r['nome'],emblema=EMBLEMAS[r['crenca']],cor=tuple(j.cor),crenca=r['crenca'])
+
+def conhecida(jogo,j,uid):
+    if uid==j.uid: return True
+    return uid in j.contatos_diplomaticos or any(
+        uid in c.pressao_religiosa and (c.dono_id==j.id or (c.x,c.y) in j.visivel)
+        for c in jogo.cidades)
+
+def sagradas(jogo,c):
+    return [uid for uid,r in religioes(jogo).items() if r['cidade_sagrada']==c.id]
 
 
 def validar_catalogo():
@@ -62,12 +95,15 @@ def _mudanca(jogo,c,anterior):
             jogo.adicionar_notificacao(f'{c.nome}: {nome_religiao(jogo,atual)}.')
 
 
-def fundar(jogo,j,c,crenca):
+def fundar(jogo,j,c,crenca,nome=None):
     ok,motivo=verificar_fundacao(jogo,j,c,crenca)
+    if not ok: return False,motivo
+    nome=nome_padrao(jogo,j,c) if nome is None else nome.strip() if isinstance(nome,str) else nome
+    ok,motivo=verificar_nome(jogo,nome)
     if not ok: return False,motivo
     if not j.gastar_recurso_global('fe',CUSTO_FUNDACAO): return False,'Fé insuficiente.'
     anterior=predominante(c)
-    r={'nome':f'Tradição de {c.nome}', 'crenca':crenca,'cidade_sagrada':c.id,'turno':jogo.turno}
+    r={'nome':nome, 'crenca':crenca,'cidade_sagrada':c.id,'turno':jogo.turno}
     j.religiao_fundada=r
     c.pressao_religiosa={k:v//2 for k,v in c.pressao_religiosa.items() if v//2>0}
     c.pressao_religiosa[j.uid]=60
@@ -107,35 +143,75 @@ def difundir(jogo,j,destino):
     origem=origem_difusao(jogo,j,destino)
     if not j.gastar_recurso_global('fe',CUSTO_DIFUSAO): return False,'Fé insuficiente.'
     anterior=predominante(destino)
-    destino.pressao_religiosa={k:max(0,v-10) if k!=j.uid else v for k,v in destino.pressao_religiosa.items()}
-    destino.pressao_religiosa[j.uid]=min(MAX_PRESSAO,destino.pressao_religiosa.get(j.uid,0)+25)
-    destino.pressao_religiosa={k:v for k,v in destino.pressao_religiosa.items() if v>0}
+    destino.pressao_religiosa=prever_difusao(j,destino)
     j.religiao_ultima_difusao=jogo.turno
     jogo.eventos.emitir(ON_RELIGION_SPREAD,jogo.turno,jogador=j.uid,origem=origem.id,destino=destino.id)
     _mudanca(jogo,destino,anterior)
     return True,f'Influência difundida em {destino.nome}.'
 
 
-def processar(jogo):
+def prever_difusao(j,destino):
+    valores={k:max(0,v-10) if k!=j.uid else v for k,v in destino.pressao_religiosa.items()}
+    valores[j.uid]=min(MAX_PRESSAO,valores.get(j.uid,0)+25)
+    return {k:v for k,v in valores.items() if v>0}
+
+
+def fontes_passivas(jogo):
+    """Snapshot simultâneo: proximidade e caravanas efetivamente ativas."""
     registros=religioes(jogo)
-    if not registros: return
-    cidades=list(getattr(jogo,'cidades',[]))
+    cidades=list(jogo.cidades)
     antes={c.id:predominante(c) for c in cidades}
-    fontes=[(c,antes[c.id]) for c in cidades if antes[c.id] in registros and estavel(jogo,c)]
-    novas={}
+    fontes=[c for c in cidades if antes[c.id] in registros and estavel(jogo,c)]
+    entradas={c.id:[] for c in cidades}
+    por_id={c.id:c for c in cidades}
     for c in cidades:
         if not estavel(jogo,c): continue
-        ganhos={}
-        for fonte,uid in fontes:
-            if fonte is not c and distancia(fonte,c)<=RAIO_PASSIVO:
-                ganhos[uid]=min(4,ganhos.get(uid,0)+2)
+        for f in fontes:
+            if f is not c and distancia(f,c)<=RAIO_PASSIVO:
+                entradas[c.id].append((antes[f.id],f.id,'proximidade'))
         for uid,r in registros.items():
-            if r['cidade_sagrada']==c.id: ganhos[uid]=ganhos.get(uid,0)+2
-        valores={}
-        for uid in sorted((set(c.pressao_religiosa)|set(ganhos)) & registros.keys()):
-            v=c.pressao_religiosa.get(uid,0)+ganhos.get(uid,0)-(0 if uid==antes[c.id] else 1)
-            if v>0: valores[uid]=min(MAX_PRESSAO,v)
-        novas[c.id]=valores
+            if r['cidade_sagrada']==c.id: entradas[c.id].append((uid,c.id,'sagrada'))
+    cache={}
+    pares=set()
+    for j in jogo.jogadores:
+        for r in j.rotas_comerciais:
+            if r.get('tipo')!='caravana' or trade.estado(jogo,j,r,cache)[0]!='ativa': continue
+            a,b=r['origem'],r['destino']
+            par=tuple(sorted((a,b)))
+            if par in pares: continue
+            pares.add(par)
+            for origem,destino in ((a,b),(b,a)):
+                if origem in por_id and destino in entradas and antes.get(origem) in registros:
+                    entradas[destino].append((antes[origem],origem,'caravana'))
+    return entradas
+
+
+def projecao(jogo,c,entradas=None):
+    """Pressão prevista, com decomposição exata dos ganhos e decaimento."""
+    if entradas is None: entradas=fontes_passivas(jogo).get(c.id,[])
+    registros=religioes(jogo)
+    anterior=predominante(c)
+    resultado={}
+    for uid in sorted((set(c.pressao_religiosa)|{e[0] for e in entradas}) & registros.keys()):
+        atual=c.pressao_religiosa.get(uid,0)
+        fontes=[(cid,tipo) for u,cid,tipo in entradas if u==uid]
+        perto=min(4,2*sum(t=='proximidade' for _,t in fontes))
+        comercio=min(2,2*sum(t=='caravana' for _,t in fontes))
+        sagrada=2*sum(t=='sagrada' for _,t in fontes)
+        perda=0 if anterior==uid else 1
+        futuro=max(0,min(MAX_PRESSAO,atual+perto+comercio+sagrada-perda)) if estavel(jogo,c) else atual
+        resultado[uid]=dict(atual=atual,futuro=futuro,perto=perto,comercio=comercio,sagrada=sagrada,
+                            perda=perda,fontes=fontes)
+    return resultado
+
+
+def processar(jogo):
+    if not religioes(jogo): return
+    cidades=list(jogo.cidades)
+    antes={c.id:predominante(c) for c in cidades}
+    entradas=fontes_passivas(jogo)
+    novas={c.id:{uid:d['futuro'] for uid,d in projecao(jogo,c,entradas[c.id]).items() if d['futuro']>0}
+           for c in cidades if estavel(jogo,c)}
     for c in cidades:
         if c.id in novas: c.pressao_religiosa=novas[c.id]
     for c in cidades:

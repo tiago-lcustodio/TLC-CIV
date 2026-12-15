@@ -5,7 +5,7 @@ de dono/nome e ao descarte do histórico técnico do barramento.
 """
 from events import (ON_TECH_RESEARCHED, ON_CITY_FOUNDED, ON_CITY_REVOLT, ON_CITY_CAPTURED,
                     ON_CITY_SECESSION, ON_FIRST_CONTACT, ON_DIPLOMACY, ON_GOVERNMENT_CHANGED,
-                    ON_POLICY_CHANGED, ON_RELIGION_FOUNDED, ON_COMBAT_END, ON_CITY_GROWTH,
+                    ON_POLICY_CHANGED, ON_RELIGION_FOUNDED, ON_RELIGION_CHANGED, ON_RELIGION_SPREAD, ON_COMBAT_END, ON_CITY_GROWTH,
                     ON_BUILDING_COMPLETED, ON_UNIT_CREATED, ON_TRADE, ON_GAME_END)
 from data import TECNOLOGIAS, UNIDADES, CONSTRUCOES, MELHORIAS, POLITICAS, GOVERNOS, ERAS
 from requirements import MotorRequisitos
@@ -175,6 +175,15 @@ def registrar_evento(jogo, evento):
                 salvar('politica', f"{nome(j)} adotou a política {d['politica']}.")
             elif t == ON_RELIGION_FOUNDED:
                 salvar('religiao', f"{nome(j)} fundou a religião {d['nome']}.")
+    elif t == ON_RELIGION_CHANGED:
+        c=cidade()
+        if c and (c.dono_id==h.id or (c.x,c.y) in h.visivel):
+            j=povo(d.get('atual'))
+            r=getattr(j,'religiao_fundada',None)
+            salvar('religiao',f"{c.nome}: agora predomina {r['nome']}." if r else f'{c.nome}: sem religião predominante.')
+    elif t == ON_RELIGION_SPREAD and d.get('jogador')==h.uid:
+        destino=jogo.cidade_por_id(d.get('destino'))
+        if destino: salvar('religiao',f'Difusão ativa em {cidade_nome(destino)}.')
     elif t == ON_COMBAT_END and h.id in (d.get('atacante_dono'), d.get('defensor_dono')):
         a, b = povo(d.get('atacante_dono')), povo(d.get('defensor_dono'))
         salvar('combate', f"Combate: {nome(a)} × {nome(b)}; {d.get('dano', 0)} PV de dano ao defensor.")

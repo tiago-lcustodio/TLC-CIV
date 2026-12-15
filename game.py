@@ -44,6 +44,7 @@ import policy_ui
 import government
 import religion
 import religion_ui
+import religion_map_ui
 import victory
 import victory_ui
 import barbaros
@@ -143,6 +144,7 @@ class Jogo:
         self.modal = None
         self.menu_aberto = None
         self.campo_nome = ''
+        self.mapa_religiao = False
         self.mensagem = (
             f'Mapa seed {self.mundo.seed}: {self.mundo.rios_criados} bacia(s) e {self.mundo.afluentes_criados} afluente(s) — densidade {self.mundo.densidade_rios}. '
             f'Dica: valor = estoque; (+X/t) = ganho por turno; Produção = +X/t.'
@@ -1625,8 +1627,14 @@ class Jogo:
                             ms=self.fonte_icone.render(mi,True,(35,25,15)); self.tela.blit(ms,(sx+2,sy+TAMANHO_TILE-ms.get_height()+2))
         self.desenhar_infraestrutura()
         trade_map_ui.desenhar(self,TAMANHO_TILE)
+        religion_map_ui.desenhar_fluxos(self,TAMANHO_TILE)
         unit_ui.desenhar_trajetorias(self,TAMANHO_TILE)
         self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades()
+        if getattr(self,'mapa_religiao',False):
+            legenda=self.fonte_pequena.render('Religião · setas: pressão passiva | aro dourado: cidade sagrada | R: ocultar',True,(245,233,219))
+            pos=(self.viewport.x+8,self.viewport.y+8)
+            pygame.draw.rect(self.tela,(35,30,43),(*pos,legenda.get_width()+12,legenda.get_height()+8),border_radius=4)
+            self.tela.blit(legenda,(pos[0]+6,pos[1]+4))
         self.tela.set_clip(None)
 
     def desenhar_acampamentos_barbaros(self):
@@ -1662,6 +1670,7 @@ class Jogo:
             pygame.draw.rect(self.tela,(36,40,46),fundo,border_radius=3)
             pygame.draw.rect(self.tela,dono.cor,fundo,2,border_radius=3)
             self.tela.blit(nome,(fundo.x+6,fundo.y+1))
+            religion_map_ui.desenhar_cidade(self,c,sx,sy)
 
     def desenhar_unidades(self):
         vis=self.jogador_humano.visivel
@@ -1758,7 +1767,9 @@ class Jogo:
         yinfo=self.desenhar_texto_quebrado(leal_txt,self.fonte_pequena,(205,190,225),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+190)
         _, efeitos = self.modificadores_entorno_cidade(c)
         entorno='Entorno: '+(', '.join(efeitos) if efeitos else 'sem bônus/multas gerais')
-        if religion.predominante(c): entorno+=' | '+religion.nome_religiao(self,religion.predominante(c))
+        if religion.predominante(c):
+            uid=religion.predominante(c)
+            entorno+=f' | {religion.nome_religiao(self,uid)} ({c.pressao_religiosa[uid]}/100)'
         yinfo=self.desenhar_texto_quebrado(entorno,self.fonte_pequena,(190,210,230),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+205)
         if c.producao_nome:
             eta=economy.estimar_turnos(c.custo_producao_atual,c.producao_investida,r['producao'])
@@ -2181,6 +2192,9 @@ class Jogo:
                         self.menu_aberto=None; self.selecionar_unidade(None)
                     elif e.key==pygame.K_SPACE:
                         self.proximo_turno()
+                    elif e.key==pygame.K_r:
+                        self.mapa_religiao=not getattr(self,'mapa_religiao',False)
+                        self.mensagem='Fluxos religiosos: '+('visíveis' if self.mapa_religiao else 'ocultos')
                     elif e.key==pygame.K_n:
                         activities_ui.abrir(self,'avisos')
                     elif e.key==pygame.K_TAB:

@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.39.13 — comércio terrestre e caravanas
+## 0.39.14 — identidade e difusão religiosa
+
+- Nome editável na fundação, cinco emblemas vetoriais originais definidos pela crença e cor do povo fundador. Marcadores de predomínio e cidade sagrada no mapa; camada R de fluxos visíveis.
+- Religião: abas de fundação, difusão, diagnóstico por cidade e religiões conhecidas. Previsão de pressão própria, decomposição de ganhos/perdas, fontes observadas e prévia da difusão ativa.
+- Caravana ativa transmite pressão bidirecional (+2 por religião e cidade/turno, limite agregado), sem efeito durante viagem ou suspensão. Difusão simultânea e regras anteriores de bônus preservadas.
+- Crônicas registram mudanças religiosas visíveis e difusões próprias. Save 4 preservado, identidade derivada do registro existente.
+- Suíte: 269 testes, 255 passaram, 14 pulados por ausência de Pygame. Homologação gráfica e balanceamento em campanha pendentes.
+
+## 0.39.13 — comércio terrestre e caravanas (homologada em main)
 
 - Rede local gratuita entre cidades próprias próximas, com estrada automática, caminho terrestre explorado, +1 ouro por ligação ativa e prevenção de ciclos redundantes.
 - Caravanas internas ou internacionais despachadas pelo Mercado; custo 10 ouro, dois passos por turno, estrada progressiva, 20 turnos de renda após chegada (+3 origem, +1 destino). Bloqueios, fronteiras, ocupação e revoltas considerados.

@@ -164,3 +164,7 @@ urban.py concentra consumo, reserva, seleção de melhorias, crescimento, fome, 
 ### Comércio terrestre v0.39.13
 
 trade.py centraliza BFS terrestre/explorada, bloqueios diplomáticos, rede local sem ciclos, estado de conexão, viagem, pagamento e contagem por civilização. Turn Manager realiza atualização local e pagamentos no fechamento global; capilaridade também reconciliada em novas fundações. O painel trade_ui.py e a camada trade_map_ui.py consultam os mesmos estados; carroças e linhas são arte procedural. Save 4 mantém rotas comerciais legadas e acrescenta rotas_locais, tipo, caminho e passo; valida referências e passos. Território não permite mais construção manual de estrada. Auditoria e vitória usam contagens comuns sem duplicar uma ligação doméstica.
+
+### Identidade e circulação religiosa v0.39.14
+
+religion.py separa fontes passivas, projeção e aplicação simultânea; comércio reutiliza trade.estado para reconhecer somente caravanas físicas ativas, deduplicando pares. Identidade e emblemas são derivados do registro de crença/fundador existente, sem alteração do schema 4. religion_art.py fornece geometria procedural compartilhada entre religion_ui.py e religion_map_ui.py; mapa restringe fluxos a cidades visíveis, painel prevê pressão apenas para cidades próprias. R alterna camada visual transitória. diário materializa mudanças de predomínio observáveis.

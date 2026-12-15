@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.13, comércio terrestre e caravanas.
+**Estado:** protótipo v0.39.14, identidade e difusão religiosa.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -90,7 +90,7 @@ Abra Política → Governos. Organização tribal começa com uma vaga. Organiza
 
 ## Religião
 
-Abra Religião → Minha religião. Cerimonial, Templo próprio estável e 40 Fé permitem fundar uma religião por civilização e escolher uma crença. Difusão passiva em raio 5; Difusão ativa gasta 20 Fé, exige Templo próprio seguidor (até 8 tiles) e fronteiras abertas para destino estrangeiro, uma ação por turno. Cidades mostra influência; pontos não são porcentagens. Crença predominante concede bônus à cidade, independentemente do dono. Sem missionários físicos nesta versão.
+Abra Religião → Minha religião. Cerimonial, Templo próprio estável e 40 Fé permitem fundar uma religião por civilização com nome editável e crença permanente. O emblema deriva da crença e a cor do povo fundador. Difusão passiva em raio 5 e por caravanas ativas; Difusão ativa gasta 20 Fé, exige Templo próprio seguidor (até 8 tiles) e fronteiras abertas para destino estrangeiro, uma ação por turno. Cidades → Detalhes mostra as pressões e, para cidades próprias, previsão do próximo fechamento e fontes. A aba Religiões lista tradições conhecidas. Pressione R para ver os fluxos entre cidades visíveis. Pontos de pressão não são porcentagens. Crença predominante concede bônus à cidade, independentemente do dono. Sem missionários físicos nesta versão.
 
 ## Classificação e fim de partida
 
@@ -166,3 +166,7 @@ Modernização: selecione um Guerreiro próprio e abra **Modernizar**. Metalurgi
 ## Revisão 0.39.13
 
 Estradas deixam de ser uma obra manual de Trabalhador. Ligações locais próprias são gratuitas até distância 5 e 7 passos terrestres explorados; a rede evita ciclos redundantes. Caravanas chegam a distância 12 e até 18 passos, uma por Mercado. A viagem não gera ouro; os pagamentos começam no fechamento seguinte à chegada. Revolta, ocupação e bloqueios de terceiros suspendem; perda da origem/destino, fim das fronteiras abertas ou do prazo encerram. Estradas construídas permanecem. A carroça é uma representação de rota, não unidade militar ou controlável. A classificação inclui conexões locais, caravanas internas, enviadas e recebidas ativas. Saves anteriores preservam estradas e rotas abstratas até seu vencimento.
+
+## Revisão 0.39.14
+
+Nome editável na fundação (até 28 caracteres, sem duplicação), símbolo vetorial da crença e cor do fundador. Emblemas junto às cidades visíveis; aro dourado marca cidade sagrada mesmo se conquistada ou convertida. R ou Fluxos no painel alterna setas de influência passiva entre cidades atualmente visíveis. A aba Cidades explica pressão, limiar 10, prevalência sem empate e previsão de fontes próximas, comércio, cidade sagrada e perda nas cidades próprias. Caravanas ativas transmitem até +2 de pressão por religião/cidade/turno, nos dois sentidos, além dos +4 de proximidade e +2 de cidade sagrada já existentes; não substituem perda de um ponto nas religiões não predominantes. A difusão ativa mostra a origem e a pressão prevista (+25, demais −10) e a interface oferece destinos próprios ou visíveis. Crônicas registram mudanças observáveis de predomínio e difusão ativa própria. Save 4 preservado; identidades derivadas de crença, nome e fundador já gravados.
