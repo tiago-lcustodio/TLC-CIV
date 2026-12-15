@@ -1,5 +1,6 @@
 """Governo e políticas: interface paginada, escolhas explícitas."""
 import pygame
+import panel_ui as ui
 from data import POLITICAS, GOVERNOS
 import policy
 import government
@@ -18,14 +19,14 @@ def desenhar(jogo):
     largura=min(900,jogo.largura_tela-30)
     altura=min(650,jogo.altura_tela-30)
     caixa=pygame.Rect((jogo.largura_tela-largura)//2,(jogo.altura_tela-altura)//2,largura,altura)
-    pygame.draw.rect(jogo.tela,(48,52,59),caixa,border_radius=10)
+    destaque=ui.painel(jogo,caixa,'politica')
     x=caixa.x+18
     util=largura-36
     jogo.pol_acoes=[]
     def texto(t,y,w=None,cor=(225,225,225),fonte=None):
         jogo.desenhar_texto_quebrado(t,fonte or jogo.fonte_pequena,cor,x,y,util if w is None else w,0,y+30)
     def botao(r,t,acao,valor=None,ativo=True):
-        jogo.botao(r,t,ativo)
+        ui.botao(jogo,r,t,ativo,acao=='aba' and valor==jogo.pol_aba,'politica')
         if ativo: jogo.pol_acoes.append((r,acao,valor))
     botao(pygame.Rect(caixa.right-45,caixa.y+12,30,30),'X','fechar')
     texto('Governo e políticas',caixa.y+12,util-40,(245,235,190),jogo.fonte_grande)
@@ -35,7 +36,8 @@ def desenhar(jogo):
     for i,(aba,nome) in enumerate([('governo','Governos'),('politica','Políticas')]):
         botao(pygame.Rect(x+i*(util//2),caixa.y+50,util//2-4,29),nome,'aba',aba)
     ativa=', '.join(sorted(j.politicas)) or 'Nenhuma'
-    texto(f'{j.governo} | Políticas: {len(j.politicas)}/{policy.vagas(j)}',caixa.y+88,cor=(180,225,190))
+    ui.cartao(jogo,pygame.Rect(x-3,caixa.y+84,util+6,47),destaque)
+    texto(f'{j.governo} | Políticas: {len(j.politicas)}/{policy.vagas(j)}',caixa.y+88,cor=ui.POSITIVO)
     texto(f'Ativas: {ativa}',caixa.y+110)
     if jogo.pol_confirmar:
         categoria,nome=jogo.pol_confirmar
@@ -69,7 +71,7 @@ def desenhar(jogo):
         dados=catalogo[nome]
         ok,motivo=motor.verificar(jogo,j,nome)
         adotado=nome==j.governo if governo else nome in j.politicas
-        pygame.draw.rect(jogo.tela,(61,68,76),pygame.Rect(x,y,util,74),border_radius=5)
+        ui.cartao(jogo,pygame.Rect(x,y,util,74),ui.POSITIVO if adotado else destaque if ok else None)
         jogo.assets.desenhar(jogo.tela,'recurso',dados['icone'],(x+5,y+5),26)
         titulo=jogo.fonte_negrito.render(nome,True,(235,238,232))
         clip=jogo.tela.get_clip()

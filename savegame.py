@@ -123,7 +123,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.39.3',
+        'game_version': '0.39.4',
         'configuracao': jogo.configuracao,
         'resultado_partida': getattr(jogo,'resultado_partida',None),
         'turno': jogo.turno,

@@ -41,6 +41,7 @@ import barbaros
 import activities
 import activities_ui
 import movement
+import dashboard_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -1824,102 +1825,7 @@ class Jogo:
             yy=novo
 
     def desenhar_modal_status_geral(self):
-        j = self.jogador_humano
-        largura = min(1040, self.largura_tela - 30)
-        altura = min(680, self.altura_tela - 30)
-        caixa = pygame.Rect((self.largura_tela-largura)//2, (self.altura_tela-altura)//2, largura, altura)
-        pygame.draw.rect(self.tela, (47,51,58), caixa, border_radius=10)
-        pygame.draw.rect(self.tela, j.cor, caixa, 2, border_radius=10)
-        self.rect_fechar_status = pygame.Rect(caixa.right-45, caixa.y+15, 30, 30)
-        self.botao(self.rect_fechar_status, 'X')
-        self.tela.blit(self.fonte_grande.render('Status Geral da Civilização', True, (245,235,190)), (caixa.x+24, caixa.y+18))
-
-        estoque = self.totais_civilizacao(j)
-        taxa = self.taxas_civilizacao(j)
-        capital = self.capital_jogador(j)
-
-        margem=24; gap=22
-        largura_util=caixa.width-margem*2-gap*2
-        larguras=[int(largura_util*.30), int(largura_util*.33)]
-        larguras.append(largura_util-sum(larguras))
-        xs=[caixa.x+margem, caixa.x+margem+larguras[0]+gap, caixa.x+margem+larguras[0]+gap+larguras[1]+gap]
-        topo=caixa.y+62
-        limite=caixa.bottom-48
-
-        def cabecalho(texto,x):
-            self.tela.blit(self.fonte_negrito.render(texto,True,(240,240,240)),(x,topo))
-
-        def bloco_linhas(linhas,x,y,largura_col,cor=(220,220,220),entre=2):
-            for linha in linhas:
-                if y >= limite: break
-                if linha=='':
-                    y += self.fonte_pequena.get_linesize()//2
-                    continue
-                novo=self.desenhar_texto_quebrado(linha,self.fonte_pequena,cor,x,y,largura_col,entre,limite)
-                if novo==y: break
-                y=novo+2
-            return y
-
-        # COLUNA 1 — identidade/economia
-        cabecalho('Identidade e economia',xs[0])
-        linhas1=[
-            f'Civilização: {j.civilizacao} | ID {j.uid}', f'Era: {j.era}',
-            f'Turno/Ano: {self.turno} / {self.calendario.texto}', f'Seed do mapa: {self.mundo.seed}',
-            f'Cidades: {len(j.cidades)} | Capital: {capital.nome if capital else "nenhuma"}',
-            f'Unidades: {len([u for u in j.unidades if not u.esta_embarcada])}', '',
-            f'Alimento: {estoque["alimento"]} estoque | +{taxa["alimento"]}/turno',
-            f'Produção: +{taxa["producao"]}/turno (capacidade, não estoque)',
-            f'Ouro global: {estoque["ouro"]} | {taxa["ouro"]:+d}/turno líquido',
-            f'Ciência global: {estoque["ciencia"]} | +{taxa["ciencia"]}/turno',
-            f'Fé global: {estoque["fe"]} | +{taxa["fe"]}/turno',
-            f'Lealdade: {estoque["lealdade"]} total | +{taxa["lealdade"]}/turno',
-            f'Felicidade média: {self.felicidade_media(j):.1f} (indicador local por cidade)',
-            f'Manutenção: {self.custo_manutencao_jogador(j)} Ouro/turno',
-            f'Pesquisa atual: {j.tecnologia_em_pesquisa or "nenhuma"} | Ciência investida: {j.ciencia_investida}',
-        ]
-        bloco_linhas(linhas1,xs[0],topo+28,larguras[0])
-
-        # COLUNA 2 — cidades/unidades, com wrap por largura real
-        cabecalho('Cidades e unidades',xs[1])
-        linhas2=[]
-        if j.cidades:
-            for cidade in j.cidades:
-                r=self.rendimentos_cidade(cidade)
-                etiqueta='Capital' if cidade.capital else ('Conectada à Capital' if self.cidade_conectada_capital(cidade) else 'Sem ligação viária')
-                linhas2.append(
-                    f'{cidade.nome} [{cidade.id}] | Pop {cidade.populacao} | {etiqueta} | Bacia {self.mundo.cidade_na_bacia(cidade) or "-"} | '
-                    f'Alimento +{r["alimento"]}, Produção +{r["producao"]}, Ouro +{r["ouro"]}, '
-                    f'Ciência +{r["ciencia"]}, Fé +{r["fe"]}, Lealdade local {cidade.lealdade} (+{r["lealdade"]}/t), '
-                    f'Felicidade local {cidade.felicidade}' + (' | EM REVOLTA' if cidade.em_revolta else '')
-                )
-        else:
-            linhas2.append('Nenhuma cidade fundada.')
-        linhas2.append('')
-        contagem={}
-        for u in j.unidades:
-            contagem[u.tipo]=contagem.get(u.tipo,0)+1
-        if contagem:
-            linhas2.append('Unidades: ' + ', '.join(f'{tipo}: {qtd}' for tipo,qtd in sorted(contagem.items())))
-        else:
-            linhas2.append('Unidades: nenhuma.')
-        bloco_linhas(linhas2,xs[1],topo+28,larguras[1],(218,225,218))
-
-        # COLUNA 3 — bônus/causas. Nada é truncado horizontalmente; cada causa quebra linha.
-        cabecalho('Bônus ativos e por quê',xs[2])
-        bonus=self.linhas_bonus_status(j) or ['Nenhum bônus ativo.']
-        y=topo+28
-        exibidos=0
-        for linha in bonus:
-            antes=y
-            y=bloco_linhas(['• '+linha],xs[2],y,larguras[2],(215,220,205),1)
-            if y==antes or y>=limite:
-                break
-            exibidos+=1
-        if exibidos < len(bonus) and y < limite:
-            bloco_linhas([f'... e mais {len(bonus)-exibidos} bônus/causas.'],xs[2],y,larguras[2],(175,185,195),1)
-
-        rodape='Barra principal: valor = estoque; (+X) = ganho/turno; Produção = capacidade atual/turno.'
-        self.desenhar_texto_quebrado(rodape,self.fonte_pequena,(190,205,220),caixa.x+24,caixa.bottom-31,caixa.width-55,1,caixa.bottom-8)
+        dashboard_ui.desenhar(self,'status')
 
     def desenhar_modal_saudacao(self):
         largura=min(680,self.largura_tela-40); altura=min(300,self.altura_tela-40)
@@ -2121,9 +2027,8 @@ class Jogo:
         if self.modal=='atividades':
             activities_ui.tratar_evento(self,e)
             return
-        if self.modal=='status_geral':
-            fechar=(e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE) or (e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and self.rect_fechar_status.collidepoint(e.pos))
-            if fechar: self.modal=None
+        if self.modal in ('status_geral','militar'):
+            dashboard_ui.tratar_evento(self,e)
             return
         if self.modal=='saudacao':
             fechar=(e.type==pygame.KEYDOWN and e.key in (pygame.K_RETURN,pygame.K_KP_ENTER,pygame.K_ESCAPE)) or (e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and self.rect_fechar_saudacao.collidepoint(e.pos))
@@ -2230,8 +2135,7 @@ class Jogo:
                         if self.rect_sobre.collidepoint(pos): self.modal='sobre'
                         self.menu_aberto=None; continue
                     if e.button==1 and self.rect_status_geral.collidepoint(pos):
-                        self.modal='status_geral'
-                        self.menu_aberto=None
+                        dashboard_ui.abrir(self,'status')
                         continue
                     if e.button==1 and self.rect_proximo_turno.collidepoint(pos): self.proximo_turno(); continue
                     modal_botoes=[
@@ -2250,6 +2154,7 @@ class Jogo:
                                 if nome=='economia': trade_ui.abrir(self)
                                 if nome=='politica': policy_ui.abrir(self)
                                 if nome=='religiao': religion_ui.abrir(self)
+                                if nome=='militar': dashboard_ui.abrir(self,'militar')
                                 break
                     if abriu: continue
                     if e.button==1 and self.pode_fundar() and self.rect_fundar.collidepoint(pos): self.fundar_cidade(); continue
@@ -2291,12 +2196,12 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.3',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.4',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': religion_ui.desenhar(self)
             elif self.modal=='economia': trade_ui.desenhar(self)
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
-            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Tab: próxima unidade; G: aguardar; X: cancelar rota; B: fundar cidade ou melhorias.','Declare guerra no menu Diplomacia. Derrote a guarnição, ataque a cidade e conquiste-a com unidade terrestre corpo a corpo.'])
+            elif self.modal=='militar': dashboard_ui.desenhar(self,'militar')
             pygame.display.flip(); relogio.tick(60)

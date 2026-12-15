@@ -1,5 +1,6 @@
 """Painel de religião paginado."""
 import pygame
+import panel_ui as ui
 from data import CRENCAS
 import religion
 
@@ -17,13 +18,13 @@ def desenhar(jogo):
     largura=min(900,jogo.largura_tela-30)
     altura=min(650,jogo.altura_tela-30)
     caixa=pygame.Rect((jogo.largura_tela-largura)//2,(jogo.altura_tela-altura)//2,largura,altura)
-    pygame.draw.rect(jogo.tela,(48,52,59),caixa,border_radius=10)
+    destaque=ui.painel(jogo,caixa,'religiao')
     x=caixa.x+18; util=largura-36
     jogo.rel_acoes=[]
     def txt(t,y,w=None,cor=(225,225,225),fonte=None):
         jogo.desenhar_texto_quebrado(t,fonte or jogo.fonte_pequena,cor,x,y,util if w is None else w,0,y+36)
     def botao(r,t,acao,valor=None,ativo=True):
-        jogo.botao(r,t,ativo)
+        ui.botao(jogo,r,t,ativo,acao=='aba' and valor==jogo.rel_aba,'religiao')
         if ativo: jogo.rel_acoes.append((r,acao,valor))
     txt('Religião e Fé',caixa.y+12,util-44,(245,235,190),jogo.fonte_grande)
     botao(pygame.Rect(caixa.right-45,caixa.y+12,30,30),'X','fechar')
@@ -33,7 +34,9 @@ def desenhar(jogo):
     for i,(aba,nome) in enumerate([('fundar','Minha religião'),('difundir','Difusão'),('cidades','Cidades')]):
         botao(pygame.Rect(x+i*(util//3),caixa.y+51,util//3-4,30),nome,'aba',aba)
     r=j.religiao_fundada
-    txt(f'Fé: {j.fe} | {r["nome"] if r else "Nenhuma religião fundada"}',caixa.y+90,cor=(215,190,240))
+    ui.cartao(jogo,pygame.Rect(x-3,caixa.y+85,util+6,32),destaque)
+    jogo.assets.desenhar(jogo.tela,'recurso','fe',(x+4,caixa.y+91),19)
+    ui.texto(jogo,f'Fé: {j.fe} | {r["nome"] if r else "Nenhuma religião fundada"}',x+29,caixa.y+92,util-35,jogo.fonte_negrito,destaque)
     registros=[]
     if jogo.rel_aba=='fundar':
         if r:
@@ -70,18 +73,25 @@ def desenhar(jogo):
             if c.dono_id!=j.id and (c.x,c.y) not in j.visivel: continue
             nome=religion.nome_religiao(jogo,religion.predominante(c))
             detalhe=', '.join(f'{religion.nome_religiao(jogo,k)}: {v}' for k,v in sorted(c.pressao_religiosa.items(),key=lambda kv:-kv[1])) or 'Sem influência'
-            registros.append((f'{c.nome} — {nome}',detalhe,None,None,False))
-    linhas=max(1,(altura-226)//59)
+            registros.append((f'{c.nome} — {nome}',detalhe,None,c,False))
+    passo=76 if jogo.rel_aba=='cidades' else 59
+    linhas=max(1,(altura-226)//passo)
     ultima=max(0,(len(registros)-1)//linhas)
     jogo.rel_pagina=min(ultima,max(0,jogo.rel_pagina))
     y=caixa.y+158
     for nome,detalhe,acao,valor,ok in registros[jogo.rel_pagina*linhas:(jogo.rel_pagina+1)*linhas]:
+        ui.cartao(jogo,pygame.Rect(x-3,y-3,util+6,passo-5),destaque if ok else None)
         w=util-115 if acao else util
-        txt(nome,y,w,fonte=jogo.fonte_negrito)
-        txt(detalhe,y+22,w,(180,225,190) if ok else (210,200,180))
+        ui.texto(jogo,nome,x+6,y+2,w-12,jogo.fonte_negrito)
+        jogo.desenhar_texto_quebrado(detalhe,jogo.fonte_pequena,ui.POSITIVO if ok else ui.SUAVE,x+6,y+23,w-12,0,y+50)
         if acao:
             botao(pygame.Rect(caixa.right-112,y+8,94,30),{'fundar':'Fundar','cidade':'Escolher','difundir':'Difundir'}[acao],acao,valor,ok)
-        y+=59
+        if jogo.rel_aba=='cidades' and valor is not None:
+            uid=religion.predominante(valor)
+            pressao=valor.pressao_religiosa.get(uid,0) if uid else 0
+            ui.barra(jogo,pygame.Rect(x+6,y+55,util-80,6),pressao,100,destaque)
+            ui.texto(jogo,f'{pressao}/100',x+util-66,y+48,62,cor=ui.SUAVE)
+        y+=passo
     if not registros: txt('Nenhuma opção disponível nesta aba.',y)
     by=caixa.bottom-62
     botao(pygame.Rect(x,by,42,25),'<','pagina',-1,jogo.rel_pagina>0)
