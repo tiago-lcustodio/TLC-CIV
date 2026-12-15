@@ -20,8 +20,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.35 (homologada) | Políticas civilizacionais e modificadores |
 | 0.36 (homologada) | Sistemas de governo |
 | 0.37 (homologada) | Religião básica |
-| 0.38 (em homologação) | Classificação, pontuação, vitória e derrota |
-| 0.39 | Partida experimental completa na Era Antiga; simulação e auditoria do ciclo |
+| 0.38 (homologada) | Classificação, pontuação, vitória e derrota |
+| 0.39 (em homologação) | Partida experimental completa; simulador, métricas e auditoria de integração |
 | 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |

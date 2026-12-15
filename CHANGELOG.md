@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.38 — classificação e encerramento (em homologação)
+## 0.39 — consolidação e auditoria (em homologação)
+
+- Simulador sem janela com motor real, piloto automático, seeds explícitas, exportação CSV/JSON e medição de tempo de turno. Auditoria de invariantes, checkpoints opcionais de save/load e relatório de exceções.
+- Seletores de governo, política, religião e comércio aceitam piloto explícito; caminho do jogo normal preservado. Nenhum rebalanceamento ou conteúdo novo. Sete testes novos, incluindo integração curta com Pygame. Execução local, jogatina humana e simulações longas pendentes.
+
+## 0.38 — classificação e encerramento (homologada em main)
 
 - Pontuação por cidades, população, território, tecnologias, edifícios, melhorias, tesouro, rotas, força militar e influência religiosa. Tesouro e força militar limitados na pontuação. Classificação compartilhada em caso de empate; eliminados não concorrem.
 - Limite configurável de 50/100/150/200 turnos ou sem prazo. Vitória por pontuação ou última civilização viável; derrota humana sem cidades nem colonos vivos. Cidades-estado e bárbaros não concorrem. Resultado avaliado ao fechar turno antes de iniciar o próximo.

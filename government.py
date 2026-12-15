@@ -74,8 +74,8 @@ def adotar(jogo,jogador,nome,manter=None):
     return True,f'Governo adotado: {nome}.'
 
 
-def escolher_ia(jogo,jogador):
-    if jogador.humano or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
+def escolher_ia(jogo,jogador,automatizado=False):
+    if (jogador.humano and not automatizado) or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
         return False
     pontos={INICIAL:0,'Monarquia':11,'Oligarquia':16 if jogador.guerras else 8,
             'República':15 if jogador.ouro<20 else 12}

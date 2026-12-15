@@ -149,9 +149,9 @@ def escolher_crenca(j):
     return 'Colheitas sagradas'
 
 
-def processar_cpu(jogo):
-    for j in jogo.jogadores:
-        if j.humano or j.tipo!='civilizacao' or not j.cidades: continue
+def processar_cpu(jogo,jogadores=None,automatizado=False):
+    for j in jogo.jogadores if jogadores is None else jogadores:
+        if (j.humano and not automatizado) or j.tipo!='civilizacao' or not j.cidades: continue
         if not j.religiao_fundada:
             for c in sorted(j.cidades,key=lambda c:(not c.capital,str(c.id))):
                 if fundar(jogo,j,c,escolher_crenca(j))[0]: break

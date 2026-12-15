@@ -6,3 +6,5 @@ venv/
 .pytest_cache/
 *.egg-info/
 tlc_civ_save.json
+
+auditorias/

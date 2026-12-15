@@ -96,8 +96,8 @@ def pontuacoes(jogo,jogador):
             for n in disponiveis(jogador,jogo)}
 
 
-def escolher_ia(jogo,jogador):
-    if jogador.humano or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
+def escolher_ia(jogo,jogador,automatizado=False):
+    if (jogador.humano and not automatizado) or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
         return False
     pontos=pontuacoes(jogo,jogador)
     if not pontos: return False

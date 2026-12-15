@@ -126,10 +126,10 @@ def candidatos(jogo,j):
             yield a,b
 
 
-def processar_cpu(jogo):
-    # Uma nova rota por CPU por turno, sem consentir em novos acordos pelo humano.
-    for j in jogo.jogadores:
-        if j.humano or j.tipo=='barbaro' or j.ouro<20 or 'Comércio' not in j.tecnologias:
+def processar_cpu(jogo,jogadores=None,automatizado=False):
+    # O jogo normal nunca decide pelo humano. O piloto de testes é explícito.
+    for j in jogo.jogadores if jogadores is None else jogadores:
+        if (j.humano and not automatizado) or j.tipo=='barbaro' or j.ouro<20 or 'Comércio' not in j.tecnologias:
             continue
         for a,b in candidatos(jogo,j):
             if criar(jogo,j,a,b)[0]: break

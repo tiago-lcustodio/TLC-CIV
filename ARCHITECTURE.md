@@ -108,3 +108,7 @@ religion.py usa UID do fundador como chave, registro em Jogador.religiao_fundada
 ### Classificação e fim v0.38
 
 victory.py calcula componentes e classificação sem mutar estado, avalia resultado ao fim do turno e emite ON_GAME_END uma vez. Turn Manager interrompe antes do próximo turno. Jogo.resultado_partida contém snapshot persistido no save 4; UI final recebe somente comandos de salvar, reiniciar e sair, sem permitir ações de jogo. victory_ui.py exibe pontuação global agregada, sem posições de entidades. Configuração inclui limite_turnos; 0 desativa vitória temporal. Saves antigos recebem limite max(100,turno atual). Não há reavaliação de resultado salvo.
+
+### Simulação v0.39
+
+simular.py inicializa Jogo com SDL dummy e consome o gerador de turn_manager, sem loop de renderização. Piloto usa ControladorIA e seletores existentes; a opção automatizado preserva humano=True e não altera regras normais. auditoria.py verifica invariantes e coleta séries por civilização. Eventos são capturados via wildcard além do histórico limitado. Checkpoint temporário usa save/load real, compara campos essenciais e mantém partida original. Relatórios independentes do save de usuário; falhas geram saída não zero. Auditoria não mede FPS nem substitui homologação visual.
