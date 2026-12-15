@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.2, gerenciamento e assistente de atividades após a primeira campanha.
+**Estado:** protótipo v0.39.3, ordens persistentes e gerenciamento de unidades.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -114,3 +114,7 @@ Produção-base 2, bônus populacional +1/+2/+3 aos níveis 3/6/9. Bárbaros tê
 ## Revisão 0.39.2
 
 Atividades no menu superior lista pendências acionáveis sem impedir avanço de turno. Ao fundar a primeira cidade abre automaticamente; pesquisa, política, religião e economia exigem cidade própria. Projetos urbanos podem ser pausados ou substituídos: os pontos investidos ficam associados ao item e retornam ao retomá-lo. Colono consome população na conclusão com espaço livre e população suficiente. Saves antigos preservam custos populacionais antecipados. Transferência de cidade descarta projetos ativos e pausados. Alertas e sugestões não escolhem ações pelo jogador.
+
+## Revisão 0.39.3
+
+Clique direito em destino visível ou já explorado para mover; se faltar movimento, a ordem continua automaticamente nos próximos turnos, após decisões dos adversários. Rota selecionada desenhada em amarelo nas áreas exploradas. Nova ordem válida substitui a anterior; X cancela. Obstáculo, ocupação estrangeira, fronteira fechada ou ataque recebido interrompem a rota; não há ataque automático. Clique direito em cidade própria permite deslocamento seguido de fortificação. Tab seleciona a próxima unidade livre; G encerra o movimento da unidade até o próximo turno; B abre melhorias de Trabalhador/Galé ou fundação do Colono; F fortifica. Seleção automática no início do turno e após consumir movimento, não bloqueia avanço de turno. Unidades fortificadas, embarcadas, aguardando ou em rota são ignoradas na seleção automática, mas podem ser selecionadas manualmente quando aplicável. Embarque/desembarque permanecem ações explícitas. Saves preservam rotas e espera. IA mantém decisões anteriores.

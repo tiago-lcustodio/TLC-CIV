@@ -127,6 +127,7 @@ def executar(jogo,a,b):
     a.fortificada = False
     a.cancelar_rota()
     b.vida -= golpe
+    if golpe and b.rota: b.cancelar_rota()
     a.vida -= contra
     if a.vida > 0:
         a.experiencia += 2

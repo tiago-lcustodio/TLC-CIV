@@ -24,7 +24,7 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39 | Primeira campanha humana concluída; simulador e auditoria ainda por executar |
 | 0.39.1 | Economia, bárbaros e combate — revisão experimental |
 | 0.39.2 | Produção cancelável, sugestões de atividades e notificações — revisão experimental |
-| 0.39.3 | Movimento persistente, atalhos e seleção automática |
+| 0.39.3 | Movimento persistente, atalhos e seleção automática — revisão experimental |
 | 0.39.4 | Renovação dos painéis de Status Geral, Política, Religião, Economia, Diplomacia e Militar |
 | 0.39.5 | Líderes, retratos vetoriais, bônus e personalidades |
 | 0.39.6 | Diplomacia diferenciada de cidades-estado |

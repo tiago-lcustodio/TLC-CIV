@@ -148,13 +148,15 @@ def sequencia_proximo_turno(self):
     yield
 
     self.status_processamento_turno='Continuando ordens de deslocamento...'
+    houve_rotas=False
     for u in list(self.jogador_humano.unidades):
         if not u.rota: continue
+        houve_rotas=True
         texto=movement.avancar(self,u)
         if not u.rota:
             self.adicionar_notificacao(f'{u.tipo}: {texto}' if texto.startswith('Rota') else texto)
         self.atualizar_visibilidade_jogador(self.jogador_humano)
         yield
-    self.verificar_primeiros_contatos()
+    if houve_rotas: self.verificar_primeiros_contatos()
     self.status_processamento_turno='Turno concluído.'
     yield

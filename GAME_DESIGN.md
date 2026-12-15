@@ -98,3 +98,7 @@ Produção-base 2/cidade e min(3,população//3) de bônus. Não altera custos n
 ## Gerenciamento v0.39.2
 
 Um projeto ativo por cidade; pausar ou substituir preserva progresso por item sem transferência entre tipos. Cancelamento não gera produção extra. Colono exige população mínima no início e conclusão; consumo somente na conclusão, salvo custo pré-pago legado. Projetos não sobrevivem a troca de dono. Atividades são sugestões não obrigatórias, sem execução automática. Pesquisa e painéis internos exigem uma cidade própria; diplomacia/militar continuam acessíveis aos colonos. Movimentação persistente e seleção automática ficam na 0.39.3.
+
+## Movimento v0.39.3
+
+Ordens de deslocamento humano persistem enquanto houver passos restantes; X, espera, fortificação, ataque ou nova ordem válida cancelam/substituem a rota. Se obstáculo ou fronteira impedir o próximo passo, cancela e avisa, sem tentar combate ou recalcular automaticamente. Destino deve ser visível ou explorado; usa o caminho existente. Fortificação em cidade própria ao chegar é preservada entre turnos. Esperar consome movimento restante até a próxima rodada, sem bônus de defesa. Tab e seleção automática percorrem unidades próprias vivas, não embarcadas, não fortificadas, não aguardando, sem rota e com movimento disponível. Unidades com movimento residual continuam selecionadas. Nenhuma mudança de atributos ou custos de movimento.

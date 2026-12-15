@@ -1068,6 +1068,7 @@ class Jogo:
 
         unidade = transportador.carga[0]
         transportador.desembarcar(unidade, *destino_terra)
+        transportador.cancelar_rota()
         transportador.movimento = 0
         self.selecionar_unidade(unidade)
         self.atualizar_visibilidade_jogador(self.jogador_humano)
@@ -2297,5 +2298,5 @@ class Jogo:
             elif self.modal=='religiao': religion_ui.desenhar(self)
             elif self.modal=='economia': trade_ui.desenhar(self)
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
-            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Declare guerra no menu Diplomacia. Derrote a guarnição, ataque a cidade e conquiste-a com unidade terrestre corpo a corpo.'])
+            elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Tab: próxima unidade; G: aguardar; X: cancelar rota; B: fundar cidade ou melhorias.','Declare guerra no menu Diplomacia. Derrote a guarnição, ataque a cidade e conquiste-a com unidade terrestre corpo a corpo.'])
             pygame.display.flip(); relogio.tick(60)

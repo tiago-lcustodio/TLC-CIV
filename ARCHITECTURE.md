@@ -120,3 +120,7 @@ barbaros.py aplica limites e atributos por dificuldade na criação e leitura; c
 ### Gerenciamento v0.39.2
 
 Cidade.verificar_producao valida antes de mutar; iniciar_producao pausa projeto anterior e retoma saldo em projetos_pausados (chave categoria:nome). Conclusão consome população uma vez; campo producao_populacao_paga trata saves legados. Transferência de propriedade descarta projetos ativos/pausados. activities.py calcula pendências sem mutação; activities_ui.py abre interfaces existentes. Contador atualizado a cada 350 ms. Save 4 mantém campos opcionais. research.verificar_pesquisa requer cidade própria.
+
+### Movimento v0.39.3
+
+movement.py centraliza a ordem humana persistente, valida bloqueios por passo, preserva rota ao renovar movimento do humano e fornece seleção circular. O caminho antigo ordenar_movimento_unidade mantém comportamento instantâneo para IA e aproximações de embarque/desembarque. Turn Manager consome rotas humanas em pequenos lotes após decisões diplomáticas de CPU; interface seleciona próxima unidade após fechamento. Save 4 aceita rota adjacente passável e estado de espera; bloqueios dinâmicos são reavaliados na execução. UI renderiza rota selecionada somente até o primeiro tile não explorado.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.3 — movimentação e seleção de unidades
+
+- Ordens humanas persistentes, inclusive quando o movimento do turno já acabou; continuação no começo do turno seguinte após ações dos adversários. Validação de cada passo e aviso de chegada/interrupção, sem ataque automático. Rota em amarelo nas áreas exploradas. Fortificação ao chegar em cidade própria.
+- Seleção automática no início do turno e após esgotar ações; Tab e botão Próxima unidade, G/Aguardar, X/Cancelar rota; B também abre melhorias de Trabalhador/Galé. Unidades fortificadas, embarcadas, em rota ou aguardando não solicitam ordens. Embarques/desembarques não são automatizados.
+- Save 4 com rota, fortificação pendente e espera opcionais. IA preserva planejamento por turno. Dez novos testes de movimento e seleção; execução e homologação gráfica pendentes.
+
 ## 0.39.2 — gerenciamento e atividades
 
 - Produção pausável, substituição validada antes da mudança e retomada com investimento por item; população de colono consumida na conclusão. Saves legados preservam custo já pago; cancelamento devolve-o uma vez. Mudança de dono descarta projetos.
