@@ -78,7 +78,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.39.12', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.39.13', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)

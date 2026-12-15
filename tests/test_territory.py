@@ -67,10 +67,11 @@ class TestTerritory(unittest.TestCase):
     def test_estrada_coexiste(self):
         self.assertTrue(territory.executar(self.g,self.j,self.u,'Fazenda',(1,1))[0])
         self.u.novo_turno()
-        self.assertTrue(territory.executar(self.g,self.j,self.u,'Estrada',(1,1))[0])
+        self.assertFalse(territory.executar(self.g,self.j,self.u,'Estrada',(1,1))[0])
+        self.assertTrue(self.w.construir_estrada(1,1))
         self.assertTrue(self.w.tem_estrada(1,1))
         self.assertEqual(self.w.melhoria_em(1,1),'Fazenda')
-        self.assertEqual(self.u.melhorias_restantes,1)
+        self.assertEqual(self.u.melhorias_restantes,2)
 
     def test_montanha_nao_visivel(self):
         self.j.tecnologias.add('Metalurgia')

@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.12, automação de trabalhadores e modernização de unidades.
+**Estado:** protótipo v0.39.13, comércio terrestre e caravanas.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -78,7 +78,7 @@ Durante guerra, elimine a guarnição e clique com o botão direito na cidade co
 
 ## Comércio
 
-Pesquise Comércio, construa Mercado e negocie fronteiras abertas. Abra Economia → Nova rota. Uma cidade própria pode manter uma rota internacional abstrata para destino explorado a até 12 tiles. Custa 10 ouro e dura 20 turnos, rende 3 ouro/turno à origem e 1 ao destino. Revolta ou ocupação suspendem; guerra, fim do acordo ou troca de propriedade encerram. Não há caravanas, caminho físico, comércio de recursos ou renovação automática ainda.
+Cidades próprias próximas conectam-se automaticamente por terra, criando estradas e rendendo +1 ouro por ligação ativa. Para destinos próprios mais distantes ou estrangeiros, pesquise Comércio, construa Mercado e abra Economia → Comércio → Despachar. A caravana custa 10 ouro, avança dois tiles por turno construindo estrada e, após chegar, rende +3 à origem e +1 ao destino por 20 turnos. Fronteiras abertas são necessárias para conexões estrangeiras. As abas Locais e Caravanas mostram situação e rendimento; linhas e carroças no mapa indicam os trajetos explorados.
 
 ## Políticas
 
@@ -162,3 +162,7 @@ Abra uma cidade própria → **Visão urbana** para ver o panorama esquemático:
 Selecione o Trabalhador e pressione **A** ou use Automatizar/Manual na ficha inferior. Marcador A identifica a automação; Tab ignora esses trabalhadores. A tecla A passa a ser reservada à automação (use a seta esquerda para mover a câmera). O trabalhador tenta uma obra ao ativar e no começo dos próximos turnos; usa os mesmos requisitos e cargas, procura Fazenda/Pasto/Mina em território próprio explorado e evita posições com inimigos/acampamentos visíveis em raio 2. Enquanto houver ameaça no seu local ou inexistir obra segura, espera sem consumir cargas. Replaneja a cada turno e reavalia ameaças após passos; não explora território desconhecido, não constrói estradas e não automatiza galés. A, X, ordem de movimento válida, G/F, embarque, obra manual bem-sucedida ou dano recebido interrompem automação. Saves 4 gravam a preferência por trabalhador; saves antigos começam manuais.
 
 Modernização: selecione um Guerreiro próprio e abra **Modernizar**. Metalurgia, 15 ouro, movimento disponível e presença em cidade própria estável permitem transformar em Lanceiro (força-base 10→14, defesa-base 8→12). Confirmação explícita preserva ID, experiência, nível, efeitos e proporção de PV; consome movimento restante e encerra rota/fortificação. Guerreiros permanecem treináveis. IA pode modernizar com as mesmas condições quando permanecerem pelo menos 20 ouro de reserva; não busca cidades especificamente para isso. O save permanece 4.
+
+## Revisão 0.39.13
+
+Estradas deixam de ser uma obra manual de Trabalhador. Ligações locais próprias são gratuitas até distância 5 e 7 passos terrestres explorados; a rede evita ciclos redundantes. Caravanas chegam a distância 12 e até 18 passos, uma por Mercado. A viagem não gera ouro; os pagamentos começam no fechamento seguinte à chegada. Revolta, ocupação e bloqueios de terceiros suspendem; perda da origem/destino, fim das fronteiras abertas ou do prazo encerram. Estradas construídas permanecem. A carroça é uma representação de rota, não unidade militar ou controlável. A classificação inclui conexões locais, caravanas internas, enviadas e recebidas ativas. Saves anteriores preservam estradas e rotas abstratas até seu vencimento.

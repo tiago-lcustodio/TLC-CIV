@@ -39,6 +39,7 @@ def serializar_jogo(jogo):
             'guerras': dict(j.guerras),
             'treguas': dict(j.treguas),
             'rotas_comerciais': [dict(r) for r in j.rotas_comerciais],
+            'rotas_locais': [dict(r) for r in j.rotas_locais],
             'tecnologias': sorted(j.tecnologias),
             'politicas': sorted(j.politicas),
             'politica_ultima_troca': j.politica_ultima_troca,
@@ -130,7 +131,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.39.12',
+        'game_version': '0.39.13',
         'ativ_auto': getattr(jogo,'ativ_auto',False),
         'notificacoes': getattr(jogo,'notificacoes',[]),
         'cronicas': getattr(jogo,'cronicas',[]),

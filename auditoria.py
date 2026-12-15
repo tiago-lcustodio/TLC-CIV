@@ -94,6 +94,7 @@ def medir(jogo,turno_concluido,segundos=0.0):
     linhas=[]
     for j in victory.concorrentes(jogo):
         l=ranking[j.uid]
+        rotas=trade.contagens(jogo,j)
         linhas.append(dict(turno_concluido=turno_concluido,turno_estado=jogo.turno,
             uid=j.uid,civilizacao=j.civilizacao,lider=j.lider_nome,lider_id=j.lider_id,humano=j.humano,viavel=l['ativa'],
             pontos=l['pontos'],posicao=l['posicao'],cidades=len(j.cidades),
@@ -101,7 +102,12 @@ def medir(jogo,turno_concluido,segundos=0.0):
             colonos=sum(u.tipo=='Colono' for u in j.unidades),ouro=j.ouro,ciencia=j.ciencia,
             fe=j.fe,tecnologias=len(j.tecnologias),edificios=sum(len(c.construcoes) for c in j.cidades),
             melhorias=sum(len(c.melhorias) for c in j.cidades),guerras=len(j.guerras),
-            rotas_ativas=sum(trade.estado(jogo,j,r)[0]=='ativa' for r in j.rotas_comerciais),
+            rotas_ativas=rotas['total'],
+            rotas_locais=rotas['locais'],
+            caravanas_internas=rotas['internas'],
+            rotas_enviadas=rotas['enviadas'],
+            rotas_recebidas=rotas['recebidas'],
+            caravanas_em_viagem=rotas['em_viagem'],
             receita_comercial=receitas.get(j.id,0),governo=j.governo,
             politicas='; '.join(sorted(j.politicas)),religiao=(j.religiao_fundada or {}).get('nome',''),
             cidades_seguidoras=sum(religion.predominante(c)==j.uid for c in jogo.cidades),

@@ -33,8 +33,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.9 (homologada) | Indicadores das unidades, trajetórias visíveis, Tab e barra inferior |
 | 0.39.10 (homologada) | Gestão urbana, fila de produção e governadores opcionais |
 | 0.39.11 (homologada) | Visão vetorial urbana e evolução de muralhas |
-| 0.39.12 (em homologação) | Automação de trabalhadores (A) e modernização de unidades |
-| 0.39.13 | Comércio local automático, caravanas e estradas geradas por rotas; remover estrada como melhoria manual do trabalhador |
+| 0.39.12 (homologada) | Automação de trabalhadores (A) e modernização de unidades |
+| 0.39.13 (em homologação) | Comércio local automático, caravanas e estradas geradas por rotas; remover estrada como melhoria manual do trabalhador |
 | 0.39.14 | Identidade, difusão e visibilidade das religiões |
 | 0.39.15 | Cultura, fronteiras e influência cultural |
 | 0.39.16 | Interações diplomáticas iniciadas pela IA |

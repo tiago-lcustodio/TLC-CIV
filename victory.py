@@ -43,7 +43,7 @@ def componentes(jogo,j):
         'tecnologias':len((j.tecnologias & TECNOLOGIAS.keys())-{'Conhecimento Inicial'}),
         'edificios':sum(len(set(c.construcoes)) for c in j.cidades),
         'melhorias':len(melhorias),
-        'rotas':sum(trade.estado(jogo,j,r)[0]=='ativa' for r in j.rotas_comerciais),
+        'rotas':trade.contagens(jogo,j)['total'],
         'religiao':sum(religion.predominante(c)==j.uid for c in jogo.cidades) if j.religiao_fundada else 0,
     }
     pontos={k:v*PESOS[k] for k,v in contagens.items()}
@@ -58,7 +58,8 @@ def classificacao(jogo):
         ativa=viavel(j)
         pontos=componentes(jogo,j) if ativa else {k:0 for k in ROTULOS}
         linhas.append({'uid':j.uid,'nome':j.civilizacao,'ativa':ativa,
-                       'pontos':sum(pontos.values()),'componentes':pontos})
+                       'pontos':sum(pontos.values()),'componentes':pontos,
+                       'rotas_ativas':pontos['rotas']//PESOS['rotas']})
     linhas.sort(key=lambda l:(not l['ativa'],-l['pontos'],l['uid']))
     pos=0
     anterior=None

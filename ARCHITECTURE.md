@@ -89,7 +89,7 @@ Jogador.guerras e Jogador.treguas são mapas por UID, simétricos e persistidos 
 
 siege.py integra validação, dano urbano, reparo, transferência de cidade e decisão de ataque da IA. A transferência de propriedade também atende secessões via wrapper original; ON_CITY_CAPTURED é distinto de ON_CITY_SECESSION. Cidade guarda dano_cerco, ultimo_ataque e ocupacao_ate no save 4 com defaults retrocompatíveis. Resistência máxima é derivada de população e muralha. Economia e produção consultam ocupação. A ordem incremental de cidades usa IDs processados para evitar rendimento duplicado após conquista no mesmo fechamento.
 
-### Comércio v0.34
+### Comércio v0.34 (histórico)
 
 trade.py gerencia rotas por jogador, com IDs estáveis de cidades e UID do parceiro original. Validação compartilhada por humano e CPU; estado derivado de diplomacia, propriedade, prazo e estabilidade. trade.processar paga uma vez por fechamento global; trade.rendimentos projeta o saldo sem alterar estado. Mudança diplomática ou de propriedade cancela as rotas imediatamente. trade_ui.py é interface. Save 4 mantém defaults vazios. Rotas são abstrações comerciais sem pathfinding ou unidade física.
 
@@ -160,3 +160,7 @@ urban.py concentra consumo, reserva, seleção de melhorias, crescimento, fome, 
 ### Automação e modernização v0.39.12
 
 `worker_automation.py` utiliza candidatos e pontuação de `ai_strategy.py`, busca local com conjunto permitido/bloqueios extras e execução de `territory.py`. `turn_manager.py` executa após as rotas manuais do novo turno; `Unidade.automatizada` é opcional no save 4 e ignorada para unidades não elegíveis. O estado A participa de `unit_view` e exclui a unidade da seleção automática/Tab. Controle manual e combate desligam automação. `modernization.py` valida e altera o objeto existente com atributos de catálogo; `modernization_ui.py` solicita confirmação e `ai.py` compartilha o motor. A cadeia de modernizações é declarativa e independente de obsolescência.
+
+### Comércio terrestre v0.39.13
+
+trade.py centraliza BFS terrestre/explorada, bloqueios diplomáticos, rede local sem ciclos, estado de conexão, viagem, pagamento e contagem por civilização. Turn Manager realiza atualização local e pagamentos no fechamento global; capilaridade também reconciliada em novas fundações. O painel trade_ui.py e a camada trade_map_ui.py consultam os mesmos estados; carroças e linhas são arte procedural. Save 4 mantém rotas comerciais legadas e acrescenta rotas_locais, tipo, caminho e passo; valida referências e passos. Território não permite mais construção manual de estrada. Auditoria e vitória usam contagens comuns sem duplicar uma ligação doméstica.

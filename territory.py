@@ -13,16 +13,7 @@ def verificar(jogo,jogador,u,tipo,tile):
     pos=(u.x,u.y)
     terreno=jogo.mundo.terreno(x,y)
     if tipo=='Estrada':
-        if jogo.acampamento_em(x,y) or any(outra.dono_id!=jogador.id for outra in jogo.unidades_em(x,y)):
-            return False,'Quadrado ocupado por outra civilização ou acampamento.'
-        if u.tipo!='Trabalhador' or tile!=pos or not u.melhorias_restantes:
-            return False,'Requer Trabalhador no local, com obras restantes.'
-        if not jogo.mundo.passavel(x,y) or jogo.mundo.tem_estrada(x,y):
-            return False,'Terreno incompatível ou estrada existente.'
-        dona=jogo.cidade_dona_tile(x,y)
-        if dona is not None and dona.dono_id!=jogador.id:
-            return False,'Território estrangeiro.'
-        return True,''
+        return False,'Estradas são criadas por comércio local e caravanas.'
     if tipo not in MELHORIAS:
         return False,'Melhoria desconhecida.'
     if tipo=='Barco de Pesca':
@@ -66,7 +57,7 @@ def opcoes(jogo,jogador,u):
     if u.tipo=='Galé':
         candidatos=[('Barco de Pesca',pos)]
     elif u.tipo=='Trabalhador':
-        candidatos=[(n,pos) for n in ('Fazenda','Pasto','Mina','Estrada')]
+        candidatos=[(n,pos) for n in ('Fazenda','Pasto','Mina')]
         candidatos.extend(('Mina',(u.x+dx,u.y+dy)) for dx,dy in VIZINHOS_8
                           if jogo.mundo.terreno(u.x+dx,u.y+dy)=='Montanha'
                           and (u.x+dx,u.y+dy) in jogador.visivel)
@@ -81,18 +72,14 @@ def executar(jogo,jogador,u,tipo,tile):
     if not ok:
         return False,motivo
     x,y=tile
-    if tipo=='Estrada':
-        if not jogo.mundo.construir_estrada(x,y):
-            return False,'Não foi possível construir a estrada.'
-    else:
-        cidade=jogo.cidade_dona_tile(x,y)
-        custo=MELHORIAS[tipo].get('custo_ouro',0)
-        if not jogo.mundo.construir_melhoria(x,y,tipo):
-            return False,'Não foi possível construir a melhoria.'
-        if custo and not jogador.gastar_recurso_global('ouro',custo):
-            jogo.mundo.melhorias.pop(tile,None)
-            return False,'Ouro insuficiente.'
-        cidade.melhorias.append((tipo,x,y))
+    cidade=jogo.cidade_dona_tile(x,y)
+    custo=MELHORIAS[tipo].get('custo_ouro',0)
+    if not jogo.mundo.construir_melhoria(x,y,tipo):
+        return False,'Não foi possível construir a melhoria.'
+    if custo and not jogador.gastar_recurso_global('ouro',custo):
+        jogo.mundo.melhorias.pop(tile,None)
+        return False,'Ouro insuficiente.'
+    cidade.melhorias.append((tipo,x,y))
     u.movimento=0
     u.cancelar_rota()
     texto=f'{tipo}: obra concluída em ({x}, {y}).'

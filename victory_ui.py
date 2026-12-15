@@ -80,7 +80,9 @@ def desenhar(jogo):
         for i,(k,rotulo) in enumerate(itens):
             yy=y+(i//2)*19
             if yy+18>rodape-22: break
-            label=f'{rotulo}: {foco["componentes"].get(k,0)}'
+            label=f'{rotulo}: {foco["componentes"].get(k,0)} pts'
+            if k=='rotas' and 'rotas_ativas' in foco:
+                label=f'Rotas: {foco["rotas_ativas"]} ({foco["componentes"].get(k,0)} pts)'
             surf=jogo.fonte_pequena.render(label,True,(220,225,220))
             jogo.tela.blit(surf,(x+(i%2)*colw,yy))
     if jogo.ranking_msg:

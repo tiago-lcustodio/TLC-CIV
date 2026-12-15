@@ -121,7 +121,7 @@ class TestVictory(unittest.TestCase):
         diplomacy.registrar(self.g,self.a,self.b)
         diplomacy.alterar_humor(self.b,self.a,15)
         self.assertTrue(diplomacy.propor_fronteiras(self.g,self.a,self.b)[0])
-        self.assertTrue(trade.criar(self.g,self.a,self.c,self.d)[0])
+        self.a.rotas_comerciais=[dict(origem='C1',destino='C2',parceiro=self.b.uid,inicio=1,fim=21)]
         self.assertEqual(victory.componentes(self.g,self.a)['rotas'],2)
         diplomacy.declarar_guerra(self.g,self.a,self.b)
         self.assertEqual(victory.componentes(self.g,self.a)['rotas'],0)

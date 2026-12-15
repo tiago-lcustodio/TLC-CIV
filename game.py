@@ -36,7 +36,9 @@ import combat
 import diplomacy
 import diplomacy_ui
 import siege
+import trade
 import trade_ui
+import trade_map_ui
 import policy
 import policy_ui
 import government
@@ -508,7 +510,8 @@ class Jogo:
             j.ultimos_presentes={str(k):int(v) for k,v in jd.get('ultimos_presentes',{}).items()}
             j.guerras={str(k):int(v) for k,v in jd.get('guerras',{}).items()}
             j.treguas={str(k):int(v) for k,v in jd.get('treguas',{}).items()}
-            j.rotas_comerciais=[dict(r) for r in jd.get('rotas_comerciais',[]) if isinstance(r,dict) and all(k in r for k in ('origem','destino','parceiro','inicio','fim'))]
+            j.rotas_comerciais=trade.carregar_rotas(jd.get('rotas_comerciais',[]))
+            j.rotas_locais=trade.carregar_rotas(jd.get('rotas_locais',[]),local=True)
             self.jogadores.append(j)
             if j.tipo=='civilizacao' and not j.humano: self.controladores_ia[j.id]=ControladorIA(j.id)
             elif j.tipo=='barbaro': self.controladores_ia[j.id]=ControladorBarbaro(j.id); self.jogador_barbaro=j
@@ -579,6 +582,8 @@ class Jogo:
         self.offset_x=self.offset_y=0; self._atualizar_layout()
         self.atualizar_visibilidade_todos()
         self.verificar_primeiros_contatos()
+        if self.resultado_partida is None and any('rotas_locais' not in jd for jd in dados.get('jogadores',[])):
+            trade.sincronizar_locais(self)
         if self.jogador_humano.unidades:
             self.centralizar_camera(self.jogador_humano.unidades[0].x,self.jogador_humano.unidades[0].y)
         elif self.jogador_humano.cidades:
@@ -779,6 +784,8 @@ class Jogo:
         alvo = self._tiles_estrada_que_tocam_cidade(capital)
         if not origem or not alvo:
             return False
+        proibidos=trade.bloqueios(self,jogador)
+        origem-=proibidos; alvo-=proibidos
         fila = list(origem); vistos = set(origem)
         while fila:
             atual = fila.pop(0)
@@ -787,7 +794,7 @@ class Jogo:
             x, y = atual
             for dx, dy in VIZINHOS_8:
                 prox = (x + dx, y + dy)
-                if prox in vistos or not self.mundo.dentro(*prox) or not self.mundo.tem_estrada(*prox):
+                if prox in vistos or prox in proibidos or not self.mundo.dentro(*prox) or not self.mundo.tem_estrada(*prox):
                     continue
                 vistos.add(prox); fila.append(prox)
         return False
@@ -1153,6 +1160,7 @@ class Jogo:
         if not nome or not self.pode_fundar_unidade(self.jogador_humano,u): return
         c=Cidade(nome,u.x,u.y,u.dono_id); self._adicionar_cidade(c); self._remover_unidade(u)
         self.modal=None; self.atualizar_visibilidade_todos(); self.verificar_primeiros_contatos(); self.mensagem=f'Cidade {nome} fundada.'
+        trade.sincronizar_locais(self,[self.jogador_humano])
         if len(self.jogador_humano.cidades)==1:
             self.mensagem+=' Escolha uma pesquisa e uma produção no painel Atividades.'
             self._solicitar_atividades_auto()
@@ -1165,6 +1173,7 @@ class Jogo:
         self._adicionar_cidade(Cidade(nome,unidade.x,unidade.y,jogador.id,self.gerador_ids.novo('C')))
         self._remover_unidade(unidade)
         self.atualizar_visibilidade_jogador(jogador)
+        trade.sincronizar_locais(self,[jogador])
         return True
 
     def construir_melhoria(self,tipo):
@@ -1552,7 +1561,7 @@ class Jogo:
             centro = (sx + TAMANHO_TILE // 2, sy + TAMANHO_TILE // 2)
             for dx, dy in VIZINHOS_8:
                 viz = (x + dx, y + dy)
-                if viz not in self.mundo.estradas or not self.mundo.dentro(*viz):
+                if viz not in j.explorado or viz not in self.mundo.estradas or not self.mundo.dentro(*viz):
                     continue
                 aresta = tuple(sorted(((x, y), viz)))
                 if aresta in desenhadas:
@@ -1615,6 +1624,7 @@ class Jogo:
                             mi=MELHORIAS.get(mel,{}).get('icone','•')
                             ms=self.fonte_icone.render(mi,True,(35,25,15)); self.tela.blit(ms,(sx+2,sy+TAMANHO_TILE-ms.get_height()+2))
         self.desenhar_infraestrutura()
+        trade_map_ui.desenhar(self,TAMANHO_TILE)
         unit_ui.desenhar_trajetorias(self,TAMANHO_TILE)
         self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades()
         self.tela.set_clip(None)
@@ -1871,7 +1881,7 @@ class Jogo:
             bacia=self.mundo.bacia_do_tile(x,y)
             linhas.append(f'Rio: este tile é adjacente a um rio da Bacia {bacia if bacia is not None else "não identificada"} e pode receber efeitos ribeirinhos.')
         if self.mundo.tem_estrada(x,y):
-            linhas.append('Estrada: ativa — movimento terrestre custa 50% neste tile.')
+            linhas.append('Estrada: infraestrutura comercial — movimento terrestre custa 50% neste tile.')
             linhas.append('Estradas contínuas até a Capital dão +1 Ouro e +1 Lealdade por turno à cidade conectada.')
         if variante:
             ativadores=', '.join(variante.get('melhorias_ativadoras',[])) or 'nenhuma melhoria'; ativo=melhoria in variante.get('melhorias_ativadoras',[])
@@ -2272,7 +2282,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.12',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.13',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

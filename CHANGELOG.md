@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.39.12 — automação de trabalhadores e modernização
+## 0.39.13 — comércio terrestre e caravanas
+
+- Rede local gratuita entre cidades próprias próximas, com estrada automática, caminho terrestre explorado, +1 ouro por ligação ativa e prevenção de ciclos redundantes.
+- Caravanas internas ou internacionais despachadas pelo Mercado; custo 10 ouro, dois passos por turno, estrada progressiva, 20 turnos de renda após chegada (+3 origem, +1 destino). Bloqueios, fronteiras, ocupação e revoltas considerados.
+- Painel econômico distingue rotas locais, caravanas e destinos disponíveis; mapa desenha trajetos e carroças respeitando exploração. Classificação e auditoria incluem conexões ativas, inclusive recebidas.
+- Construção manual de estrada removida; estradas antigas e compatibilidade do save 4 preservadas. Rotas abstratas antigas continuam até vencimento.
+- Suíte: 263 testes, 249 passaram, 14 pulados por ausência de Pygame. Homologação gráfica e balanceamento em campanha pendentes.
+
+## 0.39.12 — automação de trabalhadores e modernização (homologada em main)
 
 - A alterna automação por Trabalhador; ficha e marcador A, exclusão de Tab, ações imediatas e no início de turnos. Reutiliza busca da IA e regras territoriais, restritas a território próprio explorado e ameaças visíveis; sem estradas automáticas. Controle manual, embarque e dano recebido cancelam automação. A seta esquerda substitui A no movimento da câmera.
 - Guerreiro → Lanceiro após Metalurgia por 15 ouro em cidade própria estável, com prévia e confirmação. Preserva ID, XP, nível, efeitos e proporção de vida; consome movimento e encerra rota/fortificação. Guerreiro permanece treinável. IA usa as mesmas condições mais reserva de 20 ouro.
