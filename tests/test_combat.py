@@ -1,5 +1,7 @@
 import unittest
 from types import SimpleNamespace
+from unittest.mock import Mock
+import random
 from entities import Unidade, Cidade
 from players import Jogador
 from events import GerenciadorEventos
@@ -12,6 +14,7 @@ class TestCombat(unittest.TestCase):
         self.b=Jogador(1,'Bárbaros',(4,5,6),'Bárbaros',humano=False,tipo='barbaro')
         self.h.visivel=self.b.visivel={(x,y) for x in range(5) for y in range(5)}
         self.g=SimpleNamespace(unidades=[],turno=30,jogador_humano=self.h,
+                               random=Mock(uniform=Mock(return_value=1.0)),
                                mundo=SimpleNamespace(terreno=lambda x,y:'Grama'),
                                cidade_em=lambda x,y:None,
                                jogador_por_id=lambda i:{0:self.h,1:self.b}.get(i),
@@ -108,3 +111,29 @@ class TestCombat(unittest.TestCase):
         self.h.visivel={(2,1)}
         self.assertTrue(combat.atacar_alvo_ia(self.g,self.h,a))
         self.assertLess(b.vida,b.vida_max)
+
+    def test_previsao_nao_consume_rng_e_execucao_varia(self):
+        a=self.unidade('Guerreiro',1,1,0)
+        b=self.unidade('Guerreiro',2,1,1)
+        self.g.random.uniform.side_effect=[1.2,0.8]
+        self.assertEqual(combat.prever(self.g,a,b)[0],(38,38))
+        self.g.random.uniform.assert_not_called()
+        ok,texto=combat.executar(self.g,a,b)
+        self.assertTrue(ok)
+        self.assertEqual((a.vida,b.vida),(70,54))
+        self.assertIn('Romanos',texto)
+        self.assertIn('Bárbaros',texto)
+
+    def test_ferimento_reduz_forca_e_retaliacao(self):
+        a=self.unidade('Guerreiro',1,1,0)
+        b=self.unidade('Guerreiro',2,1,1)
+        a.vida=50
+        self.assertLess(combat.prever(self.g,a,b)[0][0],38)
+        b.vida=50
+        self.assertLess(combat.prever(self.g,a,b)[0][1],38)
+
+    def test_rng_reproduzivel(self):
+        a=random.Random(123)
+        b=random.Random(123)
+        self.assertEqual([combat.variar_dano(30,a) for _ in range(20)],
+                         [combat.variar_dano(30,b) for _ in range(20)])

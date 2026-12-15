@@ -112,3 +112,7 @@ victory.py calcula componentes e classificação sem mutar estado, avalia result
 ### Simulação v0.39
 
 simular.py inicializa Jogo com SDL dummy e consome o gerador de turn_manager, sem loop de renderização. Piloto usa ControladorIA e seletores existentes; a opção automatizado preserva humano=True e não altera regras normais. auditoria.py verifica invariantes e coleta séries por civilização. Eventos são capturados via wildcard além do histórico limitado. Checkpoint temporário usa save/load real, compara campos essenciais, mapa persistente e estado aleatório, e mantém partida original. Relatórios independentes do save de usuário; falhas geram saída não zero. Auditoria não mede FPS nem substitui homologação visual.
+
+### Revisão 0.39.1
+
+barbaros.py aplica limites e atributos por dificuldade na criação e leitura; catálogo inclui unidade exclusiva com alias visual. economy.bonus_producao_populacao compõe base antes dos modificadores. combat.prever não avança RNG; executar usa jogo.random persistido no save. Notificações de combate aceitam registro com texto e nomes de sprites; avisos normais permanecem strings. siege usa hostilidade compartilhada e impede captura bárbara.

@@ -90,3 +90,7 @@ Pontos: 20/cidade, 10/população, 1/tile territorial único, 8/tecnologia desco
 ## Auditoria v0.39
 
 Nenhuma mudança intencional de balanceamento. A campanha manual e o piloto automatizado são complementares. A referência automatizada conserva regras de humano, ação inicial e foco bárbaro, portanto não permite inferir equilíbrio simétrico entre CPUs. Pesos de pontuação, crescimento, economia, guerra, comércio e religião serão avaliados com dados observados antes da expansão das eras.
+
+## Revisão 0.39.1
+
+Produção-base 2/cidade e min(3,população//3) de bônus. Não altera custos nem pontuação. Guerreiro Bárbaro exclusivo de acampamentos: Fácil força 5 defesa 5, limite médio 1, ativação 40; Padrão 7/6, 2, 30; Difícil 10/8, 3, 20. Poucos limita a 1, Muitos a limite médio+1. Mantém escala de número de acampamentos. Não privilegia humano; aproximação global por distância, ataque exige visibilidade. Pode atacar cidades sem guarnição até 1 PV, não conquista. Combate entre unidades usa força vezes (0,5+0,5*vida/vida_max), dano central anterior vezes uniforme independente [0,8;1,2], limitado pela vida do alvo. Retaliação simultânea preservada, inclusive mortes duplas ocasionais. Cerco usa força efetiva, sem variação adicional. Novos valores experimentais.

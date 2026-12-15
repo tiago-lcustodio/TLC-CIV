@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.1 — revisão de balanceamento
+
+- Produção-base 2 por cidade; +1 por três níveis de população (máximo +3), para humanos e IA. Pesos de pontuação e custos de produção preservados.
+- Guerreiro Bárbaro exclusivo de acampamentos, reutiliza sprite do Guerreiro; força/defesa 5/5, 7/6, 10/8 e limites médios 1/2/3 conforme dificuldade. Ativação T40/T30/T20; seleção de alvos sem preferência pelo humano. Bárbaros podem danificar cidades até 1 PV, sem conquistar.
+- Combate de unidades: força efetiva 50–100% conforme vida; variação independente ±20% no dano, RNG da partida; previsão determinística. Notificações identificam povos e papéis com sprites. Cerco usa força ponderada por vida, sem sorteio adicional nesta etapa.
+- Save 4 preservado; guerreiros bárbaros legados são convertidos no carregamento, sem remover unidades existentes. Novos limites de acampamento e ativação valem para novas partidas. Balanceamento experimental; oito novos testes, execução e campanha pendentes.
+
 ## 0.39 — consolidação e auditoria (em homologação)
 
 - Simulador sem janela com motor real, piloto automático, seeds explícitas, exportação CSV/JSON e medição de tempo de turno. Auditoria de invariantes, checkpoints opcionais de save/load e relatório de exceções.

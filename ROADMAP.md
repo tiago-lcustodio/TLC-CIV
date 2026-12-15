@@ -21,7 +21,14 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.36 (homologada) | Sistemas de governo |
 | 0.37 (homologada) | Religião básica |
 | 0.38 (homologada) | Classificação, pontuação, vitória e derrota |
-| 0.39 (em homologação) | Partida experimental completa; simulador, métricas e auditoria de integração |
+| 0.39 | Primeira campanha humana concluída; simulador e auditoria ainda por executar |
+| 0.39.1 | Economia, bárbaros e combate — revisão experimental |
+| 0.39.2 | Produção cancelável, sugestões de atividades e notificações |
+| 0.39.3 | Movimento persistente, atalhos e seleção automática |
+| 0.39.4 | Renovação dos painéis de Status Geral, Política, Religião, Economia, Diplomacia e Militar |
+| 0.39.5 | Líderes, retratos vetoriais, bônus e personalidades |
+| 0.39.6 | Diplomacia diferenciada de cidades-estado |
+| 0.39.7 | Segunda campanha experimental e auditoria |
 | 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |

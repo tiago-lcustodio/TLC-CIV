@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39 em homologação (branch `dev`). A v0.38 foi publicada em `main`.
+**Estado:** protótipo v0.39.1, revisão de balanceamento após a primeira campanha.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -62,7 +62,7 @@ A IA busca locais conhecidos para fundar novas cidades, explora com batedores, m
 
 ## Combate (v0.30)
 
-Selecione sua unidade e clique com o botão direito em um inimigo visível. Corpo a corpo exige mesmo domínio e alcance 1; arqueiros alcançam dois tiles e não recebem contra-ataque. Ataques consomem o movimento restante. F fortifica; repouso completo fortificado cura 15 PV. Clique direito em acampamento bárbaro desocupado e adjacente com unidade terrestre corpo a corpo para desativá-lo. Não há conquista de cidades ou guerra entre civilizações ainda.
+Selecione sua unidade e clique com o botão direito em um inimigo visível. Corpo a corpo exige mesmo domínio e alcance 1; arqueiros alcançam dois tiles e não recebem contra-ataque. Ataques consomem o movimento restante. F fortifica; repouso completo fortificado cura 15 PV. Clique direito em acampamento bárbaro desocupado e adjacente com unidade terrestre corpo a corpo para desativá-lo. Guerra e conquista de cidades estão disponíveis. Bárbaros podem danificar cidades, mas não conquistá-las.
 
 ## Diplomacia
 
@@ -98,7 +98,7 @@ A configuração inicial permite 50, 100 (padrão), 150, 200 turnos ou sem limit
 
 ## Simulação e auditoria (v0.39)
 
-A simulação usa o motor real com SDL dummy, sem janela e sem alterar o save normal. O jogador de referência recebe piloto automático da IA; mantém sua identidade humana, ordem de turno e preferência original dos bárbaros. Não é um torneio CPU simétrico.
+A simulação usa o motor real com SDL dummy, sem janela e sem alterar o save normal. O jogador de referência recebe piloto automático da IA; mantém sua identidade humana e ordem de turno. Não é um torneio CPU simétrico.
 
 ```bash
 python simular.py --seeds 12345 --turnos 50 --cpus 3 --checkpoint 10
@@ -106,3 +106,7 @@ python simular.py --seeds 12345 23456 34567 --turnos 100 --checkpoint 25
 ```
 
 Relatórios em `auditorias/<data>/seed-<seed>/`: metricas.csv, eventos.json, resumo.json; lote.json agrega resultados. Código de saída 1 sinaliza exceção ou falha de integridade. Checkpoints comparam campos essenciais de save/load (incluindo mapa persistente e estado aleatório), em diretório temporário, sem substituir a partida. Tempo por turno inclui piloto e fechamento, exclui renderização, auditoria e checkpoint. Para a partida manual consulte [AUDITORIA.md](AUDITORIA.md).
+
+## Revisão 0.39.1
+
+Produção-base 2, bônus populacional +1/+2/+3 aos níveis 3/6/9. Bárbaros têm atributos próprios por dificuldade, atacam qualquer povo e podem danificar (não conquistar) cidades. Combate entre unidades usa força ponderada pela vida e variação independente de ±20% no dano com RNG salvo. A previsão permanece estimativa central. Novas partidas usam limites de acampamentos revisados; saves antigos preservam os acampamentos já existentes.
