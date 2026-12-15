@@ -221,6 +221,13 @@ POLITICAS = {
     "Cultos comunitários": {"nome":"Cultos comunitários","tecnologia":"Cerimonial","icone":"fe","efeito":"+1 fé por cidade/turno","descricao":"Acumula fé para o futuro sistema religioso.","modificadores":[{"atributo":"fe_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
 }
 
+GOVERNOS = {
+    "Organização tribal": {"nome":"Organização tribal","vagas":1,"efeito":"Estrutura inicial; sem bônus adicionais.","icone":"alimento","requisitos":[],"modificadores":[]},
+    "Monarquia": {"nome":"Monarquia","vagas":2,"efeito":"+1 produção por cidade/turno","icone":"producao","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Cerimonial"}],"modificadores":[{"atributo":"producao_por_turno","valor":1,"escopo":"jogador","operacao":"somar"}]},
+    "Oligarquia": {"nome":"Oligarquia","vagas":2,"efeito":"+2 defesa das unidades militares","icone":"lealdade","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Arco e Flecha"}],"modificadores":[{"atributo":"defesa","valor":2,"escopo":"unidade","operacao":"somar","tags_alvo":["militar"]}]},
+    "República": {"nome":"República","vagas":2,"efeito":"+1 ouro por cidade/turno","icone":"ouro","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Comércio"}],"modificadores":[{"atributo":"ouro_por_turno","valor":1,"escopo":"jogador","operacao":"somar"}]},
+}
+
 # Recursos que pertencem à civilização inteira, e não a uma cidade específica.
 RECURSOS_GLOBAIS = ('ouro', 'ciencia', 'fe')
 RECURSOS_LOCAIS_CIDADE = ('alimento', 'producao', 'lealdade', 'felicidade')

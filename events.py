@@ -19,6 +19,7 @@ ON_FIRST_CONTACT = 'first_contact'
 ON_DIPLOMACY = 'diplomacy'
 ON_TRADE = 'trade'
 ON_POLICY_CHANGED = 'policy_changed'
+ON_GOVERNMENT_CHANGED = 'government_changed'
 
 
 @dataclass

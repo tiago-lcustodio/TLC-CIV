@@ -7,6 +7,7 @@ import diplomacy
 import siege
 import trade
 import policy
+import government
 
 
 def sequencia_proximo_turno(self):
@@ -129,6 +130,7 @@ def sequencia_proximo_turno(self):
     diplomacy.contatos_cpu(self)
     diplomacy.processar_cpu(self)
     trade.processar_cpu(self)
+    government.processar_cpu(self)
     policy.processar_cpu(self)
     yield
 

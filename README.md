@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.35 em homologação (branch `dev`). A v0.34 foi publicada em `main`.
+**Estado:** protótipo v0.36 em homologação (branch `dev`). A v0.35 foi publicada em `main`.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -83,3 +83,7 @@ Pesquise Comércio, construa Mercado e negocie fronteiras abertas. Abra Economia
 ## Políticas
 
 Abra Política para adotar uma orientação civilizacional desbloqueada por tecnologia. Uma política ativa, adoção gratuita e dez turnos entre mudanças. O efeito vale imediatamente para rendimentos e combate; a troca remove os bônus anteriores. IA escolhe pelas mesmas regras. Governo e religião completos virão nas próximas versões.
+
+## Governos
+
+Abra Política → Governos. Organização tribal começa com uma vaga. Organização Cívica e tecnologias específicas desbloqueiam Monarquia, Oligarquia e República, cada qual com duas vagas e bônus próprio. Mudanças gratuitas com intervalo de 20 turnos; políticas continuam com intervalo de 10 turnos. Ao preencher vagas, escolha explicitamente a política substituída; ao reduzir vagas, escolha qual manter. Saves antigos começam no governo tribal.

@@ -1,4 +1,4 @@
-from data import CIVILIZACOES, DIFICULDADES, TECNOLOGIAS, POLITICAS
+from data import CIVILIZACOES, DIFICULDADES, TECNOLOGIAS, POLITICAS, GOVERNOS
 
 
 class Jogador:
@@ -20,6 +20,8 @@ class Jogador:
         self.tecnologias = {'Conhecimento Inicial'}
         self.politicas = set()
         self.politica_ultima_troca = None
+        self.governo = 'Organização tribal'
+        self.governo_ultima_troca = None
         self.era = 'Antiga'
         self.pesquisa_atual = None
         self.progresso_pesquisa = 0
@@ -139,6 +141,8 @@ class Jogador:
             mods.extend(TECNOLOGIAS.get(tecnologia, {}).get('modificadores', []))
         for politica in self.politicas:
             mods.extend(POLITICAS.get(politica, {}).get('modificadores', []))
+        if self.tipo == 'civilizacao':
+            mods.extend(GOVERNOS.get(self.governo, {}).get('modificadores', []))
         mods.extend(self.modificadores_temporarios)
 
         if not self.humano and self.tipo == 'civilizacao':

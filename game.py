@@ -32,6 +32,7 @@ import siege
 import trade_ui
 import policy
 import policy_ui
+import government
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -61,6 +62,7 @@ class Jogo:
     def __init__(self, tela, configuracao):
         research.validar_catalogo()
         policy.validar_catalogo()
+        government.validar_catalogo()
         self.tela = tela
         self.assets = GerenciadorAssets()
         self.configuracao = configuracao
@@ -452,6 +454,10 @@ class Jogo:
             j.politicas=set(jd.get('politicas',[])); j.era=jd.get('era','Antiga')
             j.politica_ultima_troca=jd.get('politica_ultima_troca')
             if j.politica_ultima_troca is not None: j.politica_ultima_troca=int(j.politica_ultima_troca)
+            j.governo=jd.get('governo',government.INICIAL)
+            j.governo_ultima_troca=jd.get('governo_ultima_troca')
+            if j.governo_ultima_troca is not None: j.governo_ultima_troca=int(j.governo_ultima_troca)
+            government.normalizar(j)
             policy.normalizar(j)
             j.pesquisa_atual=jd.get('tecnologia_em_pesquisa',jd.get('pesquisa_atual')); j.progresso_pesquisa=jd.get('ciencia_investida',jd.get('progresso_pesquisa',0))
             j.ouro=jd.get('ouro',0); j.ciencia=jd.get('ciencia',0); j.fe=jd.get('fe',0)
@@ -735,6 +741,10 @@ class Jogo:
         for tec in sorted(jogador.tecnologias):
             mods = TECNOLOGIAS.get(tec, {}).get('modificadores', [])
             if mods: linhas.append(f'Tecnologia {tec}: ' + ', '.join(self._descricao_modificador(m) for m in mods))
+        if jogador.tipo=='civilizacao':
+            from data import GOVERNOS
+            dados_governo=GOVERNOS.get(jogador.governo,{})
+            linhas.append(f'Governo {jogador.governo}: {dados_governo.get("efeito", "—")}; {government.vagas(jogador)} vaga(s).')
         for pol in sorted(jogador.politicas):
             mods = POLITICAS.get(pol, {}).get('modificadores', [])
             if mods: linhas.append(f'Política {pol}: ' + ', '.join(self._descricao_modificador(m) for m in mods))
@@ -2120,7 +2130,7 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.35',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.36',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

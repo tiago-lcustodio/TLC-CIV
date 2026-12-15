@@ -96,3 +96,7 @@ trade.py gerencia rotas por jogador, com IDs estáveis de cidades e UID do parce
 ### Políticas v0.35
 
 POLITICAS em data.py descreve pré-requisitos e modificadores; policy.py valida, adota, controla intervalo e escolhe para CPU. Jogador.modificadores já agrega políticas; efeitos econômicos passam por economy, efeitos militares por combat. policy_ui.py usa o atlas existente e não muda regras. Save 4 preserva conjunto de políticas e último turno de troca, opcional. ON_POLICY_CHANGED registra adoção. Vagas base encapsuladas para expansão na 0.36.
+
+### Governos v0.36
+
+GOVERNOS no catálogo e government.py definem pré-requisitos, capacidade, transições e decisão CPU. Jogador.modificadores agrega efeitos de governo apenas para civilizações. policy.vagas consulta government; adotar adiciona a vaga livre ou substitui política explicitamente (compatibilidade com vaga única). Redução de vagas exige seleção explícita e emite eventos de governo e política. Carregamento normaliza governo antes de políticas. Save 4 permanece retrocompatível. UI de política passa a ter duas abas; motor CPU é chamado antes da escolha de políticas.

@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.35 — políticas civilizacionais (em homologação)
+## 0.36 — governos (em homologação)
+
+- Organização tribal inicial (uma vaga), Monarquia (+1 produção/cidade), Oligarquia (+2 defesa militar), República (+1 ouro/cidade); governos avançados têm duas vagas e requisitos tecnológicos. Mudança gratuita a cada 20 turnos.
+- Políticas em múltiplas vagas, intervalo de 10 turnos preservado; substituição explícita e escolha da política mantida quando reduzir capacidade. Mudanças de governo preservam políticas compatíveis.
+- Painel Política com abas Governos e Políticas, confirmação, requisitos e estado ativo; IA escolhe governo e políticas pelo mesmo motor. Save 4 com campos opcionais de governo; nove testes novos. Execução da suíte e homologação gráfica pendentes.
+
+## 0.35 — políticas civilizacionais (homologada em main)
 
 - Seis políticas desbloqueadas por tecnologias existentes: Agrarismo, Artesanato, Patrocínio do saber, Mercantilismo, Tradição marcial e Cultos comunitários. Uma política ativa, sem custo, intervalo de dez turnos.
 - Bônus usam o motor de modificadores existente, inclusive força e defesa com tag militar. UI paginada com confirmação, requisitos e estado ativo; reutiliza ícones do atlas.

@@ -2,6 +2,7 @@
 from data import POLITICAS, TECNOLOGIAS, UNIDADES
 from requirements import MotorRequisitos
 from events import ON_POLICY_CHANGED
+import government
 
 INTERVALO_TROCA = 10
 VAGAS_BASE = 1
@@ -16,7 +17,7 @@ def validar_catalogo():
 
 
 def vagas(jogador):
-    return VAGAS_BASE
+    return government.vagas(jogador)
 
 
 def restantes(jogo,jogador):
@@ -47,14 +48,26 @@ def verificar(jogo,jogador,nome):
     return True,''
 
 
-def adotar(jogo,jogador,nome):
+def adotar(jogo,jogador,nome,substituir=None):
     ok,motivo=verificar(jogo,jogador,nome)
     if not ok: return False,motivo
     anteriores=sorted(jogador.politicas)
-    jogador.politicas={nome}
+    novas=set(jogador.politicas)
+    if len(novas)>=vagas(jogador):
+        if substituir is None and len(novas)==1:
+            substituir=next(iter(novas))
+        if substituir not in novas:
+            return False,'Escolha qual política ativa substituir.'
+        novas.remove(substituir)
+    elif substituir is not None:
+        return False,'Há vaga livre; não é necessário substituir.'
+    novas.add(nome)
+    if len(novas)>vagas(jogador):
+        return False,'Limite de políticas excedido.'
+    jogador.politicas=novas
     jogador.politica_ultima_troca=jogo.turno
     jogo.eventos.emitir(ON_POLICY_CHANGED,jogo.turno,jogador=jogador.uid,
-                        politica=nome,anteriores=anteriores)
+                        politica=nome,anteriores=anteriores,ativas=sorted(novas))
     return True,f'Política adotada: {nome}.'
 
 
@@ -89,9 +102,14 @@ def escolher_ia(jogo,jogador):
         return False
     pontos=pontuacoes(jogo,jogador)
     if not pontos: return False
-    nome=max(pontos,key=lambda n:(pontos[n],n))
-    if nome in jogador.politicas: return False
-    return adotar(jogo,jogador,nome)[0]
+    livres=[n for n in pontos if n not in jogador.politicas]
+    if not livres: return False
+    nome=max(livres,key=lambda n:(pontos[n],n))
+    if len(jogador.politicas)<vagas(jogador):
+        return adotar(jogo,jogador,nome)[0]
+    pior=min(jogador.politicas,key=lambda n:(pontos.get(n,0),n))
+    if pontos[nome]<=pontos.get(pior,0): return False
+    return adotar(jogo,jogador,nome,pior)[0]
 
 
 def processar_cpu(jogo):
