@@ -71,6 +71,8 @@ def executar(config,pasta,checkpoint=0):
     from game import Jogo
     from savegame import salvar_jogo
     from turn_manager import sequencia_proximo_turno
+    if config['limite_turnos']<1 or checkpoint<0:
+        raise ValueError('Simulação requer limite positivo e checkpoint não negativo.')
     pasta=Path(pasta)
     pasta.mkdir(parents=True,exist_ok=False)
     eventos=[]; metricas=[]; falhas=[]; tempos=[]; verificacoes=[]

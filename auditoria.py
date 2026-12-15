@@ -113,5 +113,15 @@ def estado_comparavel(jogo):
     for j in d['jogadores']:
         j.pop('visivel',None)
         j.pop('explorado',None)
-    return {k:d[k] for k in ('turno','ano','jogadores','cidades','unidades',
-                             'acampamentos_barbaros','resultado_partida','id_counters')}
+    import json
+    # Compara também o mapa persistente e o gerador aleatório. Normaliza
+    # listas/tuplas e a ordem das coleções de coordenadas.
+    mundo=d['mundo']
+    mapa={k:mundo[k] for k in ('largura','altura','seed','tiles','estradas')}
+    for k in ('variantes','melhorias'):
+        mapa[k]=sorted(mundo[k],key=lambda v:(v['x'],v['y']))
+    mapa['rios']=sorted(sorted(e) for e in mundo['rios'])
+    estado={k:d[k] for k in ('turno','ano','configuracao','jogadores','cidades','unidades',
+                            'acampamentos_barbaros','resultado_partida','id_counters','rng_state')}
+    estado['mapa']=mapa
+    return json.loads(json.dumps(estado,ensure_ascii=False))

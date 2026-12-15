@@ -105,4 +105,4 @@ python simular.py --seeds 12345 --turnos 50 --cpus 3 --checkpoint 10
 python simular.py --seeds 12345 23456 34567 --turnos 100 --checkpoint 25
 ```
 
-Relatórios em `auditorias/<data>/seed-<seed>/`: metricas.csv, eventos.json, resumo.json; lote.json agrega resultados. Código de saída 1 sinaliza exceção ou falha de integridade. Checkpoints comparam campos essenciais de save/load, em diretório temporário, sem substituir a partida. Tempo por turno inclui piloto e fechamento, exclui renderização, auditoria e checkpoint. Para a partida manual consulte [AUDITORIA.md](AUDITORIA.md).
+Relatórios em `auditorias/<data>/seed-<seed>/`: metricas.csv, eventos.json, resumo.json; lote.json agrega resultados. Código de saída 1 sinaliza exceção ou falha de integridade. Checkpoints comparam campos essenciais de save/load (incluindo mapa persistente e estado aleatório), em diretório temporário, sem substituir a partida. Tempo por turno inclui piloto e fechamento, exclui renderização, auditoria e checkpoint. Para a partida manual consulte [AUDITORIA.md](AUDITORIA.md).

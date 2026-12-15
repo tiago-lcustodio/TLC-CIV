@@ -22,7 +22,7 @@ Avalie também a legibilidade de menus, tempos de resposta, comportamento da IA,
 
 A simulação mantém o jogador de referência identificado como humano, usa piloto automático e não declara guerras ofensivas por ele. As IAs continuam podendo declará-las; bárbaros preservam a preferência pela referência. Não interpretar taxas de vitória como comparação simétrica ou evidência de equilíbrio. O piloto não reproduz escolhas de um jogador humano.
 
-Inspecione `resumo.json` (falhas, resultado, tempo), `metricas.csv` (evolução) e `eventos.json` (sequência de eventos). `lote.json` reúne os resumos. Os checkpoints verificam campos essenciais, excluindo visibilidade/exploração recalculadas; não são prova de equivalência integral nem teste de determinismo após retomada. A auditoria de invariantes sinaliza suspeitas e não modifica o estado. Duração do turno não inclui renderização, escrita de relatórios ou checkpoint; não equivale a FPS.
+Inspecione `resumo.json` (falhas, resultado, tempo), `metricas.csv` (evolução) e `eventos.json` (sequência de eventos). `lote.json` reúne os resumos. Os checkpoints verificam campos essenciais, incluindo mapa persistente e estado do gerador aleatório, excluindo visibilidade/exploração recalculadas e estruturas derivadas de rios; não são prova de equivalência integral nem teste de determinismo após retomada. A auditoria de invariantes sinaliza suspeitas e não modifica o estado. Duração do turno não inclui renderização, escrita de relatórios ou checkpoint; não equivale a FPS.
 
 ## Critérios para avançar à v0.40
 
