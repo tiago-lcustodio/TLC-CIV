@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.11, arte procedural das cidades e visão urbana.
+**Estado:** protótipo v0.39.12, automação de trabalhadores e modernização de unidades.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -156,3 +156,9 @@ Governador desligado por padrão, ativado por cidade: apenas escolhe projetos pa
 As cidades visíveis usam miniaturas vetoriais procedurais com quatro portes (população 1–2, 3–5, 6–9, 10+), telhados diferenciados, arquitetura por grupos de eras e bandeira de capital. Apenas cidades que efetivamente construíram Muralha têm anel defensivo, com três estilos visuais conforme porte/era. Não há bônus adicionais, novos custos ou níveis mecânicos de muralha; continuam vigentes as regras de resistência.
 
 Abra uma cidade própria → **Visão urbana** para ver o panorama esquemático: casas, edifícios concluídos, campos, pastos, minas, pesca, estrada (quando presente), sinais de dano e guarnição no centro. Abas Edifícios, Território e Guarnição exibem a composição real, incluindo quantidades e estado de fortificação. A quantidade de casas e o posicionamento dos elementos são simbólicos, e a miniatura estrangeira não exibe os inventários privados. Arte calculada e armazenada em cache, sem novas imagens externas, dependências ou campos de save. Upgrades mecânicos de muralha ficam para a expansão do catálogo tecnológico.
+
+## Revisão 0.39.12
+
+Selecione o Trabalhador e pressione **A** ou use Automatizar/Manual na ficha inferior. Marcador A identifica a automação; Tab ignora esses trabalhadores. A tecla A passa a ser reservada à automação (use a seta esquerda para mover a câmera). O trabalhador tenta uma obra ao ativar e no começo dos próximos turnos; usa os mesmos requisitos e cargas, procura Fazenda/Pasto/Mina em território próprio explorado e evita posições com inimigos/acampamentos visíveis em raio 2. Enquanto houver ameaça no seu local ou inexistir obra segura, espera sem consumir cargas. Replaneja a cada turno e reavalia ameaças após passos; não explora território desconhecido, não constrói estradas e não automatiza galés. A, X, ordem de movimento válida, G/F, embarque, obra manual bem-sucedida ou dano recebido interrompem automação. Saves 4 gravam a preferência por trabalhador; saves antigos começam manuais.
+
+Modernização: selecione um Guerreiro próprio e abra **Modernizar**. Metalurgia, 15 ouro, movimento disponível e presença em cidade própria estável permitem transformar em Lanceiro (força-base 10→14, defesa-base 8→12). Confirmação explícita preserva ID, experiência, nível, efeitos e proporção de PV; consome movimento restante e encerra rota/fortificação. Guerreiros permanecem treináveis. IA pode modernizar com as mesmas condições quando permanecerem pelo menos 20 ouro de reserva; não busca cidades especificamente para isso. O save permanece 4.

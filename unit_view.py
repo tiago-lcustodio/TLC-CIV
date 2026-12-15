@@ -3,6 +3,7 @@ import movement
 
 # Cor + glifo: distinguíveis também sem a percepção da cor.
 ESTADOS = {
+    'auto': ('A', (118, 205, 151), 'Automatizada'),
     'livre': ('!', (238, 197, 86), 'Aguardando ordens'),
     'rota': ('>', (105, 208, 224), 'Em rota'),
     'fortificada': ('F', (132, 173, 245), 'Fortificada'),
@@ -18,6 +19,7 @@ def estado(u):
     if u.esta_embarcada: return 'embarcada'
     if u.fortificada: return 'fortificada'
     if u.aguardando: return 'espera'
+    if getattr(u,'automatizada',False): return 'auto'
     if u.rota: return 'rota'
     return 'livre' if movement.disponivel(u) else 'esgotada'
 
@@ -25,6 +27,8 @@ def estado(u):
 def rotulo_estado(u):
     codigo = estado(u)
     rotulo = ESTADOS[codigo][2]
+    if codigo=='auto' and getattr(u,'automacao_status','').startswith('Automação pausada'):
+        return 'Automatizada: ameaça próxima'
     return f'{rotulo}: {len(u.rota)} passo(s)' if codigo == 'rota' else rotulo
 
 

@@ -138,3 +138,9 @@ Fila de até cinco projetos por cidade. A ordem manual precede o governador; req
 ## Visão urbana v0.39.11
 
 Quatro portes visuais derivados de população, três grupos de arquitetura por era (Antiga/Clássica, Medieval/Renascimento, Industrial em diante), paleta de telhado por civilização e bandeira de capital. A muralha só aparece se construída; três estilos visuais por porte/era não alteram resistência ou defesa. A visão ampliada é um panorama simbólico; não é uma representação tile a tile nem atribui casas por habitante. Inventários das cidades próprias listam os edifícios, melhorias territoriais, estradas e unidades presentes no centro, com estado de fortificação. A evolução mecânica de muralhas por tecnologia será avaliada na expansão histórica; sem alteração de combate nesta revisão.
+
+## Automação e modernização v0.39.12
+
+Automação humana é por Trabalhador e opcional, alternada com A; usa prioridades econômicas e busca local da IA, com restrição adicional a território próprio explorado e raio de segurança 2 de ameaças visíveis. Sem rota persistente entre turnos; replaneja e verifica visão a cada passo. Nenhuma carga extra, bônus, estrada automática ou ação naval. Controle manual e dano recebido desativam automação. O jogador pode reassumir em qualquer momento fora do processamento de turno.
+
+Guerreiro → Lanceiro após Metalurgia é a primeira modernização: 15 ouro, cidade própria estável, movimento disponível, sem embarque/carga; identidade da unidade, XP, nível, efeitos e fração de PV são preservados. Gasta o movimento, encerra rota/fortificação, não cria outra entidade. O Guerreiro segue treinável como alternativa barata. A IA usa o mesmo motor com 20 ouro de reserva após o custo; valores iniciais experimentais.

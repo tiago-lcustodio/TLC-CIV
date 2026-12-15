@@ -4,6 +4,7 @@ import ai_strategy as estrategia
 import combat
 import siege
 import urban
+import modernization
 
 
 class ControladorIA:
@@ -21,6 +22,12 @@ class ControladorIA:
             if u not in jogador.unidades or u.esta_embarcada or u.movimento<=0:
                 yield f'unidade {indice}/{len(unidades)}: aguardando'
                 continue
+            r=modernization.regra(u)
+            if not jogador.humano and r and jogador.ouro>=r['custo_ouro']+20:
+                ok,_=modernization.executar(jogo,jogador,u)
+                if ok:
+                    yield f'unidade {indice}/{len(unidades)}: modernizada'
+                    continue
             if combat.atacar_alvo_ia(jogo,jogador,u):
                 yield f'unidade {indice}/{len(unidades)}: combate'
                 continue

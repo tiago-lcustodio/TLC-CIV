@@ -13,6 +13,7 @@ import victory
 import movement
 import city_states
 import diario
+import worker_automation
 
 
 def sequencia_proximo_turno(self):
@@ -167,5 +168,14 @@ def sequencia_proximo_turno(self):
         self.atualizar_visibilidade_jogador(self.jogador_humano)
         yield
     if houve_rotas: self.verificar_primeiros_contatos()
+    for u in list(self.jogador_humano.unidades):
+        if not getattr(u,'automatizada',False): continue
+        self.status_processamento_turno='Executando obras automatizadas...'
+        anterior=getattr(u,'automacao_status','')
+        texto=worker_automation.agir(self,self.jogador_humano,u)
+        if texto.startswith(('Fazenda:','Pasto:','Mina:')) or (texto.startswith('Automação pausada') and texto!=anterior):
+            self.adicionar_notificacao(f'Trabalhador: {texto}','unidade')
+        self.verificar_primeiros_contatos()
+        yield
     self.status_processamento_turno='Turno concluído.'
     yield

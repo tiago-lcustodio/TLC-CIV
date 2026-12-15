@@ -156,3 +156,7 @@ urban.py concentra consumo, reserva, seleção de melhorias, crescimento, fome, 
 ### Visão urbana v0.39.11
 
 `city_view.py` deriva modelos imutáveis para miniatura e vista própria do estado atual sem modificá-lo. `city_art.py` gera primitivas geométricas puras em coordenadas normalizadas e as rasteriza em superfícies Pygame; caches LRU limitados por assinatura visual e tamanho (256 miniaturas, 64 panoramas). `city_view_ui.py` usa o painel comum e inventários paginados. Mapa conserva filtro de visibilidade, rótulos e barras de resistência; Status Geral compartilha miniatura. Não há instrumentos de persistência novos, interferência no RNG ou dependência adicional.
+
+### Automação e modernização v0.39.12
+
+`worker_automation.py` utiliza candidatos e pontuação de `ai_strategy.py`, busca local com conjunto permitido/bloqueios extras e execução de `territory.py`. `turn_manager.py` executa após as rotas manuais do novo turno; `Unidade.automatizada` é opcional no save 4 e ignorada para unidades não elegíveis. O estado A participa de `unit_view` e exclui a unidade da seleção automática/Tab. Controle manual e combate desligam automação. `modernization.py` valida e altera o objeto existente com atributos de catálogo; `modernization_ui.py` solicita confirmação e `ai.py` compartilha o motor. A cadeia de modernizações é declarativa e independente de obsolescência.

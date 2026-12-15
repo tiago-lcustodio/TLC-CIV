@@ -19,7 +19,7 @@ def distancia(a,b):
     return max(abs(a[0]-b[0]),abs(a[1]-b[1]))
 
 
-def mapa_local(jogo,jogador,u):
+def mapa_local(jogo,jogador,u,permitidos=None,extras=()):
     """A IA só planeja sobre terreno explorado; ocupação é uma restrição física."""
     origem=(u.x,u.y)
     conhecidos=set(jogador.explorado)
@@ -28,7 +28,7 @@ def mapa_local(jogo,jogador,u):
     cidades_inimigas={(c.x,c.y) for c in jogo.cidades if c.dono_id!=jogador.id}
     estrangeiro=diplomacy.bloqueios_fronteira(jogo,jogador,origem)
     campos={(a.x,a.y) for a in jogo.acampamentos_barbaros if a.ativo}
-    bloqueados=ocupados|cidades_inimigas|estrangeiro|campos
+    bloqueados=ocupados|cidades_inimigas|estrangeiro|campos|set(extras)
     bloqueados.discard(origem)
     custos={origem:0.0}
     pais={origem:None}
@@ -38,7 +38,7 @@ def mapa_local(jogo,jogador,u):
         if custo>custos[p]+1e-9: continue
         for dx,dy in VIZINHOS_8:
             q=(p[0]+dx,p[1]+dy)
-            if q not in conhecidos or q in bloqueados or distancia(origem,q)>RAIO_BUSCA:
+            if q not in conhecidos or q in bloqueados or (permitidos is not None and q not in permitidos) or distancia(origem,q)>RAIO_BUSCA:
                 continue
             if not jogo.mundo.passavel_para(*q,u.dominio): continue
             novo=custo+jogo.mundo.custo_movimento(p,q,u.dominio)

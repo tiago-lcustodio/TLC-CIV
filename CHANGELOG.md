@@ -1,11 +1,18 @@
 # Changelog
 
-## 0.39.11 — visão vetorial urbana e muralhas
+## 0.39.12 — automação de trabalhadores e modernização
+
+- A alterna automação por Trabalhador; ficha e marcador A, exclusão de Tab, ações imediatas e no início de turnos. Reutiliza busca da IA e regras territoriais, restritas a território próprio explorado e ameaças visíveis; sem estradas automáticas. Controle manual, embarque e dano recebido cancelam automação. A seta esquerda substitui A no movimento da câmera.
+- Guerreiro → Lanceiro após Metalurgia por 15 ouro em cidade própria estável, com prévia e confirmação. Preserva ID, XP, nível, efeitos e proporção de vida; consome movimento e encerra rota/fortificação. Guerreiro permanece treinável. IA usa as mesmas condições mais reserva de 20 ouro.
+- Save 4 mantém compatibilidade e adiciona flag de automação; modernização persiste pelo tipo existente.
+- Suíte: 254 cadastrados, 240 passaram, 14 pulados por ausência de Pygame. Homologação gráfica pendente.
+
+## 0.39.11 — visão vetorial urbana e muralhas (homologada em main)
 
 - Miniaturas próprias de quatro portes, três períodos arquitetônicos, telhado conforme civilização e bandeira de capital; três estilos de muralha exclusivamente visual, condicionados ao edifício real. Rótulos, fog of war e resistência preservados.
 - Visão urbana ampliada acessível na cidade: panorama procedural de casas, obras concluídas, melhorias e estradas, unidades presentes e sinais de dano. Listas paginadas de edifícios, território e guarnição, incluindo estado de fortificação. Inventários privados só de cidades próprias.
 - Geometria pura e cache limitado de superfícies; sem novos assets externos, novas dependências, mudanças de balanceamento ou schema de save.
-- Suíte: 242 cadastrados, 229 aprovados, 13 pulados por ausência de Pygame. Prévia geométrica conferida; homologação gráfica do jogo pendente.
+- Suíte: 242 cadastrados, 229 aprovados, 13 pulados por ausência de Pygame. Prévia geométrica conferida; homologação gráfica confirmada pelo mantenedor.
 
 ## 0.39.10 — planejamento urbano e governadores (homologada em main)
 

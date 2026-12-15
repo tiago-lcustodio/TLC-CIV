@@ -4,6 +4,8 @@ import combat
 import unit_view
 import movement
 import territory_ui
+import modernization
+import modernization_ui
 
 
 def texto_ajustado(jogo, texto, rect, fontes, cor=(235, 235, 235)):
@@ -32,6 +34,10 @@ def comandos(jogo):
             itens.append(('Fundar Cidade (B)', 'fundar', livre and jogo.pode_fundar()))
         elif u.tipo in ('Trabalhador', 'Galé'):
             itens.append(('Melhorias (B)', 'obras', livre))
+            if u.tipo=='Trabalhador':
+                itens.append(('Manual (A)' if u.automatizada else 'Automatizar (A)', 'automatizar', livre))
+        if modernization.regra(u):
+            itens.append(('Modernizar', 'modernizar', livre))
     itens.append(('Detalhes', 'detalhes', livre))
     return [(pygame.Rect(r), nome, acao, ativo)
             for r, (nome, acao, ativo) in zip(unit_view.botoes(jogo.unit_geometria['painel'], len(itens)), itens)]
@@ -90,6 +96,8 @@ def tratar_clique(jogo, pos):
         elif acao == 'cancelar': jogo.cancelar_rota_selecionada()
         elif acao == 'fundar': jogo.fundar_cidade()
         elif acao == 'obras': territory_ui.abrir(jogo)
+        elif acao == 'automatizar': jogo.alternar_trabalhador_automatico()
+        elif acao == 'modernizar': modernization_ui.abrir(jogo)
         elif acao == 'detalhes': jogo.abrir_ajuda_unidade(jogo.unidade_selecionada)
         break
     return True

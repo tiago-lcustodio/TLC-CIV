@@ -49,6 +49,8 @@ import activities
 import activities_ui
 import diario
 import movement
+import worker_automation
+import modernization_ui
 import unit_view
 import unit_ui
 import dashboard_ui
@@ -553,6 +555,7 @@ class Jogo:
             if u.dono_id==self.jogador_humano.id:
                 movement.carregar_rota(self.mundo,u,ud.get('rota',[]),ud.get('fortificar_ao_chegar',False))
                 u.aguardando=bool(ud.get('aguardando',False)) and not u.rota and u.movimento<=0 and not u.esta_embarcada
+                worker_automation.carregar(self.jogador_humano,u,ud.get('automatizada',False))
 
         for ad in dados.get('acampamentos_barbaros',[]):
             a=AcampamentoBarbaro(ad['x'],ad['y'],ad.get('dono_id',self.jogador_barbaro.id if self.jogador_barbaro else -1),ad.get('id'),
@@ -728,10 +731,20 @@ class Jogo:
             self.mensagem=f'{u.tipo} fortificado. Repouso completo recupera PV.'
             self.apos_acao_unidade(u)
 
+    def alternar_trabalhador_automatico(self):
+        u=self.unidade_selecionada
+        ok,self.mensagem=worker_automation.alternar(self,self.jogador_humano,u)
+        if ok:
+            self.atualizar_visibilidade_jogador(self.jogador_humano)
+            self.verificar_primeiros_contatos()
+            if u not in self.jogador_humano.unidades or u.automatizada:
+                self.apos_acao_unidade(u)
+
     def cancelar_rota_selecionada(self):
         u=self.unidade_selecionada
-        if u and u.dono_id==self.jogador_humano.id and u.rota:
-            u.cancelar_rota(); self.mensagem=f'{u.tipo}: rota cancelada.'
+        if u and u.dono_id==self.jogador_humano.id and (u.rota or u.automatizada):
+            u.automatizada=False
+            u.cancelar_rota(); self.mensagem=f'{u.tipo}: ordens automáticas canceladas.'
 
     # ---------- capital / estradas ----------
     def definir_capital(self, jogador, cidade):
@@ -1157,7 +1170,8 @@ class Jogo:
     def construir_melhoria(self,tipo):
         u=self.unidade_selecionada
         if u is None: return
-        _,self.mensagem=territory.executar(self,self.jogador_humano,u,tipo,(u.x,u.y))
+        ok,self.mensagem=territory.executar(self,self.jogador_humano,u,tipo,(u.x,u.y))
+        if ok: u.automatizada=False
 
     def construir_estrada(self):
         self.construir_melhoria('Estrada')
@@ -2051,6 +2065,9 @@ class Jogo:
                 if self.rect_confirmar_nome.collidepoint(e.pos) and self.campo_nome.strip(): self.confirmar_fundacao()
                 elif self.rect_cancelar_nome.collidepoint(e.pos): self.modal=None
             return
+        if self.modal=='modernizar':
+            modernization_ui.tratar_evento(self,e)
+            return
         if self.modal=='obras':
             territory_ui.tratar_evento(self,e)
             return
@@ -2115,7 +2132,7 @@ class Jogo:
     def mover_camera_teclado(self):
         if self.modal or self.processando_turno: return
         k=pygame.key.get_pressed()
-        if k[pygame.K_LEFT] or k[pygame.K_a]: self.offset_x-=self.velocidade_scroll
+        if k[pygame.K_LEFT]: self.offset_x-=self.velocidade_scroll
         if k[pygame.K_RIGHT] or k[pygame.K_d]: self.offset_x+=self.velocidade_scroll
         if k[pygame.K_UP] or k[pygame.K_w]: self.offset_y-=self.velocidade_scroll
         if k[pygame.K_DOWN] or k[pygame.K_s]: self.offset_y+=self.velocidade_scroll
@@ -2158,6 +2175,8 @@ class Jogo:
                         activities_ui.abrir(self,'avisos')
                     elif e.key==pygame.K_TAB:
                         self.selecionar_proxima_unidade(self.unidade_selecionada,manual=True)
+                    elif e.key==pygame.K_a:
+                        self.alternar_trabalhador_automatico()
                     elif e.key==pygame.K_g:
                         self.aguardar_unidade()
                     elif e.key==pygame.K_x:
@@ -2253,9 +2272,10 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.11',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.12',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
+            elif self.modal=='modernizar': modernization_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': religion_ui.desenhar(self)
             elif self.modal=='economia': trade_ui.desenhar(self)

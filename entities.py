@@ -20,6 +20,7 @@ class Unidade:
         self.rota = []
         self.fortificar_ao_chegar = False
         self.aguardando = False
+        self.automatizada = False
         self.selecionada = False
         self.fortificada = False
         self.melhorias_max = dados.get('melhorias_max', 0)
@@ -83,6 +84,7 @@ class Unidade:
         if not self.pode_embarcar(unidade):
             return False
         unidade.embarcada_em = self
+        unidade.automatizada=False
         unidade.cancelar_rota()
         unidade.movimento = 0
         unidade.fortificada = False
@@ -149,6 +151,7 @@ class Unidade:
         self.cancelar_rota()
         self.movimento=0
         self.aguardando=True
+        self.automatizada=False
         self.fortificada=False
         return True
 
@@ -156,6 +159,7 @@ class Unidade:
         if self.esta_embarcada:
             return
         self.fortificada = True
+        self.automatizada=False
         self.aguardando = False
         self.movimento = 0
         self.cancelar_rota()

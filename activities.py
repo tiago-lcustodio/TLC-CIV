@@ -5,6 +5,7 @@ from data import TECNOLOGIAS, CRENCAS
 import policy
 import government
 import religion
+import modernization
 
 
 def listar(jogo):
@@ -53,6 +54,9 @@ def listar(jogo):
     hostis=[v for v in jogo.unidades if v.dono_id!=j.id and (v.x,v.y) in j.visivel and not v.esta_embarcada and combat.hostis(jogo,j.id,v.dono_id)]
     for u in j.unidades:
         if u.esta_embarcada: continue
+        if modernization.regra(u) and modernization.verificar(jogo,j,u)[0]:
+            r=modernization.regra(u)
+            add('unidade',f'{u.tipo}: modernização disponível',f'{r["destino"]} por {r["custo_ouro"]} ouro; selecione Modernizar.',u.id)
         if u.vida<u.vida_max:
             add('unidade',f'{u.tipo}: ferido',f'{u.vida}/{u.vida_max} PV. Fortificar permite recuperar vida.',u.id)
         if any(combat.distancia(u,v)<=2 for v in hostis):

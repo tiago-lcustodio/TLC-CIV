@@ -128,12 +128,17 @@ def executar(jogo,a,b):
     a.cancelar_rota()
     b.vida -= golpe
     if golpe and b.rota: b.cancelar_rota()
+    if golpe and getattr(b,'automatizada',False):
+        b.automatizada=False
+        texto_auto=True
+    else: texto_auto=False
     a.vida -= contra
     if a.vida > 0:
         a.experiencia += 2
     if b.vida > 0 and contra:
         b.experiencia += 1
     texto=f'Atacante: {rotulo(jogo,a)}. Defensor: {rotulo(jogo,b)}. Dano ao defensor: {golpe} PV. Contra-ataque: {contra} PV.'
+    if texto_auto: texto+=' Automação do defensor interrompida.'
     baixas = []
     for u in (a,b):
         if u.vida <= 0:

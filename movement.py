@@ -6,7 +6,7 @@ EPS=1e-9
 
 def disponivel(u):
     return (u.vida>0 and not u.esta_embarcada and not u.fortificada
-            and not u.aguardando and not u.rota and u.movimento>EPS)
+            and not u.aguardando and not getattr(u,"automatizada",False) and not u.rota and u.movimento>EPS)
 
 
 def proxima(jogador,atual=None):
@@ -37,6 +37,7 @@ def ordenar(jogo,u,destino,fortificar=False):
     destino=tuple(destino)
     origem=(u.x,u.y)
     if destino==origem:
+        u.automatizada=False
         u.cancelar_rota()
         if fortificar and u.movimento>EPS: u.fortificar()
         return True,'Ordem de deslocamento cancelada.' if not fortificar else 'Unidade no destino.'
@@ -50,6 +51,7 @@ def ordenar(jogo,u,destino,fortificar=False):
     rota=diplomacy.limitar_rota(jogo,jogo.jogador_por_id(u.dono_id),origem,rota)
     if not rota or rota[-1]!=destino:
         return False,'Não há caminho permitido até o destino.'
+    u.automatizada=False
     u.definir_rota(rota)
     u.fortificar_ao_chegar=bool(fortificar)
     return True,avancar(jogo,u)

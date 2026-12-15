@@ -89,5 +89,7 @@ def tratar_evento(jogo,e):
             ok,motivo=territory.executar(jogo,jogo.jogador_humano,jogo.unidade_selecionada,*valor)
             jogo.mensagem=motivo
             jogo.obras_mensagem=motivo
-            if ok: jogo.modal=None
+            if ok:
+                if jogo.unidade_selecionada: jogo.unidade_selecionada.automatizada=False
+                jogo.modal=None
         return

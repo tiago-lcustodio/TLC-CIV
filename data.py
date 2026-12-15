@@ -157,6 +157,8 @@ UNIDADES = {
 UNIDADES['Guerreiro Bárbaro'] = dict(UNIDADES['Guerreiro'], nome='Guerreiro Bárbaro',
     sigla='GB', marcador='B!', forca=7, defesa=6, somente_barbaros=True,
     sprite='Guerreiro', tags=['militar','terrestre','corpo_a_corpo','antiga','barbaro'])
+# Caminho de modernização independente de obsolescência: Guerreiro barato continua treinável.
+UNIDADES['Guerreiro']['modernizacao']={'destino':'Lanceiro','tecnologia':'Metalurgia','custo_ouro':15}
 
 CONSTRUCOES = {
     'Templo': {
