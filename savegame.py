@@ -83,6 +83,7 @@ def serializar_jogo(jogo):
             'capital': c.capital,
             'dano_cerco': c.dano_cerco, 'ultimo_ataque': c.ultimo_ataque, 'ocupacao_ate': c.ocupacao_ate,
             'pressao_religiosa': dict(c.pressao_religiosa),
+            'cultura_total':c.cultura_total,'cultura_reserva':c.cultura_reserva,'pressao_cultural':dict(c.pressao_cultural),
             'melhorias': [list(m) for m in c.melhorias],
             'raio_territorio': c.raio_territorio,
             'tiles_territorio': _set_points(c.tiles_territorio),
@@ -131,7 +132,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.39.13',
+        'game_version': '0.39.15',
         'ativ_auto': getattr(jogo,'ativ_auto',False),
         'notificacoes': getattr(jogo,'notificacoes',[]),
         'cronicas': getattr(jogo,'cronicas',[]),

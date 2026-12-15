@@ -1,6 +1,6 @@
 import math
 
-from data import UNIDADES, CONSTRUCOES, LIMITES_LEALDADE
+from data import UNIDADES, CONSTRUCOES
 from requirements import MotorRequisitos
 from catalog import esta_obsoleto
 from economy import estimar_turnos
@@ -251,6 +251,9 @@ class Cidade:
         self.ultimo_ataque = -1
         self.ocupacao_ate = 0
         self.pressao_religiosa = {}
+        self.cultura_total = 0
+        self.cultura_reserva = 0
+        self.pressao_cultural = {}
 
     @property
     def resistencia_max(self):
@@ -268,9 +271,7 @@ class Cidade:
         return self.LIMITES_POPULACAO[i] if 0 <= i < len(self.LIMITES_POPULACAO) else None
 
     def proximo_limite_lealdade(self):
-        for limite in LIMITES_LEALDADE:
-            if limite not in self.limites_lealdade_atingidos:
-                return limite
+        # Compatibilidade com chamadas legadas: os limiares não expandem mais.
         return None
 
     def adicionar_recursos(self, alimento=0, producao=0, fe=0, ciencia=0, ouro=0, lealdade=0, felicidade=None, permitir_crescimento=True):
@@ -282,13 +283,9 @@ class Cidade:
         if felicidade is not None: self.felicidade=felicidade
         cresceu=urban.avancar_demografia(self,alimento,permitir_crescimento)
 
-        expansoes = 0
-        for limite in LIMITES_LEALDADE:
-            if self.lealdade >= limite and limite not in self.limites_lealdade_atingidos:
-                self.limites_lealdade_atingidos.add(limite)
-                self.raio_territorio += 1
-                expansoes += 1
-        return cresceu, expansoes
+        # A expansão deixou de depender da Lealdade; o fechamento cultural
+        # disputa tiles neutros simultaneamente entre cidades.
+        return cresceu, 0
 
     def adicionar_modificador_temporario(self, modificador):
         self.modificadores_temporarios.append(dict(modificador))

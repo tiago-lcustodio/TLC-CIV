@@ -161,6 +161,9 @@ UNIDADES['Guerreiro Bárbaro'] = dict(UNIDADES['Guerreiro'], nome='Guerreiro Bá
 UNIDADES['Guerreiro']['modernizacao']={'destino':'Lanceiro','tecnologia':'Metalurgia','custo_ouro':15}
 
 CONSTRUCOES = {
+    'Monumento': {'nome':'Monumento','arte_procedural':True,'sigla':'MO','custo_producao':14,'tecnologia':None,'era':'Antiga',
+                  'requisitos':[],'tags':['cidade','antiga','cultura'],'manutencao_ouro':0,
+                  'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[]},
     'Templo': {
         'nome': 'Templo', 'sigla': 'TP', 'custo_producao': 20,
         'tecnologia': 'Cerimonial', 'era': 'Antiga', 'requisitos': [],

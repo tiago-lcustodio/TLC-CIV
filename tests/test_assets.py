@@ -22,7 +22,7 @@ class TestAtlas(unittest.TestCase):
         for categoria, catalogo in [('unidade', UNIDADES), ('construcao', CONSTRUCOES),
                                      ('melhoria', MELHORIAS), ('tecnologia', TECNOLOGIAS),
                                      ('recurso', ICONES_RECURSOS)]:
-            esperados.update(f"{categoria}/{catalogo[n].get('sprite',n) if categoria in ('unidade','construcao') else n}" for n in catalogo)
+            esperados.update(f"{categoria}/{catalogo[n].get('sprite',n) if categoria in ('unidade','construcao') else n}" for n in catalogo if not (categoria=="construcao" and catalogo[n].get("arte_procedural")))
         esperados.update(f'variante/{v["nome"]}' for lista in VARIANTES_TERRENO.values()
                          for v in lista if v.get('nome'))
         esperados.update(['cidade/Comum', 'cidade/Capital', 'cidade/Acampamento'])

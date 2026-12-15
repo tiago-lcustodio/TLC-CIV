@@ -10,7 +10,7 @@ OURO=(231,202,133)
 POSITIVO=(151,211,168)
 ALERTA=(236,169,132)
 TEMAS={'status':(119,174,200),'politica':(211,177,108),'religiao':(184,150,219),
-       'economia':(208,188,109),'diplomacia':(113,190,181),'militar':(205,136,125)}
+       'cultura':(221,158,102),'economia':(208,188,109),'diplomacia':(113,190,181),'militar':(205,136,125)}
 
 
 def painel(jogo,caixa,tema):

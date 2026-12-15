@@ -84,6 +84,12 @@ def edificio(f,nome,x,y,telhado,estilo):
         f.rect(PEDRA,x,y-22,35,18)
         for xx in range(x+3,x+34,9): f.rect((245,225,175),xx,y-23,5,19)
         f.poli(telhado,[(x-3,y-23),(x+18,y-39),(x+38,y-23)])
+    elif nome=='Monumento':
+        f.rect(SOMBRA,x-3,y-5,36,6)
+        f.rect(PEDRA,x,y-10,30,5)
+        f.rect(PEDRA,x+5,y-16,20,6)
+        f.poli(OURO,[(x+9,y-16),(x+11,y-42),(x+15,y-48),(x+19,y-42),(x+21,y-16)])
+        f.linha(ESCURO,[(x+15,y-44),(x+15,y-18)],1)
     elif nome=='Celeiro':
         casa(f,x,y,30,21,(161,104,52))
         for i in range(3): f.rect(OURO,x+3+i*8,y-15,5,6)

@@ -53,6 +53,8 @@ def transferir_propriedade(jogo,c,novo):
     c.descartar_projetos()
     c.dono_id=novo.id
     c.lealdade=0
+    c.cultura_reserva=0
+    c.pressao_cultural={}
     c.em_revolta=False
     c.festival_ate=0
     c.conter_crescimento=False

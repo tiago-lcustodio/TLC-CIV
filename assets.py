@@ -33,6 +33,20 @@ class GerenciadorAssets:
         return self.atlas is not None
 
     def obter(self, categoria, nome, tamanho=24, escuro=False):
+        if categoria=='construcao' and nome=='Monumento':
+            dim=(tamanho,tamanho) if isinstance(tamanho,int) else tuple(tamanho)
+            chave=('procedural/Monumento',dim,bool(escuro))
+            if min(dim)<1: return None
+            if chave not in self.cache:
+                surf=pygame.Surface((32,32),pygame.SRCALPHA)
+                pygame.draw.ellipse(surf,(64,54,46),(2,25,28,6))
+                pygame.draw.rect(surf,(177,161,123),(3,23,26,5))
+                pygame.draw.rect(surf,(222,204,153),(7,19,18,5))
+                pygame.draw.polygon(surf,(236,191,102),[(11,19),(12,7),(16,2),(20,7),(21,19)])
+                pygame.draw.line(surf,(132,98,61),(16,4),(16,19),2)
+                if escuro: surf.fill((100,100,100,255),special_flags=pygame.BLEND_RGBA_MULT)
+                self.cache[chave]=pygame.transform.smoothscale(surf,dim)
+            return self.cache[chave]
         if categoria in ('unidade','construcao'):
             from data import UNIDADES, CONSTRUCOES
             nome=(UNIDADES if categoria=='unidade' else CONSTRUCOES).get(nome,{}).get('sprite',nome)

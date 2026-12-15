@@ -276,7 +276,7 @@ def escolher_producao(jogo,jogador,cidade):
         oferecer('unidade','Galé',64)
     if not jogador.religiao_fundada and not any('Templo' in c.construcoes or c.producao_nome=='Templo' for c in jogador.cidades):
         oferecer('construcao','Templo',79)
-    for nome,score in [('Oficina',85),('Biblioteca',80),('Celeiro',73),('Mercado',62),('Templo',40),('Muralha',30)]:
+    for nome,score in [('Oficina',85),('Biblioteca',80),('Celeiro',73),('Mercado',62),('Monumento',58),('Templo',40),('Muralha',30)]:
         oferecer('construcao',nome,score)
     if militares<2*nc:
         for nome,score in [('Guerreiro',20),('Lanceiro',24),('Arqueiro',23)]:

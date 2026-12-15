@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.14, identidade e difusão religiosa.
+**Estado:** protótipo v0.39.15, cultura e fronteiras.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -170,3 +170,7 @@ Estradas deixam de ser uma obra manual de Trabalhador. Ligações locais própri
 ## Revisão 0.39.14
 
 Nome editável na fundação (até 28 caracteres, sem duplicação), símbolo vetorial da crença e cor do fundador. Emblemas junto às cidades visíveis; aro dourado marca cidade sagrada mesmo se conquistada ou convertida. R ou Fluxos no painel alterna setas de influência passiva entre cidades atualmente visíveis. A aba Cidades explica pressão, limiar 10, prevalência sem empate e previsão de fontes próximas, comércio, cidade sagrada e perda nas cidades próprias. Caravanas ativas transmitem até +2 de pressão por religião/cidade/turno, nos dois sentidos, além dos +4 de proximidade e +2 de cidade sagrada já existentes; não substituem perda de um ponto nas religiões não predominantes. A difusão ativa mostra a origem e a pressão prevista (+25, demais −10) e a interface oferece destinos próprios ou visíveis. Crônicas registram mudanças observáveis de predomínio e difusão ativa própria. Save 4 preservado; identidades derivadas de crença, nome e fundador já gravados.
+
+## Revisão 0.39.15
+
+Cultura é local: +1 base, +1 por três habitantes (até +3), Monumento +2 (14 produção, disponível desde o início), Templo, Biblioteca e Praça Pública +1 cada, Festival +2. O patrimônio cultural acumulado não é gasto; a reserva local (até 40) financia um tile neutro contíguo por fechamento ao custo 8 + 2 por distância de Chebyshev do centro, até raio 6. Não há mais expansão em anéis pela Lealdade; território inicial e fronteiras antigas permanecem. Territórios de outras cidades, acampamentos, água profunda e unidades estrangeiras bloqueiam a expansão. Disputas resolvidas simultaneamente por força cultural; empates entre povos deixam o tile neutro e cidades podem tentar outro. Não há anexação direta de território estrangeiro. Influência até 6 tiles de cidades estáveis; diferença rival de 5 ou 12 pontos causa −1 ou −2 Lealdade no próximo turno. As regras existentes de secessão continuam. Abra Cultura para produção, reserva, possíveis alvos, patrimônio e pressão; C alterna a camada visual (dourado: alvo próprio possível; vermelho: penalidade cultural). Revolta e ocupação suspendem produção e influência ativa. Saves 4 antigos começam com cultura zero sem perder território; conquista conserva patrimônio, zera reserva e pressão anterior. Não há pontuação cultural direta nesta revisão.

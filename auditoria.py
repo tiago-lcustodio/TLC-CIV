@@ -3,6 +3,7 @@ from collections import Counter
 import government
 import policy
 import religion
+import culture
 import trade
 import victory
 import city_states
@@ -42,6 +43,9 @@ def verificar(jogo):
         for tipo,x,y in c.melhorias:
             exigir((x,y) in c.tiles_territorio and jogo.mundo.melhoria_em(x,y)==tipo,
                    f'{c.id}: melhoria inconsistente {tipo} ({x},{y})')
+        exigir(type(c.cultura_total) is int and type(c.cultura_reserva) is int and 0<=c.cultura_reserva<=min(c.cultura_total,culture.RESERVA_MAX),f'{c.id}: reserva cultural inválida')
+        for uid,p in c.pressao_cultural.items():
+            exigir(any(j.uid==uid and j.tipo!='barbaro' for j in jogo.jogadores) and type(p) is int and 0<p<=60,f'{c.id}: pressão cultural inválida {uid}')
         for uid,p in c.pressao_religiosa.items():
             exigir(uid in religioes and type(p) is int and 0<p<=religion.MAX_PRESSAO,
                    f'{c.id}: pressão religiosa inválida {uid}')
@@ -110,6 +114,9 @@ def medir(jogo,turno_concluido,segundos=0.0):
             caravanas_em_viagem=rotas['em_viagem'],
             receita_comercial=receitas.get(j.id,0),governo=j.governo,
             politicas='; '.join(sorted(j.politicas)),religiao=(j.religiao_fundada or {}).get('nome',''),
+            cultura_total=sum(c.cultura_total for c in j.cidades),
+            cultura_por_turno=sum(culture.taxa(jogo,c) for c in j.cidades),
+            cidades_pressao_cultural=sum(culture.pressao(jogo,c)[0]>0 for c in j.cidades),
             cidades_seguidoras=sum(religion.predominante(c)==j.uid for c in jogo.cidades),
             protegidas=sum(b.pacto_estado is not None and b.pacto_estado['patrono']==j.uid and b.pacto_estado['tipo']=='protecao' for b in jogo.jogadores),
             vassalas=sum(b.pacto_estado is not None and b.pacto_estado['patrono']==j.uid and b.pacto_estado['tipo']=='vassalagem' for b in jogo.jogadores),

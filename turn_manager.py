@@ -9,6 +9,7 @@ import trade
 import policy
 import government
 import religion
+import culture
 import victory
 import movement
 import city_states
@@ -124,6 +125,9 @@ def sequencia_proximo_turno(self):
     yield
     self.status_processamento_turno='Processando influência e vínculos de cidades-estado...'
     city_states.processar(self)
+    yield
+    self.status_processamento_turno='Difundindo cultura e expandindo fronteiras...'
+    culture.processar(self)
     yield
 
     # Não iniciar o turno seguinte nem conceder ações extras após o resultado.

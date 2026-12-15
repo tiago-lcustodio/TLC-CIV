@@ -45,6 +45,8 @@ import government
 import religion
 import religion_ui
 import religion_map_ui
+import culture
+import culture_ui
 import victory
 import victory_ui
 import barbaros
@@ -145,6 +147,7 @@ class Jogo:
         self.menu_aberto = None
         self.campo_nome = ''
         self.mapa_religiao = False
+        self.mapa_cultura = False
         self.mensagem = (
             f'Mapa seed {self.mundo.seed}: {self.mundo.rios_criados} bacia(s) e {self.mundo.afluentes_criados} afluente(s) — densidade {self.mundo.densidade_rios}. '
             f'Dica: valor = estoque; (+X/t) = ganho por turno; Produção = +X/t.'
@@ -538,6 +541,7 @@ class Jogo:
             c.dano_cerco=max(0,min(c.resistencia_max-1,int(cd.get('dano_cerco',0))))
             c.ultimo_ataque=int(cd.get('ultimo_ataque',-1)); c.ocupacao_ate=int(cd.get('ocupacao_ate',0))
             c.pressao_religiosa=religion.carregar_pressao(self,cd.get('pressao_religiosa',{}))
+            culture.carregar(self,c,cd)
             self._adicionar_cidade(c,emitir_evento=False)
 
         unidades_por_id={}
@@ -611,8 +615,8 @@ class Jogo:
         self.rect_sobre = pygame.Rect(88, ALTURA_BARRA_MENU, 135, 30)
         y = ALTURA_BARRA_MENU + ALTURA_BARRA_STATUS + 5
         botoes=(('proximo_turno',112),('status_geral',94),('politica',72),('tecnologia',88),
-                ('religiao',76),('economia',78),('diplomacia',88),('militar',68))
-        fator=min(1,max(0.35,(self.largura_tela-16-7*6)/sum(w for _,w in botoes)))
+                ('religiao',76),('cultura',72),('economia',78),('diplomacia',88),('militar',68))
+        fator=min(1,max(0.35,(self.largura_tela-16-(len(botoes)-1)*6)/sum(w for _,w in botoes)))
         x=8
         for nome,w in botoes:
             largura=int(w*fator)
@@ -1249,7 +1253,7 @@ class Jogo:
         }
         pop_anterior=c.populacao
         c.felicidade=r['felicidade']
-        cresceu, expansoes=c.adicionar_recursos(**locais,permitir_crescimento=not c.ocupada(self.turno) and c.felicidade>=0)
+        cresceu, _=c.adicionar_recursos(**locais,permitir_crescimento=not c.ocupada(self.turno) and c.felicidade>=0)
         c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
         if c.populacao<pop_anterior:
             texto=f'{c.nome} perdeu população por escassez de alimentos.'
@@ -1261,13 +1265,6 @@ class Jogo:
             mensagens.append(f'{c.nome} cresceu para {c.populacao}')
             self.eventos.emitir(ON_CITY_GROWTH,self.turno,cidade_id=c.id,populacao_anterior=pop_anterior,populacao=c.populacao)
             if notificar: self.adicionar_notificacao(f'{c.nome} cresceu para População {c.populacao}.','cidade')
-        if expansoes:
-            novos=self._expandir_territorio_cidade(c)
-            texto_exp=f'{c.nome} expandiu suas fronteiras para raio {c.raio_territorio} (+{novos} tiles).'
-            mensagens.append(texto_exp)
-            self.eventos.emitir(ON_BORDER_EXPANDED,self.turno,cidade_id=c.id,raio=c.raio_territorio,novos_tiles=novos)
-            if notificar: self.adicionar_notificacao(texto_exp,"cidade")
-
         # Revolta e secessão são avaliadas antes da produção do turno.
         secedeu=self.verificar_estabilidade_cidade(c,notificar=notificar)
         if secedeu or c.dono_id != jogador.id:
@@ -1500,7 +1497,7 @@ class Jogo:
         controles_ativos=not self.processando_turno and self.resultado_partida is None
         self.botao(self.rect_proximo_turno,'Próximo Turno' if self.rect_proximo_turno.width>=94 else 'Turno',controles_ativos,(57,102,69) if controles_ativos else None)
         self.botao(self.rect_status_geral,'Status Geral' if self.rect_status_geral.width>=84 else 'Status',controles_ativos,(61,70,82) if controles_ativos else None)
-        for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
+        for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_cultura,'Cultura'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
             rotulo=txt if self.fonte_pequena.size(txt)[0]<=rect.width-4 else {'Tecnologia':'Tecnol.','Diplomacia':'Diplom.','Religião':'Relig.','Economia':'Econ.'}.get(txt,txt)
             self.botao(rect,rotulo,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)))
         unit_ui.desenhar(self)
@@ -1630,6 +1627,7 @@ class Jogo:
         religion_map_ui.desenhar_fluxos(self,TAMANHO_TILE)
         unit_ui.desenhar_trajetorias(self,TAMANHO_TILE)
         self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades()
+        culture_ui.desenhar_mapa(self,TAMANHO_TILE)
         if getattr(self,'mapa_religiao',False):
             legenda=self.fonte_pequena.render('Religião · setas: pressão passiva | aro dourado: cidade sagrada | R: ocultar',True,(245,233,219))
             pos=(self.viewport.x+8,self.viewport.y+8)
@@ -1733,7 +1731,7 @@ class Jogo:
         titulo_cidade = f'{c.nome}' + (' — Capital' if c.capital else '') + f' — {self.jogador_humano.civilizacao}'
         self.desenhar_texto_quebrado(titulo_cidade,self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+18,caixa.width-395,2,caixa.y+54)
         r, detalhes=self.detalhamento_rendimentos_cidade(c)
-        limite=c.limite_proxima_populacao(); prox_leal=c.proximo_limite_lealdade()
+        limite=c.limite_proxima_populacao(); alvo_cultura=culture.proximo(self,c)
 
         estado=' | EM REVOLTA' if c.em_revolta else ''
         if c.ocupada(self.turno): estado+=f' | Ocupação: {c.ocupacao_ate-self.turno}t'
@@ -1745,11 +1743,11 @@ class Jogo:
             ('alimento', c.alimento, r['alimento'], 'local'), ('producao', None, r['producao'], 'local'),
             ('ouro', self.jogador_humano.ouro, r['ouro'], 'global'), ('ciencia', self.jogador_humano.ciencia, r['ciencia'], 'global'),
             ('fe', self.jogador_humano.fe, r['fe'], 'global'), ('lealdade', c.lealdade, r['lealdade'], 'local'),
-            ('felicidade', c.felicidade, r['felicidade'], 'local'),
+            ('felicidade', c.felicidade, r['felicidade'], 'local'), ('cultura',c.cultura_reserva,culture.taxa(self,c),'local'),
         ]
         colw=max(1,(caixa.width-50)//4)
         nomes_recursos={'alimento':'Alimento','producao':'Produção','ouro':'Ouro',
-                        'ciencia':'Ciência','fe':'Fé','lealdade':'Lealdade','felicidade':'Felicidade'}
+                        'ciencia':'Ciência','fe':'Fé','lealdade':'Lealdade','felicidade':'Felicidade','cultura':'Cultura'}
         for i,(chave,estoque,ganho,escopo) in enumerate(recursos_cidade):
             rotulo=nomes_recursos[chave]
             if chave=='producao':
@@ -1762,7 +1760,7 @@ class Jogo:
             self.desenhar_texto_quebrado(txt,self.fonte_pequena,(225,225,225),px+desloc,py,max(1,colw-8-desloc),0,py+22)
 
         yinfo=caixa.y+140
-        leal_txt=(f'Próxima expansão por Lealdade: {prox_leal if prox_leal is not None else "máximo provisório"} | '
+        leal_txt=(f'Expansão cultural: {str(c.cultura_reserva)+"/"+str(culture.custo(c,alvo_cultura)) if alvo_cultura else "sem tiles disponíveis"} | '
                   f'Alimento: {r["alimento_bruto"]} bruto − {r["consumo_alimento"]} consumo | Melhorias ativas: {r["melhorias_ativas"]} | Administração: felicidade e crescimento.')
         yinfo=self.desenhar_texto_quebrado(leal_txt,self.fonte_pequena,(205,190,225),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+190)
         _, efeitos = self.modificadores_entorno_cidade(c)
@@ -2131,6 +2129,9 @@ class Jogo:
                 self._abrir_proxima_saudacao()
                 self._abrir_atividades_auto()
             return
+        if self.modal=='cultura':
+            culture_ui.tratar_evento(self,e)
+            return
         if self.modal=='religiao':
             religion_ui.tratar_evento(self,e)
             return
@@ -2192,8 +2193,13 @@ class Jogo:
                         self.menu_aberto=None; self.selecionar_unidade(None)
                     elif e.key==pygame.K_SPACE:
                         self.proximo_turno()
+                    elif e.key==pygame.K_c:
+                        self.mapa_cultura=not getattr(self,'mapa_cultura',False)
+                        if self.mapa_cultura: self.mapa_religiao=False
+                        self.mensagem='Camada cultural: '+('visível' if self.mapa_cultura else 'oculta')
                     elif e.key==pygame.K_r:
                         self.mapa_religiao=not getattr(self,'mapa_religiao',False)
+                        if self.mapa_religiao: self.mapa_cultura=False
                         self.mensagem='Fluxos religiosos: '+('visíveis' if self.mapa_religiao else 'ocultos')
                     elif e.key==pygame.K_n:
                         activities_ui.abrir(self,'avisos')
@@ -2236,14 +2242,14 @@ class Jogo:
                         continue
                     if e.button==1 and self.rect_proximo_turno.collidepoint(pos): self.proximo_turno(); continue
                     modal_botoes=[
-                        (self.rect_politica,'politica'),(self.rect_tecnologia,'tecnologia'),(self.rect_religiao,'religiao'),
+                        (self.rect_politica,'politica'),(self.rect_tecnologia,'tecnologia'),(self.rect_religiao,'religiao'),(self.rect_cultura,'cultura'),
                         (self.rect_economia,'economia'),(self.rect_diplomacia,'diplomacia'),(self.rect_militar,'militar')]
                     abriu=False
                     if e.button==1:
                         for rect,nome in modal_botoes:
                             if rect.collidepoint(pos):
                                 abriu=True
-                                if nome in ('tecnologia','politica','religiao','economia') and not self.jogador_humano.cidades:
+                                if nome in ('tecnologia','politica','religiao','cultura','economia') and not self.jogador_humano.cidades:
                                     self.mensagem='Funde uma cidade para desbloquear esta função.'; break
                                 self.modal=nome
                                 if nome=='tecnologia': tech_ui.abrir(self)
@@ -2251,6 +2257,7 @@ class Jogo:
                                 if nome=='economia': trade_ui.abrir(self)
                                 if nome=='politica': policy_ui.abrir(self)
                                 if nome=='religiao': religion_ui.abrir(self)
+                                if nome=='cultura': culture_ui.abrir(self)
                                 if nome=='militar': dashboard_ui.abrir(self,'militar')
                                 break
                     if abriu: continue
@@ -2296,12 +2303,13 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.13',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.15',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': religion_ui.desenhar(self)
+            elif self.modal=='cultura': culture_ui.desenhar(self)
             elif self.modal=='economia': trade_ui.desenhar(self)
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
             elif self.modal=='militar': dashboard_ui.desenhar(self,'militar')

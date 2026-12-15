@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.39.14 — identidade e difusão religiosa
+## 0.39.15 — cultura, fronteiras e influência cultural
+
+- Cultura local com produção por população, edifícios e festivais; Monumento original (14 produção, +2 cultura) com arte vetorial procedural e prioridade IA.
+- Expansão de um tile neutro contíguo por fechamento, custo crescente pela distância, disputa simultânea sem sobreposição ou captura de território estabelecido. Lealdade mantém função de estabilidade, sem expansão por anéis.
+- Influência de cidades estáveis num raio de 6, pressão estrangeira com penalidade de Lealdade limitada a −2 por turno. Painel Cultura, camada C, diagnóstico urbano e crônicas.
+- Saves 4 preservam território, inicializam cultura ausente e gravam patrimônio, reserva e pressão. Auditoria registra métricas e invariantes culturais. Corrige metadados da versão no save e tela Sobre.
+- Suíte: 278 testes, 264 passaram, 14 pulados por ausência de Pygame. Homologação visual e balanceamento pendentes.
+
+## 0.39.14 — identidade e difusão religiosa (homologada em main)
 
 - Nome editável na fundação, cinco emblemas vetoriais originais definidos pela crença e cor do povo fundador. Marcadores de predomínio e cidade sagrada no mapa; camada R de fluxos visíveis.
 - Religião: abas de fundação, difusão, diagnóstico por cidade e religiões conhecidas. Previsão de pressão própria, decomposição de ganhos/perdas, fontes observadas e prévia da difusão ativa.

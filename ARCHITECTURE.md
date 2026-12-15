@@ -168,3 +168,7 @@ trade.py centraliza BFS terrestre/explorada, bloqueios diplomáticos, rede local
 ### Identidade e circulação religiosa v0.39.14
 
 religion.py separa fontes passivas, projeção e aplicação simultânea; comércio reutiliza trade.estado para reconhecer somente caravanas físicas ativas, deduplicando pares. Identidade e emblemas são derivados do registro de crença/fundador existente, sem alteração do schema 4. religion_art.py fornece geometria procedural compartilhada entre religion_ui.py e religion_map_ui.py; mapa restringe fluxos a cidades visíveis, painel prevê pressão apenas para cidades próprias. R alterna camada visual transitória. diário materializa mudanças de predomínio observáveis.
+
+### Cultura v0.39.15
+
+culture.py calcula produção, reserva, propostas simultâneas de aquisição territorial, pressão por UID e penalidade. Turn Manager processa cultura depois de religião e vínculos de estados e antes da vitória; economia lê o último snapshot para ajustar Lealdade. Cidade armazena cultura_total, cultura_reserva e pressao_cultural no save 4, defaults vazios, sem migração retroativa de território. siege.transferir_propriedade preserva patrimônio e limpa reserva/pressão. culture_ui.py apresenta dados locais e camada C (somente tiles/cidades visíveis), design vetorial do Monumento em assets.py e city_art.py. Auditoria registra produção, patrimônio e cidades sob pressão, valida limites. Eventos ON_BORDER_EXPANDED e ON_CULTURE_PRESSURE alimentam crônicas.

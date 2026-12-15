@@ -109,6 +109,11 @@ def detalhamento_rendimentos_cidade(self, cidade):
     if bonus:
         for recurso,q in bonus.items(): valores[recurso]+=q
         detalhes.append((religion.nome_religiao(self,religion.predominante(cidade)),bonus))
+    import culture
+    pressao=culture.saldo_lealdade(self,cidade)
+    if pressao:
+        valores['lealdade']+=pressao
+        detalhes.append(('Pressão cultural rival',{'lealdade':pressao}))
     mods = self.modificadores_cidade(cidade)
     finais = {
         'alimento': MotorModificadores.aplicar(valores['alimento'], 'alimento_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),

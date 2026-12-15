@@ -6,7 +6,7 @@ de dono/nome e ao descarte do histórico técnico do barramento.
 from events import (ON_TECH_RESEARCHED, ON_CITY_FOUNDED, ON_CITY_REVOLT, ON_CITY_CAPTURED,
                     ON_CITY_SECESSION, ON_FIRST_CONTACT, ON_DIPLOMACY, ON_GOVERNMENT_CHANGED,
                     ON_POLICY_CHANGED, ON_RELIGION_FOUNDED, ON_RELIGION_CHANGED, ON_RELIGION_SPREAD, ON_COMBAT_END, ON_CITY_GROWTH,
-                    ON_BUILDING_COMPLETED, ON_UNIT_CREATED, ON_TRADE, ON_GAME_END)
+                    ON_BUILDING_COMPLETED, ON_UNIT_CREATED, ON_TRADE, ON_GAME_END, ON_BORDER_EXPANDED, ON_CULTURE_PRESSURE)
 from data import TECNOLOGIAS, UNIDADES, CONSTRUCOES, MELHORIAS, POLITICAS, GOVERNOS, ERAS
 from requirements import MotorRequisitos
 
@@ -175,6 +175,13 @@ def registrar_evento(jogo, evento):
                 salvar('politica', f"{nome(j)} adotou a política {d['politica']}.")
             elif t == ON_RELIGION_FOUNDED:
                 salvar('religiao', f"{nome(j)} fundou a religião {d['nome']}.")
+    elif t in (ON_BORDER_EXPANDED, ON_CULTURE_PRESSURE):
+        c=cidade()
+        if c and (c.dono_id==h.id or (c.x,c.y) in h.visivel):
+            if t==ON_BORDER_EXPANDED:
+                salvar('cultura',f'{c.nome} expandiu sua fronteira pela cultura.')
+            else:
+                salvar('cultura',f"{c.nome}: pressão cultural rival, −{d['penalidade']} Lealdade/turno.")
     elif t == ON_RELIGION_CHANGED:
         c=cidade()
         if c and (c.dono_id==h.id or (c.x,c.y) in h.visivel):

@@ -1,0 +1,160 @@
+"""Cultura local, expansão gradual e influência simultânea entre cidades."""
+from collections import defaultdict
+from events import ON_BORDER_EXPANDED, ON_CULTURE_PRESSURE
+from world import VIZINHOS_8
+
+RAIO_MAX=6
+RAIO_INFLUENCIA=6
+RESERVA_MAX=40
+BONUS_EDIFICIOS={'Monumento':2,'Templo':1,'Biblioteca':1,'Praça Pública':1}
+
+
+def distancia(c,p):
+    return max(abs(c.x-p[0]),abs(c.y-p[1]))
+
+
+def componentes(jogo,c):
+    return {'Base':1,'População':min(3,c.populacao//3),
+            **{n:v for n,v in BONUS_EDIFICIOS.items() if n in c.construcoes},
+            'Festival':2 if jogo.turno<c.festival_ate else 0}
+
+
+def taxa(jogo,c):
+    return 0 if c.em_revolta or c.ocupada(jogo.turno) else sum(componentes(jogo,c).values())
+
+
+def forca(jogo,c):
+    t=taxa(jogo,c)
+    return t+min(6,c.cultura_total//20) if t else 0
+
+
+def influencia(jogo,c,p):
+    d=distancia(c,p); f=forca(jogo,c)
+    return max(0,f+6-2*d) if f and d<=RAIO_INFLUENCIA else 0
+
+
+def custo(c,p):
+    return 8+2*distancia(c,p)
+
+
+def ocupacoes(jogo):
+    return {p:c for c in jogo.cidades for p in c.tiles_territorio}
+
+
+def candidatos(jogo,c,ocupados=None,unidades=None,acampamentos=None):
+    """Só terreno neutro contíguo, nunca centro de cidade/território de outro."""
+    if ocupados is None: ocupados=ocupacoes(jogo)
+    if unidades is None:
+        unidades=defaultdict(set)
+        for u in getattr(jogo,'unidades',[]):
+            if not u.esta_embarcada: unidades[u.x,u.y].add(u.dono_id)
+    if acampamentos is None: acampamentos={(a.x,a.y) for a in getattr(jogo,'acampamentos_barbaros',[]) if a.ativo}
+    periferia={(x+dx,y+dy) for x,y in c.tiles_territorio for dx,dy in VIZINHOS_8}
+    centros={(b.x,b.y) for b in jogo.cidades}
+    return sorted((p for p in periferia if p not in ocupados and p not in centros and p not in acampamentos
+                   and jogo.mundo.dentro(*p) and distancia(c,p)<=RAIO_MAX
+                   and jogo.mundo.terreno(*p)!='Água Profunda'
+                   and not (unidades.get(p,set())-{c.dono_id})),
+                  key=lambda p:(distancia(c,p),abs(p[0]-c.x)+abs(p[1]-c.y),p))
+
+
+def proximo(jogo,c):
+    return next(iter(candidatos(jogo,c)),None)
+
+
+def pressao(jogo,c):
+    """Snapshot da pressão usado na economia do turno seguinte."""
+    j=next((j for j in jogo.jogadores if j.id==c.dono_id),None)
+    vals=c.pressao_cultural
+    if j is None: return 0,None
+    rivais=sorted(((v,k) for k,v in vals.items() if k!=j.uid),reverse=True)
+    if not rivais: return 0,None
+    v,uid=rivais[0]
+    delta=v-vals.get(j.uid,0)
+    penalidade=2 if delta>=12 else 1 if delta>=5 else 0
+    if c.em_revolta or c.ocupada(jogo.turno): penalidade=0
+    return penalidade,uid
+
+
+def saldo_lealdade(jogo,c):
+    if not getattr(c,'pressao_cultural',{}): return 0
+    if c.em_revolta or c.ocupada(jogo.turno): return 0
+    return -pressao(jogo,c)[0]
+
+
+def processar(jogo):
+    cidades=list(getattr(jogo,'cidades',[]))
+    if not cidades: return
+    jogadores={j.id:j for j in jogo.jogadores if j.tipo!='barbaro'}
+    cidades=[c for c in cidades if c.dono_id in jogadores]
+    # Produção simultânea, antes de propostas, sem efeito da ordem de jogadores.
+    for c in cidades:
+        t=taxa(jogo,c)
+        c.cultura_total+=t
+        c.cultura_reserva=min(RESERVA_MAX,c.cultura_reserva+t)
+    ocupados=ocupacoes(jogo)
+    unidades=defaultdict(set)
+    for u in getattr(jogo,'unidades',[]):
+        if not u.esta_embarcada: unidades[u.x,u.y].add(u.dono_id)
+    acampamentos={(a.x,a.y) for a in getattr(jogo,'acampamentos_barbaros',[]) if a.ativo}
+    opcoes={}
+    for c in cidades:
+        if not taxa(jogo,c) or c.cultura_reserva<10: continue
+        opcoes[c]=[p for p in candidatos(jogo,c,ocupados,unidades,acampamentos) if c.cultura_reserva>=custo(c,p)]
+    ganhos=[]
+    indisponiveis=set()
+    # Cada cidade conquista no máximo um tile; perdedores tentam alternativas.
+    # Empates entre povos bloqueiam somente aquele tile neste fechamento.
+    while opcoes:
+        propostas=defaultdict(list)
+        for c,pts in list(opcoes.items()):
+            p=next((p for p in pts if p not in indisponiveis),None)
+            if p is None: opcoes.pop(c)
+            else: propostas[p].append(c)
+        if not propostas: break
+        for p,lista in sorted(propostas.items()):
+            indisponiveis.add(p)
+            pesos=[(influencia(jogo,c,p),c) for c in lista]
+            maior=max(v for v,_ in pesos)
+            melhores=[c for v,c in pesos if v==maior]
+            if len({c.dono_id for c in melhores})>1: continue
+            c=min(melhores,key=lambda c:str(c.id))
+            ganhos.append((c,p))
+            opcoes.pop(c)
+    for c,p in ganhos:
+        c.cultura_reserva-=custo(c,p)
+        c.tiles_territorio.add(p)
+        c.raio_territorio=max(c.raio_territorio,distancia(c,p))
+        jogo.eventos.emitir(ON_BORDER_EXPANDED,jogo.turno,cidade_id=c.id,raio=c.raio_territorio,novos_tiles=1,tile=p,causa='cultura')
+        if jogadores[c.dono_id].humano:
+            jogo.adicionar_notificacao(f'{c.nome}: cultura ampliou a fronteira em {p}.','cidade')
+    # A pressão reflete a produção local + patrimônio, atenuada pela distância.
+    novas={}
+    for c in cidades:
+        valores=defaultdict(int)
+        for fonte in cidades:
+            v=influencia(jogo,fonte,(c.x,c.y))
+            if v:
+                uid=jogadores[fonte.dono_id].uid
+                valores[uid]=min(60,valores[uid]+v)
+        novas[c.id]=dict(valores)
+    for c in cidades:
+        anterior=pressao(jogo,c)
+        c.pressao_cultural=novas[c.id]
+        atual=pressao(jogo,c)
+        if atual[0] and atual!=anterior:
+            jogo.eventos.emitir(ON_CULTURE_PRESSURE,jogo.turno,cidade_id=c.id,origem=atual[1],penalidade=atual[0])
+            if jogadores[c.dono_id].humano:
+                jogo.adicionar_notificacao(f'{c.nome}: pressão cultural rival, −{atual[0]} Lealdade/turno.','cidade')
+
+
+def carregar(jogo,c,raw):
+    # Saves antigos não ganham cultura acumulada fictícia nem perdem tiles.
+    def inteiro(v,limite=None):
+        v=max(0,v) if type(v) is int else 0
+        return min(v,limite) if limite is not None else v
+    c.cultura_total=inteiro(raw.get('cultura_total'))
+    c.cultura_reserva=min(c.cultura_total,inteiro(raw.get('cultura_reserva'),RESERVA_MAX))
+    uids={j.uid for j in jogo.jogadores if j.tipo!='barbaro'}
+    vals=raw.get('pressao_cultural',{})
+    c.pressao_cultural={uid:min(60,v) for uid,v in vals.items() if uid in uids and type(v) is int and v>0} if isinstance(vals,dict) else {}

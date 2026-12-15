@@ -175,6 +175,7 @@ def tratar_evento(jogo,e):
         if acao=='fechar': jogo.modal=None
         elif acao=='mapa':
             jogo.mapa_religiao=not getattr(jogo,'mapa_religiao',False); jogo.modal=None
+            if jogo.mapa_religiao: jogo.mapa_cultura=False
         elif acao=='aba':
             jogo.rel_aba=valor; jogo.rel_pagina=0; jogo.rel_cidade=None; jogo.rel_detalhe=None; jogo.rel_msg=''
         elif acao=='limpar': jogo.rel_nome=''
