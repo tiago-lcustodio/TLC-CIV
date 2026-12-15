@@ -104,3 +104,7 @@ GOVERNOS no catálogo e government.py definem pré-requisitos, capacidade, trans
 ### Religião v0.37
 
 religion.py usa UID do fundador como chave, registro em Jogador.religiao_fundada e pressão em Cidade.pressao_religiosa. Economia agrega bônus declarativo à base. Processamento passivo usa snapshot e CPU age no fechamento. religion_ui.py chama as mesmas regras. Save 4 carrega fundações antes das pressões. Eventos registram fundação, difusão e predominância.
+
+### Classificação e fim v0.38
+
+victory.py calcula componentes e classificação sem mutar estado, avalia resultado ao fim do turno e emite ON_GAME_END uma vez. Turn Manager interrompe antes do próximo turno. Jogo.resultado_partida contém snapshot persistido no save 4; UI final recebe somente comandos de salvar, reiniciar e sair, sem permitir ações de jogo. victory_ui.py exibe pontuação global agregada, sem posições de entidades. Configuração inclui limite_turnos; 0 desativa vitória temporal. Saves antigos recebem limite max(100,turno atual). Não há reavaliação de resultado salvo.

@@ -9,6 +9,7 @@ import trade
 import policy
 import government
 import religion
+import victory
 
 
 def sequencia_proximo_turno(self):
@@ -112,6 +113,12 @@ def sequencia_proximo_turno(self):
     self.status_processamento_turno='Difundindo religiões...'
     religion.processar(self)
     yield
+
+    # Não iniciar o turno seguinte nem conceder ações extras após o resultado.
+    if hasattr(self,'resultado_partida') and victory.encerrar_se_necessario(self):
+        self.status_processamento_turno='Partida encerrada.'
+        yield
+        return
 
     self.status_processamento_turno='Avançando calendário e preparando o novo turno...'
     self.turno += 1

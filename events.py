@@ -22,6 +22,7 @@ ON_DIPLOMACY = 'diplomacy'
 ON_TRADE = 'trade'
 ON_POLICY_CHANGED = 'policy_changed'
 ON_GOVERNMENT_CHANGED = 'government_changed'
+ON_GAME_END = 'game_end'
 
 
 @dataclass

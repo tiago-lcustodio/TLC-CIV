@@ -35,6 +35,8 @@ import policy_ui
 import government
 import religion
 import religion_ui
+import victory
+import victory_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -68,7 +70,9 @@ class Jogo:
         religion.validar_catalogo()
         self.tela = tela
         self.assets = GerenciadorAssets()
-        self.configuracao = configuracao
+        self.configuracao = dict(configuracao)
+        self.configuracao.setdefault('limite_turnos',victory.LIMITE_PADRAO)
+        self.resultado_partida=None
         self.fonte = pygame.font.SysFont('arial', 16)
         self.fonte_pequena = pygame.font.SysFont('arial', 13)
         self.fonte_mini = pygame.font.SysFont('arial', 10, bold=True)
@@ -439,6 +443,8 @@ class Jogo:
         self.mundo.afluentes_criados=int(md.get('afluentes_criados',len(self.mundo.afluentes)))
 
         self.turno=int(dados.get('turno',1)); self.calendario.ano=int(dados.get('ano',-4000))
+        self.configuracao.setdefault('limite_turnos',max(victory.LIMITE_PADRAO,self.turno))
+        self.resultado_partida=victory.carregar_resultado(dados.get('resultado_partida'))
         self.random=random.Random(self.mundo.seed)
         if dados.get('rng_state') is not None:
             def _tuple_rec(v): return tuple(_tuple_rec(x) for x in v) if isinstance(v,list) else v
@@ -533,6 +539,8 @@ class Jogo:
             self.centralizar_camera(self.jogador_humano.unidades[0].x,self.jogador_humano.unidades[0].y)
         elif self.jogador_humano.cidades:
             self.centralizar_camera(self.jogador_humano.cidades[0].x,self.jogador_humano.cidades[0].y)
+        if self.resultado_partida:
+            self.modal='resultado'; victory_ui.abrir(self)
 
     # ---------- layout ----------
     def _atualizar_layout(self):
@@ -540,6 +548,7 @@ class Jogo:
         self.viewport = pygame.Rect(0, TOPO_MAPA, max(100, self.largura_tela - 14), max(100, self.altura_tela - TOPO_MAPA - 14))
         self.rect_menu_jogo = pygame.Rect(10, 1, 72, 26)
         self.rect_menu_ajuda = pygame.Rect(88, 1, 72, 26)
+        self.rect_classificacao = pygame.Rect(166, 1, 124, 26)
         self.rect_novo = pygame.Rect(10, ALTURA_BARRA_MENU, 155, 30)
         self.rect_salvar = pygame.Rect(10, ALTURA_BARRA_MENU + 30, 155, 30)
         self.rect_carregar = pygame.Rect(10, ALTURA_BARRA_MENU + 60, 155, 30)
@@ -1196,7 +1205,7 @@ class Jogo:
         A função retorna imediatamente. O trabalho real é consumido por
         ``processar_turno_incremental`` dentro do loop principal do Pygame.
         """
-        if self.processando_turno:
+        if self.processando_turno or self.resultado_partida is not None:
             return
         if self.modal is not None:
             return
@@ -1226,6 +1235,10 @@ class Jogo:
         self._mensagens_processamento_turno=[]
         self.status_processamento_turno=''
         self.mensagem='; '.join(mensagens[:3]) if mensagens else f'Turno {self.turno} — {self.calendario.texto}.'
+        if self.resultado_partida:
+            self.modal='resultado'; victory_ui.abrir(self)
+            self.mensagem='Partida encerrada.'
+            return
         if self.modal is None:
             self._abrir_proxima_saudacao()
         if self.modal is None:
@@ -1281,7 +1294,7 @@ class Jogo:
     def desenhar_interface(self):
         # Linha 1: menu.
         pygame.draw.rect(self.tela,(30,33,38),(0,0,self.largura_tela,ALTURA_BARRA_MENU))
-        for rect,txt in ((self.rect_menu_jogo,'Jogo'),(self.rect_menu_ajuda,'Ajuda')):
+        for rect,txt in ((self.rect_menu_jogo,'Jogo'),(self.rect_menu_ajuda,'Ajuda'),(self.rect_classificacao,'Classificação')):
             surf=self.fonte_pequena.render(txt,True,(235,235,235)); self.tela.blit(surf,surf.get_rect(center=rect.center))
 
         # Linha 2: status, turno/ano e recursos gerais.
@@ -1339,7 +1352,7 @@ class Jogo:
         # Linha 3: ferramentas. Durante o processamento incremental do turno,
         # os controles permanecem visíveis, mas ficam desabilitados.
         pygame.draw.rect(self.tela,(48,53,60),(0,ALTURA_BARRA_MENU+ALTURA_BARRA_STATUS,self.largura_tela,ALTURA_BARRA_FERRAMENTAS))
-        controles_ativos=not self.processando_turno
+        controles_ativos=not self.processando_turno and self.resultado_partida is None
         self.botao(self.rect_proximo_turno,'Próximo Turno',controles_ativos,(57,102,69) if controles_ativos else None)
         self.botao(self.rect_status_geral,'Status Geral',controles_ativos,(61,70,82) if controles_ativos else None)
         for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
@@ -2062,6 +2075,12 @@ class Jogo:
                 # (QUIT/RESIZE continuam funcionando), mas não aceitamos ordens.
                 if self.processando_turno:
                     continue
+                if self.resultado_partida is not None:
+                    self.modal='resultado'
+                    acao=victory_ui.tratar_evento(self,e)
+                    if acao in ('novo','sair'): return acao
+                    continue
+                if self.modal=='classificacao': victory_ui.tratar_evento(self,e); continue
                 if self.modal: self.tratar_evento_modal(e); continue
                 if e.type==pygame.MOUSEWHEEL: self.offset_y-=e.y*self.velocidade_scroll; self.limitar_camera()
                 elif e.type==pygame.KEYDOWN:
@@ -2080,6 +2099,8 @@ class Jogo:
                     pos=e.pos
                     if e.button==1 and self.rect_menu_jogo.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Jogo' else 'Jogo'; continue
                     if e.button==1 and self.rect_menu_ajuda.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Ajuda' else 'Ajuda'; continue
+                    if e.button==1 and self.rect_classificacao.collidepoint(pos):
+                        self.modal='classificacao'; self.menu_aberto=None; victory_ui.abrir(self); continue
                     if self.menu_aberto=='Jogo' and e.button==1:
                         if self.rect_novo.collidepoint(pos): return 'novo'
                         if self.rect_salvar.collidepoint(pos): self.salvar_partida(); self.menu_aberto=None; continue
@@ -2141,8 +2162,9 @@ class Jogo:
             elif self.modal=='aviso': self.desenhar_modal_aviso()
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
+            elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.37',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.38',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
