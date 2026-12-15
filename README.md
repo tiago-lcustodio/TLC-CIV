@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.3, ordens persistentes e gerenciamento de unidades.
+**Estado:** protótipo v0.39.4, renovação visual dos painéis administrativos.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -118,3 +118,7 @@ Atividades no menu superior lista pendências acionáveis sem impedir avanço de
 ## Revisão 0.39.3
 
 Clique direito em destino visível ou já explorado para mover; se faltar movimento, a ordem continua automaticamente nos próximos turnos, após decisões dos adversários. Rota selecionada desenhada em amarelo nas áreas exploradas. Nova ordem válida substitui a anterior; X cancela. Obstáculo, ocupação estrangeira, fronteira fechada ou ataque recebido interrompem a rota; não há ataque automático. Clique direito em cidade própria permite deslocamento seguido de fortificação. Tab seleciona a próxima unidade livre; G encerra o movimento da unidade até o próximo turno; B abre melhorias de Trabalhador/Galé ou fundação do Colono; F fortifica. Seleção automática no início do turno e após consumir movimento, não bloqueia avanço de turno. Unidades fortificadas, embarcadas, aguardando ou em rota são ignoradas na seleção automática, mas podem ser selecionadas manualmente quando aplicável. Embarque/desembarque permanecem ações explícitas. Saves preservam rotas e espera. IA mantém decisões anteriores.
+
+## Revisão 0.39.4
+
+Os painéis Status Geral, Política, Religião, Economia, Diplomacia e Militar compartilham uma identidade visual. Status Geral tem abas Visão geral, Cidades, Bônus e efeitos e Unidades, com paginação e acesso às cidades próprias. Militar lista unidades com sprites, PV, movimento, coordenadas e situação, filtros Todas/Disponíveis/Feridas/Em rota e botão Localizar. Economia separa tesouro, receita comercial, manutenção e saldo líquido. Política destaca a aba e escolhas ativas. Religião destaca Fé e crença e exibe barras de maior pressão religiosa (não porcentagens). Diplomacia distingue visualmente cidades-estado e civilizações, sem mudar acordos. Nenhuma nova regra de jogo ou alteração do formato de save.

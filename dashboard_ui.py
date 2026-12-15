@@ -56,7 +56,7 @@ def desenhar(jogo,tema):
     if w<480 or h<430:
         txt('Amplie a janela para consultar este painel.',r.y+65)
         return
-    abas=[('resumo','Visão geral'),('cidades','Cidades'),('bonus','Bônus e efeitos')] if tema=='status' else [('todas','Todas'),('livres','Disponíveis'),('feridas','Feridas'),('rotas','Em rota')]
+    abas=[('resumo','Visão geral'),('cidades','Cidades'),('bonus','Bônus e efeitos'),('unidades','Unidades')] if tema=='status' else [('todas','Todas'),('livres','Disponíveis'),('feridas','Feridas'),('rotas','Em rota')]
     for i,(aba,nome) in enumerate(abas):
         aw=util//len(abas)
         botao(pygame.Rect(x+i*aw,r.y+59,aw-4,30),nome,'aba',aba,destaque=jogo.dash_aba==aba)
@@ -85,10 +85,21 @@ def desenhar(jogo,tema):
                 txt(f'Pesquisa: {j.tecnologia_em_pesquisa or "nenhuma"} | Investido: {j.ciencia_investida} | Manutenção: {jogo.custo_manutencao_jogador(j)}/t',y,cor=ui.SUAVE)
                 txt(f'Governo: {j.governo} | Seed: {jogo.mundo.seed}',y+20,cor=ui.SUAVE)
             return
+        if jogo.dash_aba=='unidades':
+            from collections import Counter
+            lista=sorted(Counter(u.tipo for u in j.unidades).items())
+            for tipo,qtd in lista[paginar(len(lista),max(1,(r.bottom-54-y)//52))]:
+                rect=pygame.Rect(x,y,util,46); ui.cartao(jogo,rect,cor)
+                jogo.assets.desenhar(jogo.tela,'unidade',tipo,(x+10,y+5),35)
+                ui.texto(jogo,f'{tipo} — {qtd}',x+55,y+13,util-170,jogo.fonte_negrito)
+                botao(pygame.Rect(r.right-122,y+8,92,30),'Militar','militar')
+                y+=52
+            if not lista: txt('Nenhuma unidade.',y)
+            return
         if jogo.dash_aba=='cidades':
             lista=j.cidades
-            for c in lista[paginar(len(lista),max(1,(r.bottom-54-y)//96))]:
-                rect=pygame.Rect(x,y,util,88); ui.cartao(jogo,rect,ui.ALERTA if c.em_revolta or c.ocupada(jogo.turno) else cor)
+            for c in lista[paginar(len(lista),max(1,(r.bottom-54-y)//116))]:
+                rect=pygame.Rect(x,y,util,108); ui.cartao(jogo,rect,ui.ALERTA if c.em_revolta or c.ocupada(jogo.turno) else cor)
                 jogo.assets.desenhar(jogo.tela,'cidade','Capital' if c.capital else 'Comum',(x+10,y+10),38)
                 ui.texto(jogo,c.nome+(' • Capital' if c.capital else ''),x+58,y+7,util-170,jogo.fonte_negrito)
                 rend=jogo.rendimentos_cidade(c)
@@ -96,7 +107,9 @@ def desenhar(jogo,tema):
                 ui.texto(jogo,'Produção: '+(c.producao_nome or 'nenhuma')+(' | Revolta' if c.em_revolta else ' | Ocupada' if c.ocupada(jogo.turno) else ''),x+58,y+44,util-170)
                 ui.texto(jogo,' · '.join(f'{n} {rend[k]:+d}' for k,n in [('alimento','Alim'),('producao','Prod'),('ouro','Ouro'),('ciencia','Ciên'),('fe','Fé')]),x+58,y+63,util-68,cor=ui.SUAVE)
                 botao(pygame.Rect(r.right-112,y+12,82,30),'Abrir','cidade',c.id)
-                y+=96
+                ligacao='Capital' if c.capital else 'Conectada à capital' if jogo.cidade_conectada_capital(c) else 'Sem ligação viária'
+                ui.texto(jogo,f'{c.id} | {ligacao} | Bacia: {jogo.mundo.cidade_na_bacia(c) or "—"}',x+58,y+82,util-68,cor=ui.SUAVE)
+                y+=116
             if not lista: txt('Nenhuma cidade fundada.',y)
         else:
             lista=jogo.linhas_bonus_status(j) or ['Nenhum bônus ativo.']
@@ -136,6 +149,7 @@ def tratar_evento(jogo,e):
         if acao=='fechar': jogo.modal=None
         elif acao=='aba': jogo.dash_aba=valor; jogo.dash_pagina=0
         elif acao=='pagina': jogo.dash_pagina=max(0,jogo.dash_pagina+valor)
+        elif acao=='militar': abrir(jogo,'militar')
         elif acao=='cidade':
             c=jogo.cidade_por_id(valor)
             if c in jogo.jogador_humano.cidades:

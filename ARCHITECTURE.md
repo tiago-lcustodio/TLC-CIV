@@ -124,3 +124,7 @@ Cidade.verificar_producao valida antes de mutar; iniciar_producao pausa projeto 
 ### Movimento v0.39.3
 
 movement.py centraliza a ordem humana persistente, valida bloqueios por passo, preserva rota ao renovar movimento do humano e fornece seleção circular. O caminho antigo ordenar_movimento_unidade mantém comportamento instantâneo para IA e aproximações de embarque/desembarque. Turn Manager consome rotas humanas em pequenos lotes após decisões diplomáticas de CPU; interface seleciona próxima unidade após fechamento. Save 4 aceita rota adjacente passável e estado de espera; bloqueios dinâmicos são reavaliados na execução. UI renderiza rota selecionada somente até o primeiro tile não explorado.
+
+### Painéis v0.39.4
+
+panel_ui.py reúne tema, cartões, texto limitado por largura, barras, botões, grade e paginação. dashboard_ui.py concentra Status Geral e Militar; navegação usa funções de cidade/seleção já existentes. policy_ui, religion_ui, trade_ui e diplomacy_ui reutilizam estilo e mantêm handlers anteriores. Nenhuma dependência gráfica adicional, nenhuma alteração intencional das regras.

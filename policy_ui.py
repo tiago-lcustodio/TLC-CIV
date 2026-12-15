@@ -40,6 +40,10 @@ def desenhar(jogo):
     texto(f'{j.governo} | Políticas: {len(j.politicas)}/{policy.vagas(j)}',caixa.y+88,cor=ui.POSITIVO)
     texto(f'Ativas: {ativa}',caixa.y+110)
     if jogo.pol_confirmar:
+        if altura<450:
+            texto('Amplie a janela para confirmar a escolha.',caixa.y+150)
+            botao(pygame.Rect(x,caixa.bottom-48,util,30),'Cancelar','cancelar')
+            return
         categoria,nome=jogo.pol_confirmar
         catalogo=GOVERNOS if categoria=='governo' else POLITICAS
         texto(f'Confirmar: {nome}',caixa.y+151,cor=(245,210,150),fonte=jogo.fonte_negrito)

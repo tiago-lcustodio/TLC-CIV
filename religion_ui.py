@@ -41,8 +41,11 @@ def desenhar(jogo):
     if jogo.rel_aba=='fundar':
         if r:
             sagrada=jogo.cidade_por_id(r['cidade_sagrada'])
-            txt(f'Crença: {r["crenca"]} — {CRENCAS[r["crenca"]]["efeito"]}/turno',caixa.y+130)
-            txt(f'Cidade sagrada: {sagrada.nome if sagrada else "—"}',caixa.y+169)
+            ui.cartao(jogo,pygame.Rect(x,caixa.y+124,util,78),destaque)
+            jogo.assets.desenhar(jogo.tela,'recurso',CRENCAS[r['crenca']]['recurso'],(x+9,caixa.y+138),28)
+            ui.texto(jogo,f'Crença: {r["crenca"]}',x+46,caixa.y+132,util-56,jogo.fonte_negrito)
+            ui.texto(jogo,CRENCAS[r['crenca']]['efeito']+'/turno',x+46,caixa.y+154,util-56,cor=ui.POSITIVO)
+            ui.texto(jogo,f'Cidade sagrada: {sagrada.nome if sagrada else "—"}',x+46,caixa.y+176,util-56,cor=ui.SUAVE)
             txt('Uma religião por civilização. A cidade sagrada mantém sua identidade após conquista.',caixa.y+207)
             txt('A difusão passiva ocorre entre cidades próximas; a aba Difusão permite gastar Fé.',caixa.y+252)
             txt(jogo.rel_msg,caixa.bottom-35,cor=(245,210,150))
@@ -68,7 +71,7 @@ def desenhar(jogo):
                 ok,motivo=religion.verificar_difusao(jogo,j,c)
                 registros.append((c.nome,f'Influência {c.pressao_religiosa.get(j.uid,0)}/100 | {origem.nome}' if ok else motivo,'difundir',c.id,ok))
     else:
-        txt('Predominância e influência nas cidades próprias ou visíveis.',caixa.y+122)
+        txt('Cidades próprias ou visíveis | Barra: maior pressão (não porcentagem).',caixa.y+122)
         for c in jogo.cidades:
             if c.dono_id!=j.id and (c.x,c.y) not in j.visivel: continue
             nome=religion.nome_religiao(jogo,religion.predominante(c))
@@ -88,7 +91,7 @@ def desenhar(jogo):
             botao(pygame.Rect(caixa.right-112,y+8,94,30),{'fundar':'Fundar','cidade':'Escolher','difundir':'Difundir'}[acao],acao,valor,ok)
         if jogo.rel_aba=='cidades' and valor is not None:
             uid=religion.predominante(valor)
-            pressao=valor.pressao_religiosa.get(uid,0) if uid else 0
+            pressao=valor.pressao_religiosa.get(uid,0) if uid else max(valor.pressao_religiosa.values(),default=0)
             ui.barra(jogo,pygame.Rect(x+6,y+55,util-80,6),pressao,100,destaque)
             ui.texto(jogo,f'{pressao}/100',x+util-66,y+48,62,cor=ui.SUAVE)
         y+=passo

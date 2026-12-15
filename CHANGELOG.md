@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.4 — painéis administrativos
+
+- Identidade visual compartilhada, cartões, abas destacadas, barras e ícones do atlas. Status Geral reorganizado em quatro abas paginadas, com acesso direto a cidades e painel militar. Militar passa de ajuda estática a lista interativa de unidades, filtros, PV, situação e localização.
+- Economia apresenta quatro indicadores separados; Política destaca escolhas e vagas; Religião apresenta Fé, crença e pressão; Diplomacia mostra tipo de interlocutor, cor e relação. Ações, custos e requisitos continuam nos motores existentes. Retratos de líderes e novas relações com cidades-estado ficam para 0.39.5/0.39.6.
+- Sem alteração de schema de save. Cinco testes adicionais de interface e layout, incluindo desenho dos seis painéis em superfície sem janela. Execução e homologação visual pendentes.
+
 ## 0.39.3 — movimentação e seleção de unidades
 
 - Ordens humanas persistentes, inclusive quando o movimento do turno já acabou; continuação no começo do turno seguinte após ações dos adversários. Validação de cada passo e aviso de chegada/interrupção, sem ataque automático. Rota em amarelo nas áreas exploradas. Fortificação ao chegar em cidade própria.

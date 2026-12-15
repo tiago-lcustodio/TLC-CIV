@@ -102,3 +102,7 @@ Um projeto ativo por cidade; pausar ou substituir preserva progresso por item se
 ## Movimento v0.39.3
 
 Ordens de deslocamento humano persistem enquanto houver passos restantes; X, espera, fortificação, ataque ou nova ordem válida cancelam/substituem a rota. Se obstáculo ou fronteira impedir o próximo passo, cancela e avisa, sem tentar combate ou recalcular automaticamente. Destino deve ser visível ou explorado; usa o caminho existente. Fortificação em cidade própria ao chegar é preservada entre turnos. Esperar consome movimento restante até a próxima rodada, sem bônus de defesa. Tab e seleção automática percorrem unidades próprias vivas, não embarcadas, não fortificadas, não aguardando, sem rota e com movimento disponível. Unidades com movimento residual continuam selecionadas. Nenhuma mudança de atributos ou custos de movimento.
+
+## Interface v0.39.4
+
+Painéis administrativos devem apresentar informações agrupadas, listas paginadas e atalhos sem impor ações. Status separa estoque, capacidade produtiva e médias locais. Militar mostra atributos base, PV, movimento, situação e coordenadas de unidades próprias; não revela inimigos ocultos. Pressão religiosa e humor diplomático são indicadores de estado, não porcentagens nem probabilidades. Cidades-estado recebem rótulo visual, mantendo as regras diplomáticas anteriores.
