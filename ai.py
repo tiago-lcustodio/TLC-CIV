@@ -59,17 +59,13 @@ class ControladorBarbaro:
         self.jogador_id = jogador_id
 
     def _alvos(self, jogo):
-        alvos = []
-        humano = jogo.jogador_humano
-        alvos.extend((c.x, c.y) for c in humano.cidades)
-        alvos.extend((u.x, u.y) for u in humano.unidades if not u.esta_embarcada)
-        if not alvos:
-            for outro in jogo.jogadores:
-                if outro.tipo == 'barbaro':
-                    continue
-                alvos.extend((c.x, c.y) for c in outro.cidades)
-                alvos.extend((u.x, u.y) for u in outro.unidades if not u.esta_embarcada)
-        return alvos
+        # Todos os povos são alvos potenciais, sem preferência pelo humano.
+        alvos=set()
+        for outro in jogo.jogadores:
+            if outro.tipo=='barbaro': continue
+            alvos.update((c.x,c.y) for c in outro.cidades)
+            alvos.update((u.x,u.y) for u in outro.unidades if not u.esta_embarcada)
+        return sorted(alvos)
 
     def _acampamento_origem(self, jogo, unidade):
         cid = getattr(unidade, 'origem_acampamento_id', None)
@@ -112,8 +108,8 @@ class ControladorBarbaro:
             ocupante = jogo.unidade_em(*p)
             if ocupante is not None and ocupante is not unidade:
                 continue
-            # Não entra diretamente em cidade/unidade-alvo antes de o combate existir.
-            if p == alvo:
+            # Aproximação não invade o centro urbano ou o tile do alvo.
+            if p == alvo or jogo.cidade_em(*p) is not None:
                 continue
             nova_dist = abs(alvo[0] - p[0]) + abs(alvo[1] - p[1])
             custo = jogo.mundo.custo_movimento((unidade.x, unidade.y), p, unidade.dominio)
@@ -134,7 +130,7 @@ class ControladorBarbaro:
             return
 
         for indice, unidade in enumerate(unidades, 1):
-            if unidade.movimento <= 0 or unidade.esta_embarcada:
+            if unidade not in jogador.unidades or unidade.movimento <= 0 or unidade.esta_embarcada:
                 yield f'unidade {indice}/{total}: aguardando'
                 continue
 
@@ -148,8 +144,11 @@ class ControladorBarbaro:
             if combat.atacar_alvo_ia(jogo,jogador,unidade):
                 yield f'unidade {indice}/{total}: combate'
                 continue
+            if siege.atacar_cidade_ia(jogo,jogador,unidade):
+                yield f'unidade {indice}/{total}: ataque urbano'
+                continue
             if alvos:
-                alvo=min(alvos,key=lambda p:abs(p[0]-unidade.x)+abs(p[1]-unidade.y))
+                alvo=min(alvos,key=lambda p:(abs(p[0]-unidade.x)+abs(p[1]-unidade.y),p))
                 self._mover_em_direcao(jogo,unidade,alvo)
                 yield f'unidade {indice}/{total}: agressiva'
             else:

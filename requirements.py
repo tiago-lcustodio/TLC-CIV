@@ -71,6 +71,8 @@ class MotorRequisitos:
         dados = catalogos.get(categoria, {}).get(nome)
         if dados is None:
             return False, 'Item desconhecido.'
+        if dados.get('somente_barbaros'):
+            return False, 'Unidade exclusiva dos acampamentos bárbaros.'
         ok, motivo = cls.verificar(dados, jogador, jogo, cidade, tile)
         if not ok:
             return ok, motivo

@@ -37,6 +37,7 @@ import religion
 import religion_ui
 import victory
 import victory_ui
+import barbaros
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -243,7 +244,7 @@ class Jogo:
         cfg_dif=DIFICULDADES.get(dificuldade,{})
         mult=cfg_dif.get('multiplicador_barbaros',1.0)
         turno_agressividade=int(cfg_dif.get('turno_agressividade_barbaros',20))
-        max_guerreiros=int(GUERREIROS_POR_ACAMPAMENTO.get(perfil,3))
+        max_guerreiros=barbaros.limite_acampamento(perfil,dificuldade)
         escala=((self.mundo.largura*self.mundo.altura)**0.5)/36.0
         qtd=max(0,int(math.ceil(base*mult*escala)))
         if qtd<=0: return
@@ -265,7 +266,7 @@ class Jogo:
             for x,y in candidatos:
                 if criados>=n: break
                 if not self.mundo.dentro(x,y) or not self.mundo.passavel(x,y) or self.unidade_em(x,y) or self.cidade_em(x,y): continue
-                u=Unidade('Guerreiro',x,y,barb.id,self.gerador_ids.novo('U'))
+                u=barbaros.configurar_unidade(Unidade('Guerreiro Bárbaro',x,y,barb.id,self.gerador_ids.novo('U')),barb)
                 u.origem_acampamento_id=camp.id
                 self._adicionar_unidade(u,emitir_evento=False)
                 criados+=1
@@ -276,7 +277,7 @@ class Jogo:
     def guerreiros_do_acampamento(self, acampamento):
         if acampamento is None:
             return []
-        return [u for u in self.unidades if u.tipo=='Guerreiro' and u.dono_id==acampamento.dono_id
+        return [u for u in self.unidades if u.tipo in ('Guerreiro','Guerreiro Bárbaro') and u.dono_id==acampamento.dono_id
                 and getattr(u,'origem_acampamento_id',None)==acampamento.id]
 
     def custo_manutencao_jogador(self, jogador):
@@ -508,7 +509,9 @@ class Jogo:
         unidades_por_id={}
         pendencias=[]
         for ud in dados.get('unidades',[]):
-            u=Unidade(ud['tipo'],ud['x'],ud['y'],ud['dono_id'],ud.get('id'))
+            dono=self.jogador_por_id(ud['dono_id'])
+            tipo='Guerreiro Bárbaro' if dono.tipo=='barbaro' and ud['tipo']=='Guerreiro' else ud['tipo']
+            u=barbaros.configurar_unidade(Unidade(tipo,ud['x'],ud['y'],ud['dono_id'],ud.get('id')),dono)
             u.movimento=float(ud.get('movimento',u.movimento_max)); u.fortificada=ud.get('fortificada',False)
             u.melhorias_construidas=ud.get('melhorias_construidas',0)
             u.vida=ud.get('vida',u.vida_max); u.experiencia=ud.get('experiencia',0); u.nivel=ud.get('nivel',1)
@@ -1111,6 +1114,9 @@ class Jogo:
 
     def adicionar_notificacao(self,texto):
         self.notificacoes.append(texto)
+
+    def adicionar_notificacao_combate(self,texto,atacante,defensor):
+        self.notificacoes.append({'texto':texto,'atacante':atacante,'defensor':defensor})
 
     def _abrir_proxima_notificacao(self):
         if self.notificacoes and self.modal is None:
@@ -1877,8 +1883,17 @@ class Jogo:
         caixa=pygame.Rect((self.largura_tela-largura)//2,(self.altura_tela-altura)//2,largura,altura)
         pygame.draw.rect(self.tela,(52,57,65),caixa,border_radius=10); pygame.draw.rect(self.tela,self.jogador_humano.cor,caixa,2,border_radius=10)
         self.tela.blit(self.fonte_grande.render('Aviso da civilização',True,(245,235,190)),(caixa.x+25,caixa.y+24))
-        texto=self.notificacao_atual or ''
-        self.desenhar_texto_quebrado(texto,self.fonte,(230,230,230),caixa.x+25,caixa.y+75,caixa.width-50,3,caixa.bottom-60)
+        aviso=self.notificacao_atual or ''
+        y=caixa.y+75
+        if isinstance(aviso,dict):
+            texto=aviso['texto']
+            self.assets.desenhar(self.tela,'unidade',aviso['atacante'],(caixa.x+25,y),30)
+            self.tela.blit(self.fonte_pequena.render('Atacante',True,(230,230,230)),(caixa.x+60,y+7))
+            self.assets.desenhar(self.tela,'unidade',aviso['defensor'],(caixa.centerx,y),30)
+            self.tela.blit(self.fonte_pequena.render('Defensor',True,(230,230,230)),(caixa.centerx+35,y+7))
+            y+=38
+        else: texto=aviso
+        self.desenhar_texto_quebrado(texto,self.fonte,(230,230,230),caixa.x+25,y,caixa.width-50,3,caixa.bottom-60)
         self.rect_fechar_aviso=pygame.Rect(caixa.centerx-55,caixa.bottom-50,110,32); self.botao(self.rect_fechar_aviso,'Continuar',True,(57,102,69))
 
     def tratar_click_mapa(self, pos, botao, duplo=False):
@@ -2164,7 +2179,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.1',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

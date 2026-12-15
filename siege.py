@@ -12,7 +12,7 @@ def verificar(jogo,u,c):
         return False,'Unidade ou cidade inexistente.'
     atacante=jogo.jogador_por_id(u.dono_id)
     defensor=jogo.jogador_por_id(c.dono_id)
-    if not diplomacy.em_guerra(atacante,defensor):
+    if not combat.hostis(jogo,u.dono_id,c.dono_id):
         return False,'Declare guerra antes de atacar a cidade.'
     if not combat.pode_atacar(u) or u.dominio!='terra' or u.movimento<=0:
         return False,'Requer unidade militar terrestre com movimento disponível.'
@@ -22,6 +22,8 @@ def verificar(jogo,u,c):
         return False,'Cidade fora do alcance.'
     if any(o.dono_id!=u.dono_id for o in jogo.unidades_em(c.x,c.y)):
         return False,'Derrote primeiro a guarnição da cidade.'
+    if atacante.tipo=='barbaro' and c.resistencia<=1:
+        return False,'Bárbaros não conquistam cidades.'
     if combat.a_distancia(u) and c.resistencia<=1:
         return False,'Cidade vulnerável: use uma unidade corpo a corpo para conquistar.'
     return True,''
@@ -31,9 +33,9 @@ def prever(jogo,u,c):
     ok,motivo=verificar(jogo,u,c)
     if not ok: return None,motivo
     defesa=10+2*(c.populacao-1)+(5 if 'Muralha' in c.construcoes else 0)
-    golpe=combat.dano(combat.atributo(jogo,u,'forca'),defesa)
+    golpe=combat.dano(combat.forca_efetiva(jogo,u),defesa)
     contra=0 if combat.a_distancia(u) else min(u.vida,combat.dano(6,combat.defesa(jogo,u,False)))
-    conquista=not combat.a_distancia(u) and golpe>=c.resistencia and contra<u.vida
+    conquista=jogo.jogador_por_id(u.dono_id).tipo!='barbaro' and not combat.a_distancia(u) and golpe>=c.resistencia and contra<u.vida
     limite=c.resistencia if conquista else max(0,c.resistencia-1)
     return (min(golpe,limite),contra,conquista),''
 
@@ -91,7 +93,8 @@ def executar(jogo,u,c):
     c.dano_cerco+=golpe
     c.ultimo_ataque=jogo.turno
     u.vida-=contra
-    texto=f'{u.tipo} atacou {c.nome}: {golpe} de dano urbano'
+    dono=jogo.jogador_por_id(c.dono_id)
+    texto=f'{combat.rotulo(jogo,u)} atacou {c.nome} ({dono.civilizacao}): {golpe} de dano urbano'
     if contra: texto+=f', recebeu {contra} PV'
     if u.vida<=0:
         combat.eliminar(jogo,u)
@@ -115,7 +118,7 @@ def reparar_cidades(jogo):
 
 
 def atacar_cidade_ia(jogo,jogador,u):
-    if not jogador.guerras or not combat.pode_atacar(u): return False
+    if (not jogador.guerras and jogador.tipo!='barbaro') or not combat.pode_atacar(u): return False
     candidatos=[]
     for c in jogo.cidades:
         if c.dono_id==jogador.id or combat.distancia(u,c)>u.alcance: continue

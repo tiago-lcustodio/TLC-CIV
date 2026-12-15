@@ -35,8 +35,8 @@ def configuracao(seed,turnos=100,cpus=3,mapa=36,dificuldade='Padrão'):
 
 def piloto(jogo):
     """Ações automáticas do jogador de referência, mantendo humano=True.
-    Não é competição simétrica: o jogador de referência age primeiro e
-    bárbaros preservam a preferência original por ele."""
+    Não é competição simétrica: o jogador de referência age primeiro
+    e o piloto não declara guerras ofensivas."""
     from ai import ControladorIA
     j=jogo.jogador_humano
     research.escolher_ia(j,jogo)

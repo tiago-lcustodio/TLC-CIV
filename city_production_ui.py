@@ -18,7 +18,7 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
     jogo.producao_acoes=[]
     categoria=getattr(jogo,'producao_categoria','unidade')
     catalogo=UNIDADES if categoria=='unidade' else CONSTRUCOES
-    nomes=list(catalogo)
+    nomes=[n for n,d in catalogo.items() if not d.get('somente_barbaros')]
     for i,(cat,rotulo) in enumerate([('unidade','Unidades'),('construcao','Edifícios')]):
         rect=pygame.Rect(x+i*(largura//2),y,largura//2-3,27)
         jogo.botao(rect,rotulo,True,(86,105,126) if cat==categoria else None)

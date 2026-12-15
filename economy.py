@@ -51,11 +51,20 @@ def modificadores_cidade(self, cidade):
     mods.extend(cidade.modificadores_temporarios)
     return mods
 
+def bonus_producao_populacao(populacao):
+    """Um ponto por três níveis, limitado a três nesta etapa."""
+    return min(3,max(0,populacao//3))
+
+
 def detalhamento_rendimentos_cidade(self, cidade):
     jogador = self.jogador_por_id(cidade.dono_id)
     valores = dict(RENDIMENTOS_BASE_CIDADE)
     detalhes = []
     detalhes.append(('Base da cidade', dict(RENDIMENTOS_BASE_CIDADE)))
+    bonus_pop=bonus_producao_populacao(cidade.populacao)
+    if bonus_pop:
+        valores['producao']+=bonus_pop
+        detalhes.append(('População',{'producao':bonus_pop}))
 
     # Somente o tile central é usado automaticamente. Os demais precisam de melhoria.
     central = self.mundo.rendimentos_base_tile(cidade.x, cidade.y)

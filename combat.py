@@ -76,15 +76,35 @@ def dano(forca, defesa_alvo):
     return max(10,min(60,round(30*forca/max(1,defesa_alvo))))
 
 
-def prever(jogo,a,b):
-    ok,motivo = verificar(jogo,a,b)
-    if not ok:
-        return None,motivo
-    golpe = dano(atributo(jogo,a,'forca'),defesa(jogo,b))
-    contra = 0
+def forca_efetiva(jogo,u):
+    return atributo(jogo,u,'forca')*(0.5+0.5*max(0,u.vida)/max(1,u.vida_max))
+
+
+def _danos(jogo,a,b):
+    golpe=dano(forca_efetiva(jogo,a),defesa(jogo,b))
+    contra=0
     if not a_distancia(a) and pode_atacar(b):
-        contra = dano(atributo(jogo,b,'forca'),defesa(jogo,a,False))
+        contra=dano(forca_efetiva(jogo,b),defesa(jogo,a,False))
+    return golpe,contra
+
+
+def prever(jogo,a,b):
+    """Estimativa central, sem consumo de RNG."""
+    ok,motivo=verificar(jogo,a,b)
+    if not ok: return None,motivo
+    golpe,contra=_danos(jogo,a,b)
     return (min(b.vida,golpe),min(a.vida,contra)),''
+
+
+def variar_dano(dano_base,rng):
+    if not dano_base: return 0
+    return max(1,round(dano_base*rng.uniform(0.8,1.2)))
+
+
+def rotulo(jogo,u):
+    dono=jogo.jogador_por_id(u.dono_id)
+    nome=dono.nome if dono.tipo=='cidade_estado' else dono.civilizacao
+    return f'{u.tipo} ({nome})'
 
 
 def eliminar(jogo,u):
@@ -98,7 +118,10 @@ def executar(jogo,a,b):
     resultado,motivo = prever(jogo,a,b)
     if resultado is None:
         return False,motivo
-    golpe,contra = resultado
+    golpe_base,contra_base=_danos(jogo,a,b)
+    golpe=min(b.vida,variar_dano(golpe_base,jogo.random))
+    contra=min(a.vida,variar_dano(contra_base,jogo.random))
+    vida_a,vida_b=a.vida,b.vida
     aid,bid = a.id,b.id
     a.movimento = 0
     a.fortificada = False
@@ -109,20 +132,24 @@ def executar(jogo,a,b):
         a.experiencia += 2
     if b.vida > 0 and contra:
         b.experiencia += 1
-    texto = f'{a.tipo} atacou {b.tipo}: {golpe} de dano'
-    if contra:
-        texto += f', recebeu {contra}'
+    texto=f'Atacante: {rotulo(jogo,a)}. Defensor: {rotulo(jogo,b)}. Dano ao defensor: {golpe} PV. Contra-ataque: {contra} PV.'
     baixas = []
     for u in (a,b):
         if u.vida <= 0:
             baixas.append(u.id)
-            texto += f'; {u.tipo} eliminado'
+            texto += f' {rotulo(jogo,u)} eliminado.'
             eliminar(jogo,u)
     jogo.eventos.emitir(ON_COMBAT_END,jogo.turno,atacante_id=aid,defensor_id=bid,
-                        dano=golpe,retaliacao=contra,baixas=baixas)
+                        dano=golpe,retaliacao=contra,baixas=baixas,
+                        atacante_dono=a.dono_id,defensor_dono=b.dono_id,
+                        atacante_tipo=a.tipo,defensor_tipo=b.tipo,
+                        atacante_pv_antes=vida_a,defensor_pv_antes=vida_b,
+                        atacante_pv_depois=max(0,a.vida),defensor_pv_depois=max(0,b.vida))
     jogo.atualizar_visibilidade_todos()
     if jogo.jogador_humano.id in (a.dono_id,b.dono_id):
-        jogo.adicionar_notificacao(texto)
+        if hasattr(jogo,'adicionar_notificacao_combate'):
+            jogo.adicionar_notificacao_combate(texto,a.tipo,b.tipo)
+        else: jogo.adicionar_notificacao(texto)
     return True,texto
 
 
