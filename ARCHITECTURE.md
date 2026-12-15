@@ -128,3 +128,7 @@ movement.py centraliza a ordem humana persistente, valida bloqueios por passo, p
 ### Painéis v0.39.4
 
 panel_ui.py reúne tema, cartões, texto limitado por largura, barras, botões, grade e paginação. dashboard_ui.py concentra Status Geral e Militar; navegação usa funções de cidade/seleção já existentes. policy_ui, religion_ui, trade_ui e diplomacy_ui reutilizam estilo e mantêm handlers anteriores. Nenhuma dependência gráfica adicional, nenhuma alteração intencional das regras.
+
+### Líderes v0.39.5
+
+leaders.py cataloga identidades e perfis, fornece modificadores ao Jogador e preferências aos seletores de pesquisa, produção e guerra. leader_art.py gera retratos por primitivas Pygame, com SHA-256 da identidade, sem consumir RNG da partida nem exigir imagens externas. Menu em quatro abas. ID do líder é opcional no save 4; sem ID, não há bônus retroativo. Auditoria inclui nome/ID. Nenhuma alteração de custo ou requisito de produção/pesquisa.

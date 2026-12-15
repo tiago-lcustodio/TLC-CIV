@@ -85,7 +85,7 @@ def medir(jogo,turno_concluido,segundos=0.0):
     for j in victory.concorrentes(jogo):
         l=ranking[j.uid]
         linhas.append(dict(turno_concluido=turno_concluido,turno_estado=jogo.turno,
-            uid=j.uid,civilizacao=j.civilizacao,humano=j.humano,viavel=l['ativa'],
+            uid=j.uid,civilizacao=j.civilizacao,lider=j.lider_nome,lider_id=j.lider_id,humano=j.humano,viavel=l['ativa'],
             pontos=l['pontos'],posicao=l['posicao'],cidades=len(j.cidades),
             populacao=sum(c.populacao for c in j.cidades),unidades=len(j.unidades),
             colonos=sum(u.tipo=='Colono' for u in j.unidades),ouro=j.ouro,ciencia=j.ciencia,

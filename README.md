@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.4, renovação visual dos painéis administrativos.
+**Estado:** protótipo v0.39.5, líderes selecionáveis, personalidades e retratos procedurais.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -122,3 +122,7 @@ Clique direito em destino visível ou já explorado para mover; se faltar movime
 ## Revisão 0.39.4
 
 Os painéis Status Geral, Política, Religião, Economia, Diplomacia e Militar compartilham uma identidade visual. Status Geral tem abas Visão geral, Cidades, Bônus e efeitos e Unidades, com paginação e acesso às cidades próprias. Militar lista unidades com sprites, PV, movimento, coordenadas e situação, filtros Todas/Disponíveis/Feridas/Em rota e botão Localizar. Economia separa tesouro, receita comercial, manutenção e saldo líquido. Política destaca a aba e escolhas ativas. Religião destaca Fé e crença e exibe barras de maior pressão religiosa (não porcentagens). Diplomacia distingue visualmente cidades-estado e civilizações, sem mudar acordos. Nenhuma nova regra de jogo ou alteração do formato de save.
+
+## Revisão 0.39.5
+
+O menu inicial tem abas Civilização, Partida, Mapa e Terrenos. Escolha um dos seis líderes de cada civilização e confira retrato, perfil e bônus antes de iniciar. Os 36 nomes existentes são mantidos. Perfis: Militarista (+2 força militar), Construtor (+1 produção/cidade), Expansionista (+1 alimento/cidade), Comerciante (+1 ouro/cidade), Erudito (+1 ciência/cidade), Espiritual (+1 fé/cidade). Bônus aplicam-se igualmente ao humano e às CPUs; perfis da IA alteram prioridades de pesquisa, produção e critérios de guerra, sem dispensar requisitos. Retratos procedurais estilizados no menu, diplomacia e primeiro contato; não são reconstruções históricas. Saves anteriores sem lider_id mantêm regras antigas, nome e gênero. Saves novos persistem lider_id. A simulação usa o primeiro líder da civilização de referência se não houver escolha explícita.

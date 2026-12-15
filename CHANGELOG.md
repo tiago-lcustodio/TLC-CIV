@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.5 — líderes e personalidades
+
+- 36 líderes selecionáveis (seis por civilização), seis perfis estratégicos com bônus declarativos e prioridades da IA para produção, pesquisa e iniciativa de guerra. Mesmos requisitos, custos e bônus para humano e CPU.
+- Retratos procedurais por primitivas vetoriais Pygame, determinísticos por identidade, com cache, roupas, adornos e feições variadas. Menu inicial em quatro abas, retratos na diplomacia e saudações, líder e bônus no Status Geral.
+- Save 4 preservado; lider_id opcional e saves legados permanecem sem novos bônus. Métricas da auditoria incluem identidade do líder. Valores experimentais. Sete testes novos, execução e homologação pendentes.
+
 ## 0.39.4 — painéis administrativos
 
 - Identidade visual compartilhada, cartões, abas destacadas, barras e ícones do atlas. Status Geral reorganizado em quatro abas paginadas, com acesso direto a cidades e painel militar. Militar passa de ajuda estática a lista interativa de unidades, filtros, PV, situação e localização.

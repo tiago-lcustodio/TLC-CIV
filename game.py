@@ -75,6 +75,7 @@ class Jogo:
         policy.validar_catalogo()
         government.validar_catalogo()
         religion.validar_catalogo()
+        leaders.validar_catalogo()
         self.tela = tela
         self.assets = GerenciadorAssets()
         self.configuracao = dict(configuracao)

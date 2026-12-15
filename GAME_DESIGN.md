@@ -106,3 +106,7 @@ Ordens de deslocamento humano persistem enquanto houver passos restantes; X, esp
 ## Interface v0.39.4
 
 Painéis administrativos devem apresentar informações agrupadas, listas paginadas e atalhos sem impor ações. Status separa estoque, capacidade produtiva e médias locais. Militar mostra atributos base, PV, movimento, situação e coordenadas de unidades próprias; não revela inimigos ocultos. Pressão religiosa e humor diplomático são indicadores de estado, não porcentagens nem probabilidades. Cidades-estado recebem rótulo visual, mantendo as regras diplomáticas anteriores.
+
+## Líderes v0.39.5
+
+Cada civilização possui seis líderes a partir dos nomes existentes, um de cada perfil: Militarista +2 força militar; Construtor +1 produção/cidade; Expansionista +1 alimento/cidade; Comerciante +1 ouro/cidade; Erudito +1 ciência/cidade; Espiritual +1 fé/cidade (rendimentos por turno). Escolha permanente no início, CPUs sorteadas com RNG existente. IA ajusta pontuação de opções já válidas; pesquisa preferida recebe redução de 3 pontos no custo usado apenas para priorização, não no custo real. Critérios de guerra variam entre relação -15 e -35 e razão de força 1,35–1,8, mantendo demais requisitos. Sem bônus para cidades-estado e bárbaros. Retratos são arte estilizada de fantasia. Valores experimentais para segunda campanha.

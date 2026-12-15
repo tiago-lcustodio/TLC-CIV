@@ -3,7 +3,6 @@ import pygame
 import panel_ui as ui
 import movement
 import combat
-import leaders
 
 
 def abrir(jogo,tema):

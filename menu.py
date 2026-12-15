@@ -69,6 +69,15 @@ class MenuConfiguracao:
         while True:
             largura, altura = self.tela.get_size()
             self.tela.fill((34,38,45))
+            if largura<480 or altura<430:
+                s=self.fonte_pequena.render('Amplie a janela para configurar a partida.',True,(230,230,230))
+                self.tela.blit(s,s.get_rect(center=(largura//2,altura//2)))
+                pygame.display.flip()
+                for e in pygame.event.get():
+                    if e.type==pygame.QUIT: return None
+                    if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
+                relogio.tick(30)
+                continue
             titulo = self.fonte_titulo.render('TLC CIV 0.39.5', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
@@ -76,8 +85,8 @@ class MenuConfiguracao:
             pygame.draw.rect(self.tela,(82,87,96),painel,1,border_radius=10)
             x=painel.x+18; y=painel.y+12; botoes={}
             abas={}
-            for i,(chave,rotulo) in enumerate([('civ','Civilização'),('partida','Partida'),('mapa','Mapa')]):
-                aw=(painel.width-36)//3
+            for i,(chave,rotulo) in enumerate([('civ','Civilização'),('partida','Partida'),('mapa','Mapa'),('terrenos','Terrenos')]):
+                aw=(painel.width-36)//4
                 rect=pygame.Rect(x+i*aw,y,aw-4,30)
                 self.botao(rect,rotulo,True,(82,105,125) if self.aba==chave else None)
                 abas[chave]=rect
@@ -97,7 +106,7 @@ class MenuConfiguracao:
                 ('Seed do mapa',str(self.seed),'seed'),
                 ('Limite de turnos',str(self.limites_turnos[self.indice_limite]) if self.limites_turnos[self.indice_limite] else 'Sem limite','limite'),
             ]
-            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite'},'mapa':{'tam','rios','cidades_estado','barbaros'}}
+            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite'},'mapa':{'tam','rios','cidades_estado','barbaros'},'terrenos':set()}
             for rotulo,valor,chave in linhas:
                 if chave not in grupos[self.aba]: continue
                 self.tela.blit(self.fonte_pequena.render(f'{rotulo}: {valor}',True,(230,230,230)),(x,y+8))
@@ -115,9 +124,9 @@ class MenuConfiguracao:
                     if y+8+i*25+20<painel.bottom-65:
                         antigo=self.tela.get_clip(); self.tela.set_clip(antigo.clip(pygame.Rect(tx,y+5,max(0,painel.right-tx-18),h)))
                         self.tela.blit(fonte.render(linha,True,cor),(tx,y+8+i*25)); self.tela.set_clip(antigo)
-            if self.aba=='mapa':
+            if self.aba=='terrenos':
                 y+=4; self.tela.blit(self.fonte_pequena.render('Distribuição do mundo',True,(245,235,195)),(x,y)); y+=20
-            for terreno in self.ordem_terrenos if self.aba=='mapa' else []:
+            for terreno in self.ordem_terrenos if self.aba=='terrenos' else []:
                 self.tela.blit(self.fonte_pequena.render(f'{terreno}: {self.percentuais[terreno]}%',True,(230,230,230)),(x,y+7))
                 menos=pygame.Rect(painel.right-135,y,42,27); mais=pygame.Rect(painel.right-82,y,42,27)
                 self.botao(menos,'-'); self.botao(mais,'+'); ter_botoes[terreno]=(menos,mais); y+=27
