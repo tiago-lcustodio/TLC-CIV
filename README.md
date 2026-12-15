@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.15, cultura e fronteiras.
+**Estado:** protótipo v0.39.16, iniciativas diplomáticas da IA.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -174,3 +174,7 @@ Nome editável na fundação (até 28 caracteres, sem duplicação), símbolo ve
 ## Revisão 0.39.15
 
 Cultura é local: +1 base, +1 por três habitantes (até +3), Monumento +2 (14 produção, disponível desde o início), Templo, Biblioteca e Praça Pública +1 cada, Festival +2. O patrimônio cultural acumulado não é gasto; a reserva local (até 40) financia um tile neutro contíguo por fechamento ao custo 8 + 2 por distância de Chebyshev do centro, até raio 6. Não há mais expansão em anéis pela Lealdade; território inicial e fronteiras antigas permanecem. Territórios de outras cidades, acampamentos, água profunda e unidades estrangeiras bloqueiam a expansão. Disputas resolvidas simultaneamente por força cultural; empates entre povos deixam o tile neutro e cidades podem tentar outro. Não há anexação direta de território estrangeiro. Influência até 6 tiles de cidades estáveis; diferença rival de 5 ou 12 pontos causa −1 ou −2 Lealdade no próximo turno. As regras existentes de secessão continuam. Abra Cultura para produção, reserva, possíveis alvos, patrimônio e pressão; C alterna a camada visual (dourado: alvo próprio possível; vermelho: penalidade cultural). Revolta e ocupação suspendem produção e influência ativa. Saves 4 antigos começam com cultura zero sem perder território; conquista conserva patrimônio, zera reserva e pressão anterior. Não há pontuação cultural direta nesta revisão.
+
+## Revisão 0.39.16
+
+A IA envia propostas à civilização humana durante a preparação do turno. Abra **Diplomacia → Propostas recebidas** ou **Atividades → Pendências** para examinar os termos, aceitar, recusar ou decidir depois. Tipos: paz (trégua de 10 turnos), fronteiras abertas, presente de 10 ouro, pedido de ajuda de 10 ouro, pedido de proteção ou proposta de vassalagem por cidade-estado. Presente aceito transfere 10 ouro do remetente, +15 atitude do destinatário e +5 do remetente; ajuda aceita usa a regra existente de presente do humano à IA (+15 atitude da IA). Proteção/vassalagem exigem todas as condições de influência e relação atuais e assumem os compromissos correspondentes. Nenhum acordo bilateral ou pagamento é executado automaticamente pelo humano; declarações de guerra unilaterais continuam possíveis. Propostas duram 5 turnos (incluindo o turno de envio), até 3 simultâneas, no máximo uma nova por turno e intervalo de 12 turnos por proponente. Mudanças de estado invalidam propostas; tesouro e requisitos são reavaliados antes de aceitar. Recusar não impõe punição adicional. Crônicas e avisos registram o andamento; save 4 preserva caixa e intervalos. O piloto automatizado aceita paz, fronteiras e presentes e recusa ajuda/vínculos, apenas em simulações explicitamente ativadas.

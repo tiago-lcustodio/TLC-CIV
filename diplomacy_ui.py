@@ -5,6 +5,7 @@ import leaders
 import leader_art
 import diplomacy
 import city_states
+import diplomatic_offers as ofertas
 from players import Jogador
 
 
@@ -16,6 +17,16 @@ def abrir(jogo):
     jogo.dip_estado=False
     jogo.dip_integrar=False
     jogo.dip_acoes=[]
+    jogo.dip_caixa=False
+    jogo.dip_proposta=None
+
+
+def abrir_propostas(jogo,id=None):
+    jogo.modal='diplomacia'
+    jogo.menu_aberto=None
+    abrir(jogo)
+    jogo.dip_caixa=True
+    jogo.dip_proposta=id
 
 
 def desenhar(jogo):
@@ -34,6 +45,9 @@ def desenhar(jogo):
         if ativo: jogo.dip_acoes.append((rect,acao,valor))
     txt('Diplomacia',caixa.y+15,jogo.fonte_grande,(245,235,190),util-55)
     botao(pygame.Rect(caixa.right-48,caixa.y+12,30,30),'X','fechar')
+    if jogo.dip_caixa:
+        desenhar_propostas(jogo,caixa,botao)
+        return
     outro=jogo.jogador_por_uid(jogo.dip_foco) if jogo.dip_foco else None
     if outro and diplomacy.conhecidos(j,outro):
         if altura<480 or largura<340:
@@ -84,7 +98,9 @@ def desenhar(jogo):
         if outro.tipo=='cidade_estado' and outro.cidades:
             botao(pygame.Rect(x+128,caixa.bottom-47,util-128,30),'Influência e vínculos','estado',outro.uid)
         return
-    txt('Povos encontrados | Fronteiras fechadas por padrão.',caixa.y+57)
+    n=len(ofertas.pendentes(jogo))
+    botao(pygame.Rect(caixa.right-184,caixa.y+53,164,30),f'Propostas recebidas ({n})','caixa')
+    txt('Povos encontrados',caixa.y+59,limite=util-172)
     contatos=jogo.contatos_diplomacia_humano()
     linhas=max(1,(altura-155)//61)
     ultima=max(0,(len(contatos)-1)//linhas)
@@ -111,7 +127,9 @@ def desenhar(jogo):
 
 def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
-        if jogo.dip_integrar: jogo.dip_integrar=False
+        if jogo.dip_caixa and jogo.dip_proposta: jogo.dip_proposta=None; jogo.dip_msg=''
+        elif jogo.dip_caixa: jogo.dip_caixa=False; jogo.dip_pagina=0; jogo.dip_msg=''
+        elif jogo.dip_integrar: jogo.dip_integrar=False
         elif jogo.dip_estado: jogo.dip_estado=False; jogo.dip_msg=''
         elif jogo.dip_confirmar: jogo.dip_confirmar=False
         elif jogo.dip_foco: jogo.dip_foco=None; jogo.dip_msg=''
@@ -124,6 +142,17 @@ def tratar_evento(jogo,e):
     for rect,acao,valor in jogo.dip_acoes:
         if not rect.collidepoint(e.pos): continue
         if acao=='fechar': jogo.modal=None
+        elif acao=='caixa':
+            jogo.dip_caixa=True; jogo.dip_proposta=None; jogo.dip_pagina=0; jogo.dip_msg=''
+        elif acao=='contatos':
+            jogo.dip_caixa=False; jogo.dip_proposta=None; jogo.dip_pagina=0; jogo.dip_msg=''
+        elif acao=='ver_proposta':
+            jogo.dip_proposta=valor; jogo.dip_msg=''
+        elif acao=='voltar_propostas':
+            jogo.dip_proposta=None; jogo.dip_msg=''
+        elif acao in ('aceitar_proposta','recusar_proposta'):
+            ok,jogo.dip_msg=ofertas.responder(jogo,valor,acao=='aceitar_proposta')
+            if ok or not ofertas.buscar(jogo,valor): jogo.dip_proposta=None; jogo.dip_pagina=0
         elif acao=='voltar': jogo.dip_foco=None; jogo.dip_msg=''; jogo.dip_confirmar=False; jogo.dip_estado=False; jogo.dip_integrar=False
         elif acao=='pagina': jogo.dip_pagina=max(0,jogo.dip_pagina+valor)
         elif acao=='foco': jogo.dip_foco=valor; jogo.dip_msg=''; jogo.dip_confirmar=False; jogo.dip_estado=False; jogo.dip_integrar=False
@@ -187,3 +216,61 @@ def desenhar_estado(jogo,caixa,j,b,botao):
     if jogo.dip_msg:
         txt(jogo.dip_msg,caixa.bottom-74,cor=ui.OURO)
     botao(pygame.Rect(x,caixa.bottom-42,140,28),'Voltar','voltar_estado')
+
+
+def desenhar_propostas(jogo,caixa,botao):
+    x=caixa.x+20; util=caixa.width-40
+    def txt(t,y,fonte=None,cor=ui.TEXTO,w=None):
+        ui.texto(jogo,t,x,y,util if w is None else w,fonte,cor)
+    def bloco(t,y,maxy,cor=ui.TEXTO):
+        jogo.desenhar_texto_quebrado(t,jogo.fonte_pequena,cor,x,y,util,1,maxy)
+    botao(pygame.Rect(x,caixa.y+55,115,28),'Contatos','contatos')
+    if caixa.height<360 or caixa.width<350:
+        txt('Amplie a janela para negociar.',caixa.y+90)
+        return
+    oferta=ofertas.buscar(jogo,jogo.dip_proposta) if jogo.dip_proposta else None
+    if oferta and oferta in ofertas.pendentes(jogo):
+        if caixa.height<410 or caixa.width<420:
+            txt('Amplie a janela para examinar os termos.',caixa.y+108)
+            botao(pygame.Rect(x,caixa.bottom-45,115,30),'Voltar','voltar_propostas')
+            return
+        a=ofertas.obter(jogo,oferta['origem'])
+        titulo,termos=ofertas.TIPOS[oferta['tipo']]
+        ui.cartao(jogo,pygame.Rect(x,caixa.y+94,util,90),a.cor)
+        jogo.tela.blit(leader_art.retrato(a.civilizacao,a.lider_nome or a.nome,a.lider_genero,(56,72)),(x+8,caixa.y+102))
+        ui.texto(jogo,ofertas.nome(a),x+76,caixa.y+103,util-88,jogo.fonte_negrito,a.cor)
+        ui.texto(jogo,a.lider_nome or a.nome,x+76,caixa.y+125,util-88)
+        ui.texto(jogo,f'Enviada T{oferta["turno"]} · responda até T{oferta["expira"]-1}',x+76,caixa.y+148,util-88,cor=ui.SUAVE)
+        txt(titulo,caixa.y+191,jogo.fonte_negrito)
+        bloco(termos,caixa.y+214,caixa.bottom-111)
+        ok,motivo=ofertas.verificar(jogo,oferta)
+        if motivo: txt(motivo,caixa.bottom-105,cor=ui.ALERTA)
+        if jogo.dip_msg: txt(jogo.dip_msg,caixa.bottom-84,cor=ui.OURO)
+        largura=(util-8)//2
+        botao(pygame.Rect(x,caixa.bottom-65,largura,31),'Aceitar','aceitar_proposta',oferta['id'],ok)
+        botao(pygame.Rect(x+largura+8,caixa.bottom-65,largura,31),'Recusar','recusar_proposta',oferta['id'])
+        botao(pygame.Rect(x,caixa.bottom-29,util,24),'Decidir depois','voltar_propostas')
+        return
+    jogo.dip_proposta=None
+    txt('Propostas recebidas · nenhuma decisão é automática.',caixa.y+94,jogo.fonte_negrito)
+    registros=ofertas.pendentes(jogo)
+    y=caixa.y+123
+    linhas=max(1,(caixa.bottom-65-y)//72)
+    jogo.dip_pagina,ultima,faixa=ui.pagina(len(registros),linhas,jogo.dip_pagina)
+    for r in registros[faixa]:
+        a=ofertas.obter(jogo,r['origem'])
+        if not a: continue
+        ui.cartao(jogo,pygame.Rect(x,y,util,65),a.cor)
+        jogo.tela.blit(leader_art.retrato(a.civilizacao,a.lider_nome or a.nome,a.lider_genero,(40,51)),(x+6,y+7))
+        ui.texto(jogo,f'{ofertas.nome(a)} · {ofertas.TIPOS[r["tipo"]][0]}',x+53,y+9,util-150,jogo.fonte_negrito)
+        ok,motivo=ofertas.verificar(jogo,r)
+        ui.texto(jogo,f'Até T{r["expira"]-1}' if ok else motivo,x+53,y+35,util-150,cor=ui.SUAVE if ok else ui.ALERTA)
+        botao(pygame.Rect(caixa.right-102,y+17,78,30),'Examinar','ver_proposta',r['id'])
+        y+=72
+    if not registros: txt('Nenhuma proposta pendente.',y)
+    if jogo.dip_msg: txt(jogo.dip_msg,caixa.bottom-61,cor=ui.OURO)
+    by=caixa.bottom-32
+    botao(pygame.Rect(x,by,42,25),'<','pagina',-1,jogo.dip_pagina>0)
+    botao(pygame.Rect(caixa.right-62,by,42,25),'>','pagina',1,jogo.dip_pagina<ultima)
+    surf=jogo.fonte_pequena.render(f'{jogo.dip_pagina+1}/{ultima+1}',True,ui.SUAVE)
+    jogo.tela.blit(surf,surf.get_rect(center=(caixa.centerx,by+12)))

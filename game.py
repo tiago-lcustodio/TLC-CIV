@@ -35,6 +35,7 @@ import territory_ui
 import combat
 import diplomacy
 import diplomacy_ui
+import diplomatic_offers
 import siege
 import trade
 import trade_ui
@@ -127,6 +128,7 @@ class Jogo:
         self.random = random.Random(self.mundo.seed)
         self.gerador_ids = GeradorIDs()
         self.eventos = GerenciadorEventos()
+        diplomatic_offers.inicializar(self)
         self.turno = 1
         self.calendario = CalendarioJogo()
         self.offset_x = self.offset_y = 0
@@ -575,6 +577,7 @@ class Jogo:
             self.acampamentos_barbaros.append(a)
 
         city_states.normalizar(self)
+        diplomatic_offers.carregar(self,dados)
         if self.resultado_partida is None:
             legadas={cd.get('id') for cd in dados.get('cidades',[]) if 'turnos_fome' not in cd}
             for c in self.cidades:
@@ -1499,6 +1502,9 @@ class Jogo:
         self.botao(self.rect_status_geral,'Status Geral' if self.rect_status_geral.width>=84 else 'Status',controles_ativos,(61,70,82) if controles_ativos else None)
         for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_cultura,'Cultura'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
             rotulo=txt if self.fonte_pequena.size(txt)[0]<=rect.width-4 else {'Tecnologia':'Tecnol.','Diplomacia':'Diplom.','Religião':'Relig.','Economia':'Econ.'}.get(txt,txt)
+            if txt=='Diplomacia' and diplomatic_offers.pendentes(self):
+                n=len(diplomatic_offers.pendentes(self))
+                rotulo=f'Diplom. ({n})' if self.fonte_pequena.size(f'Diplom. ({n})')[0]<=rect.width-4 else 'Diplom.*'
             self.botao(rect,rotulo,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)))
         unit_ui.desenhar(self)
 
@@ -2303,7 +2309,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.15',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.16',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

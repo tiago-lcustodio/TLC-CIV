@@ -74,11 +74,12 @@ def presentear(jogo,a,b):
     return True,f'Presente de {CUSTO_PRESENTE} ouro entregue. Relação: {b.humor_com(a.uid):+d}.'
 
 
-def propor_fronteiras(jogo,a,b):
+def propor_fronteiras(jogo,a,b,consentimento_humano=False):
     if not conhecidos(a,b): return False,'Primeiro estabeleça contato.'
     if em_guerra(a,b): return False,'Negocie a paz primeiro.'
     if fronteiras_abertas(a,b): return False,'Acordo já está ativo.'
-    if b.humor_com(a.uid)<HUMOR_ACORDO: return False,'Proposta recusada: requer relação cordial (+10).'
+    if b.humano and not consentimento_humano: return False,'O jogador humano precisa consentir.'
+    if not b.humano and b.humor_com(a.uid)<HUMOR_ACORDO: return False,'Proposta recusada: requer relação cordial (+10).'
     a.fronteiras_abertas.add(b.uid)
     b.fronteiras_abertas.add(a.uid)
     jogo.eventos.emitir(ON_DIPLOMACY,jogo.turno,acao='fronteiras_abertas',origem=a.uid,destino=b.uid)
@@ -196,18 +197,18 @@ def duracao_guerra(jogo,a,b):
     return jogo.turno-min(a.guerras.get(b.uid,jogo.turno),b.guerras.get(a.uid,jogo.turno))
 
 
-def pode_paz(jogo,a,b):
+def pode_paz(jogo,a,b,consentimento_humano=False):
     if not em_guerra(a,b): return False,'Não há guerra ativa.'
     duracao=duracao_guerra(jogo,a,b)
     if duracao<GUERRA_MINIMA: return False,f'Guerra recente: aguarde {GUERRA_MINIMA-duracao} turno(s).'
-    if b.humano: return False,'O jogador humano precisa consentir.'
-    if duracao<15 and poder_militar(b)>poder_militar(a):
+    if b.humano and not consentimento_humano: return False,'O jogador humano precisa consentir.'
+    if not b.humano and duracao<15 and poder_militar(b)>poder_militar(a):
         return False,'Proposta recusada: o adversário ainda acredita ter vantagem.'
     return True,''
 
 
-def propor_paz(jogo,a,b):
-    ok,motivo=pode_paz(jogo,a,b)
+def propor_paz(jogo,a,b,consentimento_humano=False):
+    ok,motivo=pode_paz(jogo,a,b,consentimento_humano)
     if not ok: return False,motivo
     a.guerras.pop(b.uid,None)
     b.guerras.pop(a.uid,None)
@@ -237,7 +238,7 @@ def processar_guerras_cpu(jogo):
         for b in povos[i+1:]:
             if not conhecidos(a,b): continue
             if em_guerra(a,b):
-                # O humano decide se deseja pedir paz; CPU-CPU pode negociar.
+                # CPU-CPU negocia diretamente; o humano recebe ofertas explícitas.
                 if not a.humano and not b.humano and duracao_guerra(jogo,a,b)>=15:
                     propor_paz(jogo,a,b)
                 continue
@@ -260,7 +261,7 @@ def processar_guerras_cpu(jogo):
 
 def processar_cpu(jogo):
     processar_guerras_cpu(jogo)
-    # Negociações automáticas somente entre CPUs; não aceitam acordos em nome do humano.
+    # Negociações diretas entre CPUs; ofertas ao humano ficam na caixa de propostas.
     povos=sorted((j for j in jogo.jogadores if not j.humano and j.tipo!='barbaro'),key=lambda j:j.uid)
     for i,a in enumerate(povos):
         for b in povos[i+1:]:

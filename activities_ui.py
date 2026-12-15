@@ -6,6 +6,7 @@ import tech_ui
 import trade_ui
 import policy_ui
 import religion_ui
+import diplomacy_ui
 
 TABS = [('pendencias', 'Pendências'), ('avisos', 'Avisos'), ('cronicas', 'Crônicas')]
 ICONES = {
@@ -143,7 +144,9 @@ def tratar_evento(jogo,e):
             if jogo.ativ_aba=='avisos': valor['lido']=True
         elif acao=='abrir':
             j=jogo.jogador_humano
-            if valor['tipo']=='tecnologia' and j.cidades:
+            if valor['tipo']=='diplomacia':
+                diplomacy_ui.abrir_propostas(jogo,valor['alvo'])
+            elif valor['tipo']=='tecnologia' and j.cidades:
                 jogo.modal='tecnologia'; tech_ui.abrir(jogo)
                 if valor['alvo']: jogo.tech_foco=valor['alvo']
             elif valor['tipo'] in ('politica','governo') and j.cidades:

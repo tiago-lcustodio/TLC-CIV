@@ -4,6 +4,7 @@ import government
 import policy
 import religion
 import culture
+import diplomatic_offers as ofertas
 import trade
 import victory
 import city_states
@@ -88,6 +89,13 @@ def verificar(jogo):
             if j.integrada_a: exigir(not j.cidades and not j.unidades and not j.pacto_estado,f'{j.uid}: integração incompleta')
         origens=[r['origem'] for r in j.rotas_comerciais if trade.estado(jogo,j,r)[0]!='encerrada']
         exigir(len(origens)==len(set(origens)),f'{j.uid}: rotas duplicadas na origem')
+    propostas=ofertas.registros(jogo)
+    exigir(len(propostas)<=ofertas.MAX_PENDENTES,'limite de propostas diplomáticas excedido')
+    exigir(len({r['origem'] for r in propostas})==len(propostas),'propostas duplicadas por origem')
+    for r in propostas:
+        a=uids.get(r['origem']); b=uids.get(r['destino'])
+        exigir(bool(a and b and not a.humano and b.humano and r['tipo'] in ofertas.TIPOS
+                    and r['turno']<=jogo.turno<r['expira'] and r['expira']==r['turno']+ofertas.VALIDADE),f"proposta diplomática inválida {r['id']}")
     return sorted(set(erros))
 
 
@@ -114,6 +122,7 @@ def medir(jogo,turno_concluido,segundos=0.0):
             caravanas_em_viagem=rotas['em_viagem'],
             receita_comercial=receitas.get(j.id,0),governo=j.governo,
             politicas='; '.join(sorted(j.politicas)),religiao=(j.religiao_fundada or {}).get('nome',''),
+            propostas_diplomaticas_pendentes=sum(r['origem']==j.uid or r['destino']==j.uid for r in ofertas.pendentes(jogo)),
             cultura_total=sum(c.cultura_total for c in j.cidades),
             cultura_por_turno=sum(culture.taxa(jogo,c) for c in j.cidades),
             cidades_pressao_cultural=sum(culture.pressao(jogo,c)[0]>0 for c in j.cidades),

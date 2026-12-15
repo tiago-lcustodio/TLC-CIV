@@ -6,6 +6,7 @@ import policy
 import government
 import religion
 import modernization
+import diplomatic_offers as ofertas
 
 
 def listar(jogo):
@@ -14,6 +15,9 @@ def listar(jogo):
     itens=[]
     def add(tipo,titulo,detalhe,alvo=None):
         itens.append(dict(tipo=tipo,titulo=titulo,detalhe=detalhe,alvo=alvo))
+    for r in ofertas.pendentes(jogo):
+        a=ofertas.obter(jogo,r['origem'])
+        if a: add('diplomacia',f'{ofertas.nome(a)}: {ofertas.TIPOS[r["tipo"]][0]}',f'Responda até T{r["expira"]-1}. Nenhuma obrigação automática.',r['id'])
     if not j.cidades:
         colonos=[u for u in j.unidades if u.tipo=='Colono' and not u.esta_embarcada]
         if colonos: add('unidade','Fundar primeira cidade','Desbloqueia pesquisa, política, religião e economia.',colonos[0].id)

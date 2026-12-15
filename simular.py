@@ -17,6 +17,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 from data import CORES_JOGADOR, CIVILIZACOES, DIFICULDADES
 import auditoria
 import diplomacy
+import diplomatic_offers
 import government
 import policy
 import religion
@@ -43,6 +44,7 @@ def piloto(jogo):
     research.escolher_ia(j,jogo)
     government.escolher_ia(jogo,j,automatizado=True)
     policy.escolher_ia(jogo,j,automatizado=True)
+    diplomatic_offers.piloto(jogo)
     # Consentimento explícito do piloto, nunca concedido no jogo normal.
     for outro in jogo.jogadores:
         if not diplomacy.conhecidos(j,outro) or diplomacy.em_guerra(j,outro): continue

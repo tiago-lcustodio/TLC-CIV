@@ -4,6 +4,7 @@ from economy import aplicar_manutencao
 import research
 import combat
 import diplomacy
+import diplomatic_offers
 import siege
 import trade
 import policy
@@ -155,6 +156,7 @@ def sequencia_proximo_turno(self):
     self.verificar_primeiros_contatos()
     diplomacy.contatos_cpu(self)
     diplomacy.processar_cpu(self)
+    diplomatic_offers.processar(self)
     trade.sincronizar_locais(self)
     trade.processar_cpu(self)
     government.processar_cpu(self)

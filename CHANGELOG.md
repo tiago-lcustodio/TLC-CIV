@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.39.15 — cultura, fronteiras e influência cultural
+## 0.39.16 — iniciativas diplomáticas da IA
+
+- Caixa de propostas recebidas no painel Diplomacia, com examinar/aceitar/recusar/decidir depois, avisos, Pendências e crônicas.
+- IA oferece paz, fronteiras abertas, presente, ajuda financeira e vínculos de proteção/vassalagem quando elegível; prioridades determinísticas por estratégia, perfil e estado. Consentimento humano explícito, revalidação no aceite e sem efeitos por recusa ou expiração.
+- Validade 5 turnos, intervalo 12 por proponente, máximo 3 pendentes e uma nova por turno. Negociações CPU-CPU e guerras unilaterais existentes preservadas.
+- Save 4 grava caixa e intervalos; piloto de auditoria responde somente quando explicitamente ativado. Auditoria verifica limites e registra pendências.
+- Suíte: 288 testes, 274 passaram, 14 pulados por ausência de Pygame. Homologação gráfica e balanceamento em campanha pendentes.
+
+## 0.39.15 — cultura, fronteiras e influência cultural (homologada em main)
 
 - Cultura local com produção por população, edifícios e festivais; Monumento original (14 produção, +2 cultura) com arte vetorial procedural e prioridade IA.
 - Expansão de um tile neutro contíguo por fechamento, custo crescente pela distância, disputa simultânea sem sobreposição ou captura de território estabelecido. Lealdade mantém função de estabilidade, sem expansão por anéis.

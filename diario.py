@@ -6,7 +6,7 @@ de dono/nome e ao descarte do histórico técnico do barramento.
 from events import (ON_TECH_RESEARCHED, ON_CITY_FOUNDED, ON_CITY_REVOLT, ON_CITY_CAPTURED,
                     ON_CITY_SECESSION, ON_FIRST_CONTACT, ON_DIPLOMACY, ON_GOVERNMENT_CHANGED,
                     ON_POLICY_CHANGED, ON_RELIGION_FOUNDED, ON_RELIGION_CHANGED, ON_RELIGION_SPREAD, ON_COMBAT_END, ON_CITY_GROWTH,
-                    ON_BUILDING_COMPLETED, ON_UNIT_CREATED, ON_TRADE, ON_GAME_END, ON_BORDER_EXPANDED, ON_CULTURE_PRESSURE)
+                    ON_BUILDING_COMPLETED, ON_UNIT_CREATED, ON_TRADE, ON_GAME_END, ON_BORDER_EXPANDED, ON_CULTURE_PRESSURE, ON_DIPLOMATIC_OFFER)
 from data import TECNOLOGIAS, UNIDADES, CONSTRUCOES, MELHORIAS, POLITICAS, GOVERNOS, ERAS
 from requirements import MotorRequisitos
 
@@ -155,6 +155,13 @@ def registrar_evento(jogo, evento):
         a, b = povo(d.get('jogador_a')), povo(d.get('jogador_b'))
         if conhecido(a) and conhecido(b):
             salvar('diplomacia', f'{nome(a)} e {nome(b)} estabeleceram contato.')
+    elif t == ON_DIPLOMATIC_OFFER:
+        import diplomatic_offers
+        a=povo(d.get('origem'))
+        tipo=diplomatic_offers.TIPOS.get(d.get('tipo_proposta'),('Proposta',''))[0]
+        situacao=d.get('situacao')
+        if d.get('destino')==h.uid and a:
+            salvar('diplomacia',f'{nome(a)}: {tipo} — {situacao}.')
     elif t == ON_DIPLOMACY:
         a, b = povo(d.get('origem')), povo(d.get('destino'))
         acao = {
