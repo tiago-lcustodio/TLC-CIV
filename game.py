@@ -1879,7 +1879,8 @@ class Jogo:
         self.rect_fechar_generico=pygame.Rect(caixa.centerx-50,caixa.bottom-48,100,32); self.botao(self.rect_fechar_generico,'Fechar')
 
     def desenhar_modal_aviso(self):
-        largura=min(600,self.largura_tela-40); altura=min(240,self.altura_tela-40)
+        combate=isinstance(self.notificacao_atual,dict)
+        largura=min(700 if combate else 600,self.largura_tela-40); altura=min(340 if combate else 240,self.altura_tela-40)
         caixa=pygame.Rect((self.largura_tela-largura)//2,(self.altura_tela-altura)//2,largura,altura)
         pygame.draw.rect(self.tela,(52,57,65),caixa,border_radius=10); pygame.draw.rect(self.tela,self.jogador_humano.cor,caixa,2,border_radius=10)
         self.tela.blit(self.fonte_grande.render('Aviso da civilização',True,(245,235,190)),(caixa.x+25,caixa.y+24))
