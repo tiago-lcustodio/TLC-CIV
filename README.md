@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.5, líderes selecionáveis, personalidades e retratos procedurais.
+**Estado:** protótipo v0.39.6, diplomacia diferenciada de cidades-estado.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -126,3 +126,7 @@ Os painéis Status Geral, Política, Religião, Economia, Diplomacia e Militar c
 ## Revisão 0.39.5
 
 O menu inicial tem abas Civilização, Partida, Mapa e Terrenos. Escolha um dos seis líderes de cada civilização e confira retrato, perfil e bônus antes de iniciar. Os 36 nomes existentes são mantidos. Perfis: Militarista (+2 força militar), Construtor (+1 produção/cidade), Expansionista (+1 alimento/cidade), Comerciante (+1 ouro/cidade), Erudito (+1 ciência/cidade), Espiritual (+1 fé/cidade). Bônus aplicam-se igualmente ao humano e às CPUs; perfis da IA alteram prioridades de pesquisa, produção e critérios de guerra, sem dispensar requisitos. Retratos procedurais estilizados no menu, diplomacia e primeiro contato; não são reconstruções históricas. Saves anteriores sem lider_id mantêm regras antigas, nome e gênero. Saves novos persistem lider_id. A simulação usa o primeiro líder da civilização de referência se não houver escolha explícita.
+
+## Revisão 0.39.6
+
+Cidades-estado conhecidas acumulam influência de cada civilização: +1/turno com fronteiras abertas e relação >=10; +1 adicional com rota ativa (não acumula múltiplas rotas); -2 sem condições; guerra zera a influência bilateral. Menu Diplomacia > Influência e vínculos. Proteção exige 20 influência e relação +30. Vassalagem exige proteção há 15 turnos, influência 50 e relação +60; mantém autonomia e transfere 2 ouro/turno quando o vassalo dispõe do saldo. Integração exige vassalagem há 20 turnos, influência 85, relação +80, Organização Cívica, vizinhança, cidades estáveis e paz. Um patrono exclusivo; renúncia desconta 20 influência. Defesa automática em caso de declaração de guerra de terceiros, sem encadear novas garantias, respeita trégua (se impedida, o vínculo termina); não se aplica a bárbaros. Não há intervenção automática em guerras ofensivas do vassalo. Integração transfere cidades e unidades sem saque ou bônus de pontuação direto, cancela rotas e relações antigas; o registro histórico permanece. IA usa as mesmas condições. Saves anteriores começam sem influência ou vínculos. Valores experimentais.

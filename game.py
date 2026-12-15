@@ -551,6 +551,7 @@ class Jogo:
             if a.id: self.gerador_ids.observar(a.id)
             self.acampamentos_barbaros.append(a)
 
+        city_states.normalizar(self)
         self._sincronizar_capitais(); self.unidade_selecionada=None; self.cidade_modal=None; self.modal=None; self.menu_aberto=None
         self.notificacoes=[]; self.notificacao_atual=None; self.ajuda_contexto=None
         self.processando_turno=False; self.status_processamento_turno=''; self._gerador_processamento_turno=None; self._mensagens_processamento_turno=[]

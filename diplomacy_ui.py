@@ -41,7 +41,7 @@ def desenhar(jogo):
             botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
             return
         if jogo.dip_estado and outro.tipo=='cidade_estado':
-            if altura<505 or largura<420:
+            if altura<525 or largura<420:
                 txt('Amplie a janela para consultar os vínculos.',caixa.y+70)
                 botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar_estado')
                 return
@@ -170,14 +170,17 @@ def desenhar_estado(jogo,caixa,j,b,botao):
         botao(pygame.Rect(x,y+87,util,30),'Cancelar','cancelar_integracao')
         if motivo: txt(motivo,y+125,cor=ui.ALERTA)
     else:
-        for tipo,rotulo,efeito in [('protecao','Oferecer proteção','Compromisso: entrar em guerra defensiva, respeitando tréguas.'),
+        for tipo,rotulo,efeito in [('protecao','Oferecer proteção','Defesa automática contra declarações de guerra de terceiros.'),
                                    ('vassalagem','Propor vassalagem','Autonomia preservada; tributo de até 2 ouro/turno.'),
                                    ('integracao','Propor integração','Requer Organização Cívica, adjacência e estabilidade.')]:
             ok,motivo=city_states.verificar(jogo,j,b,tipo)
-            ui.cartao(jogo,pygame.Rect(x-4,y-2,util+8,61),cor if ok else None)
+            ui.cartao(jogo,pygame.Rect(x-4,y-2,util+8,64),cor if ok else None)
+            inf_min,hum_min,t_min=city_states.REQUISITOS[tipo]
+            requisitos=f'{inf_min} influência | +{hum_min} relação'+(f' | {t_min} turnos' if t_min else '')
             botao(pygame.Rect(x+4,y+3,util-8,26),rotulo,'confirmar_integracao' if tipo=='integracao' else tipo,b.uid,ok)
-            ui.texto(jogo,efeito if ok else motivo,x+5,y+34,util-10,cor=ui.SUAVE if ok else ui.ALERTA)
-            y+=65
+            ui.texto(jogo,requisitos,x+5,y+31,util-10,cor=ui.SUAVE)
+            ui.texto(jogo,efeito if ok else motivo,x+5,y+46,util-10,cor=ui.SUAVE if ok else ui.ALERTA)
+            y+=68
         if b.pacto_estado and b.pacto_estado['patrono']==j.uid:
             botao(pygame.Rect(x,y,util,27),'Renunciar ao vínculo (-20 influência)','renunciar',b.uid)
             y+=30

@@ -27,7 +27,7 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.3 | Movimento persistente, atalhos e seleção automática — revisão experimental |
 | 0.39.4 | Renovação dos painéis de Status Geral, Política, Religião, Economia, Diplomacia e Militar — revisão experimental |
 | 0.39.5 | Líderes, retratos vetoriais, bônus e personalidades — revisão experimental |
-| 0.39.6 | Diplomacia diferenciada de cidades-estado |
+| 0.39.6 | Diplomacia diferenciada de cidades-estado — revisão experimental |
 | 0.39.7 | Segunda campanha experimental e auditoria |
 | 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |

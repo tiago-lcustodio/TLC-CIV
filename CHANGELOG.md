@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.6 — relações com cidades-estado
+
+- Influência bilateral assimétrica por convivência e comércio; estados independentes, protegidos, vassalos e integrados. Patrono exclusivo, proteção defensiva, tributo de vassalagem e integração pacífica com requisitos temporais, tecnológicos e territoriais.
+- Painel especial na diplomacia, confirmação de integração, eventos de mudança e auditoria de vínculos. IA segue requisitos compartilhados; não aceita compromissos em nome do humano. Transferência preserva entidades, território e edifícios; limpa relações e rotas; sem ocupação nem saque. Vínculos encerram por perda de condições essenciais; guerra e tréguas respeitam regras anteriores.
+- Save 4 com campos opcionais, métricas de protegidas/vassalas/integradas. Oito testes novos; execução e homologação pendentes.
+
 ## 0.39.5 — líderes e personalidades
 
 - 36 líderes selecionáveis (seis por civilização), seis perfis estratégicos com bônus declarativos e prioridades da IA para produção, pesquisa e iniciativa de guerra. Mesmos requisitos, custos e bônus para humano e CPU.

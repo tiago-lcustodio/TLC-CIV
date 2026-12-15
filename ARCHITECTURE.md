@@ -132,3 +132,7 @@ panel_ui.py reúne tema, cartões, texto limitado por largura, barras, botões, 
 ### Líderes v0.39.5
 
 leaders.py cataloga identidades e perfis, fornece modificadores ao Jogador e preferências aos seletores de pesquisa, produção e guerra. leader_art.py gera retratos por primitivas Pygame, com SHA-256 da identidade, sem consumir RNG da partida nem exigir imagens externas. Menu em quatro abas. ID do líder é opcional no save 4; sem ID, não há bônus retroativo. Auditoria inclui nome/ID. Nenhuma alteração de custo ou requisito de produção/pesquisa.
+
+### Cidades-estado v0.39.6
+
+city_states.py mantém influência por UID de civilização no objeto cidade-estado; pacto único contém patrono, tipo e turno inicial. Turn Manager processa influência, tributo e decisões CPU após comércio/manutenção/religião e antes da avaliação de vitória. Diplomacia chama hooks de guerra, sem recursão de defesa. Transferência usa siege.transferir_propriedade e reconcilia pactos. Integração transfere unidades preservando vínculos de carga, limpa acordos e mantém UID histórico integrado. Save 4 aceita campos opcionais e normaliza referências após carregar entidades. Auditoria verifica integridade e registra contagens. UI usa subpainel exclusivo.

@@ -171,6 +171,9 @@ def processar(jogo):
             if novo: b.influencia[a.uid]=novo
             else: b.influencia.pop(a.uid,None)
         a=patrono(jogo,b)
+        if a and (b.humor_com(a.uid)<10 or influencia(a,b)==0):
+            romper(jogo,b,'Vínculo perdido por falta de confiança e influência.')
+            a=None
         if a and b.pacto_estado['tipo']=='vassalagem' and b.gastar_recurso_global('ouro',TRIBUTO):
             a.ouro+=TRIBUTO
         # A IA usa as mesmas regras e nunca assume compromissos pelo humano.
@@ -181,6 +184,18 @@ def processar(jogo):
             candidatos=sorted((j for j in civs if not j.humano),key=lambda j:(-influencia(j,b),-b.humor_com(j.uid),j.uid))
             for j in candidatos:
                 if firmar(jogo,j,b,'protecao')[0]: break
+
+
+def normalizar(jogo):
+    # Após carregar todas as entidades: descarta referências inexistentes sem emitir eventos.
+    civs={j.uid:j for j in jogo.jogadores if j.tipo=='civilizacao'}
+    for b in jogo.jogadores:
+        if b.tipo!='cidade_estado': continue
+        b.influencia={uid:v for uid,v in b.influencia.items() if uid in civs}
+        if b.pacto_estado:
+            a=civs.get(b.pacto_estado['patrono'])
+            if not a or not a.cidades or not b.cidades or not diplomacy.fronteiras_abertas(a,b) or b.pacto_estado['desde']>jogo.turno:
+                b.pacto_estado=None
 
 
 def carregar(j,raw):
