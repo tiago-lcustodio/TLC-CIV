@@ -72,6 +72,12 @@ class TestEconomy(unittest.TestCase):
         self.assertTrue(self.jogador.gastar_recurso_global('ouro', 2))
         self.assertEqual(self.jogador.ouro, 1)
 
+    def test_politica_reduz_manutencao_militar(self):
+        self.jogador.unidades=[SimpleNamespace(tipo='Cavalaria'),SimpleNamespace(tipo='Catapulta')]
+        self.assertEqual(economy.custo_manutencao(self.jogador),2)
+        self.jogador.politicas={'Exército profissional'}
+        self.assertEqual(economy.custo_manutencao(self.jogador),1)
+
     def test_validacao_producao(self):
         c = self.cidade
         outro = Jogador(1, 'Outro', (1, 1, 1), 'Gregos')

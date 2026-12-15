@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from data import UNIDADES, CONSTRUCOES, TECNOLOGIAS
+from data import UNIDADES, CONSTRUCOES, TECNOLOGIAS, ERAS, normalizar_era
 from entities import Cidade, Unidade
 from modifiers import MotorModificadores
 from players import Jogador
@@ -30,6 +30,23 @@ class TestAncientContent(unittest.TestCase):
             if dados.get('tecnologia'):
                 self.assertIn(dados['tecnologia'],TECNOLOGIAS)
 
+    def test_progressao_compacta_e_migracao(self):
+        self.assertEqual(ERAS,['Antiga','Medieval','Renascentista','Industrial','Contemporânea'])
+        esperadas={'Clássica':'Antiga','Renascimento':'Renascentista','Moderna':'Contemporânea',
+                   'Atômica':'Contemporânea','Informação':'Contemporânea'}
+        self.assertEqual({k:normalizar_era(k) for k in esperadas},esperadas)
+
+    def test_expansao_da_era_antiga(self):
+        novos={'Montaria','Alvenaria','Filosofia','Moeda','Construção Naval','Táticas Militares','Engenharia'}
+        self.assertTrue(novos.issubset(TECNOLOGIAS))
+        self.assertTrue(all(TECNOLOGIAS[n]['era']=='Antiga' for n in novos))
+        self.assertEqual(UNIDADES['Lanceiro']['modernizacao']['destino'],'Espadachim')
+        self.assertEqual(UNIDADES['Galé']['modernizacao']['destino'],'Trirreme')
+        self.j.tecnologias.update(TECNOLOGIAS)
+        self.assertTrue(MotorRequisitos.verificar_item('unidade','Espadachim',self.j)[0])
+        self.c.construcoes=['Biblioteca','Mercado']
+        self.assertTrue(MotorRequisitos.verificar_item('construcao','Academia',self.j,cidade=self.c)[0])
+        self.assertTrue(MotorRequisitos.verificar_item('construcao','Casa da Moeda',self.j,cidade=self.c)[0])
     def test_novas_unidades_desbloqueadas(self):
         for nome in ('Batedor','Lanceiro','Arqueiro'):
             self.assertFalse(MotorRequisitos.verificar_item('unidade',nome,self.j)[0])
@@ -68,7 +85,7 @@ class TestAncientContent(unittest.TestCase):
         self.assertTrue(research.selecionar(self.j,'Organização Cívica')[0])
         self.j.ciencia=18
         self.assertEqual(research.processar(self.j,1),'Organização Cívica')
-        self.assertEqual(self.j.era,'Clássica')
+        self.assertEqual(self.j.era,'Antiga')
 
 
 if __name__=='__main__':

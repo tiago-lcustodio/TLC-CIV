@@ -1,8 +1,8 @@
 # TLC-CIV
 
-Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
+Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** protótipo v0.39.17, revisão de clareza após a terceira campanha experimental.
+**Estado:** protótipo v0.40.0, progressão compacta em cinco eras e Era Antiga ampliada.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -182,3 +182,7 @@ A IA envia propostas à civilização humana durante a preparação do turno. Ab
 ## Revisão 0.39.17
 
 A fundação sugere nomes próprios de cada civilização, sem impedir nomes personalizados. Produções exibem custos, atributos, efeitos e requisitos; a aba Caravanas esclarece que elas são despachadas em **Economia → Despachar**, após Comércio e Mercado. A visão urbana representa os tiles territoriais reais, suas posições, terrenos, melhorias, estradas, rendimentos e espaços vazios. No Status Geral, passe o mouse pelos recursos para decompor a geração por cidade e, no Ouro, também a manutenção. Atividades agora nasce com Autoabrir ligado e reaparece enquanto restar uma pendência no turno. Avisos de pesquisa concluída detalham os itens desbloqueados. O equilíbrio não foi alterado nesta versão: ele será revisto depois que o conteúdo mínimo da partida estiver completo.
+
+## Revisão 0.40.0
+
+A progressão histórica passa a ter cinco eras: Antiga, Medieval, Renascentista, Industrial e Contemporânea. Saves anteriores convertem Clássica para Antiga, Renascimento para Renascentista e Moderna/Atômica/Informação para Contemporânea. A Era Antiga recebe Montaria, Alvenaria, Filosofia, Moeda, Construção Naval, Táticas Militares e Engenharia; Cavalaria, Espadachim, Catapulta e Trirreme; Aqueduto, Academia, Casa da Moeda e Arena; e três políticas. Galé moderniza para Trirreme e Lanceiro para Espadachim. A IA passa a escolher produção e pesquisa por funções e tags, reconhecendo conteúdo novo sem depender apenas de listas nominais. Os novos itens possuem arte vetorial procedural e manutenção moderada, criando usos adicionais para ouro.

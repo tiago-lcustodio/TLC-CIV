@@ -96,7 +96,7 @@ class TestVistaCidade(unittest.TestCase):
     def test_geometria_permanece_nos_limites(self):
         self.c.populacao=30; self.c.capital=True
         self.c.construcoes=['Templo','Muralha','Celeiro','Oficina','Biblioteca','Mercado','Praça Pública']
-        for era in ('Antiga','Medieval','Informação'):
+        for era in ('Antiga','Medieval','Contemporânea'):
             self.j.era=era
             d=v.descrever(self.g,self.c)
             for formas,w,h in ((a.geometria_mini(d.miniatura),96,96),(a.geometria_vista(d),480,280)):

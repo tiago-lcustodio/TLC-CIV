@@ -104,7 +104,18 @@ DENSIDADES_BARBAROS = {'Poucos': 1.0, 'Médio': 1.5, 'Muitos': 2.5}
 GUERREIROS_POR_ACAMPAMENTO = {'Poucos': 1, 'Médio': 3, 'Muitos': 5}
 
 
-ERAS = ['Antiga', 'Clássica', 'Medieval', 'Renascimento', 'Industrial', 'Moderna', 'Atômica', 'Informação']
+ERAS = ['Antiga', 'Medieval', 'Renascentista', 'Industrial', 'Contemporânea']
+
+EQUIVALENCIAS_ERAS = {
+    'Antiga': 'Antiga', 'Clássica': 'Antiga',
+    'Medieval': 'Medieval', 'Renascimento': 'Renascentista', 'Renascentista': 'Renascentista',
+    'Industrial': 'Industrial', 'Moderna': 'Contemporânea',
+    'Atômica': 'Contemporânea', 'Informação': 'Contemporânea', 'Contemporânea': 'Contemporânea',
+}
+
+def normalizar_era(era):
+    """Converte as oito eras legadas para a progressão compacta de cinco eras."""
+    return EQUIVALENCIAS_ERAS.get(era, 'Antiga')
 
 # Ícones Unicode: permanecem independentes de sprites/PNG.
 UNIDADES = {
@@ -145,7 +156,7 @@ UNIDADES = {
         'populacao_min': 0, 'consome_populacao': 0, 'melhorias_max': 0,
         'capacidade_transporte': 1,
         'forca': 8, 'defesa': 7, 'vida_max': 100, 'alcance': 1, 'classe': 'naval',
-        'tags': ['militar', 'naval', 'transporte', 'antiga'], 'manutencao_ouro': 0,
+        'tags': ['militar', 'naval', 'transporte', 'trabalho_naval', 'antiga'], 'manutencao_ouro': 0,
         'obsolescencia': {'substituido_por': None, 'tecnologia': None},
         'transporta_dominios': ['terra'],
     },
@@ -159,6 +170,35 @@ UNIDADES['Guerreiro Bárbaro'] = dict(UNIDADES['Guerreiro'], nome='Guerreiro Bá
     sprite='Guerreiro', tags=['militar','terrestre','corpo_a_corpo','antiga','barbaro'])
 # Caminho de modernização independente de obsolescência: Guerreiro barato continua treinável.
 UNIDADES['Guerreiro']['modernizacao']={'destino':'Lanceiro','tecnologia':'Metalurgia','custo_ouro':15}
+
+UNIDADES.update({
+    'Cavalaria': {'nome':'Cavalaria','sigla':'CV','letra':'C','marcador':'C*','icone':'C','movimento':2,'dominio':'terra',
+        'custo_producao':24,'tecnologia':'Montaria','era':'Antiga','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':17,'defesa':10,
+        'vida_max':100,'alcance':1,'classe':'cavalaria','tags':['militar','terrestre','cavalaria','mobilidade','antiga'],
+        'manutencao_ouro':1,'obsolescencia':{'substituido_por':None,'tecnologia':None}},
+    'Espadachim': {'nome':'Espadachim','sigla':'ES','letra':'E','marcador':'E*','icone':'E','movimento':1,'dominio':'terra',
+        'custo_producao':28,'tecnologia':'Táticas Militares','era':'Antiga','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':19,'defesa':15,
+        'vida_max':100,'alcance':1,'classe':'corpo_a_corpo','tags':['militar','terrestre','corpo_a_corpo','antiga'],
+        'manutencao_ouro':1,'obsolescencia':{'substituido_por':None,'tecnologia':None}},
+    'Catapulta': {'nome':'Catapulta','sigla':'CA','letra':'C','marcador':'C#','icone':'C','movimento':1,'dominio':'terra',
+        'custo_producao':30,'tecnologia':'Engenharia','era':'Antiga','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':17,'defesa':5,
+        'vida_max':100,'alcance':2,'classe':'cerco','tags':['militar','terrestre','distancia','cerco','antiga'],
+        'manutencao_ouro':1,'obsolescencia':{'substituido_por':None,'tecnologia':None}},
+    'Trirreme': {'nome':'Trirreme','sigla':'TR','letra':'T','marcador':'T~','icone':'T','movimento':4,'dominio':'mar_raso',
+        'custo_producao':26,'tecnologia':'Construção Naval','era':'Antiga','requisitos':[{'tipo':'costeira'}],
+        'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':1,'forca':14,'defesa':12,
+        'vida_max':100,'alcance':1,'classe':'naval','tags':['militar','naval','transporte','antiga'],
+        'manutencao_ouro':1,'obsolescencia':{'substituido_por':None,'tecnologia':None},'transporta_dominios':['terra']},
+})
+UNIDADES['Trirreme']['tags'].append('trabalho_naval')
+for _nome in ('Cavalaria','Espadachim','Catapulta','Trirreme'):
+    UNIDADES[_nome]['arte_procedural']=True
+UNIDADES['Lanceiro']['modernizacao']={'destino':'Espadachim','tecnologia':'Táticas Militares','custo_ouro':20}
+UNIDADES['Galé']['modernizacao']={'destino':'Trirreme','tecnologia':'Construção Naval','custo_ouro':20}
+UNIDADES['Galé']['obsolescencia']={'substituido_por':'Trirreme','tecnologia':'Construção Naval'}
 
 CONSTRUCOES = {
     'Monumento': {'nome':'Monumento','arte_procedural':True,'sigla':'MO','custo_producao':14,'tecnologia':None,'era':'Antiga',
@@ -186,6 +226,28 @@ CONSTRUCOES = {
     "Praça Pública": {"nome":"Praça Pública","sigla":"PP","sprite":"Mercado","custo_producao":18,"tecnologia":"Cerâmica","era":"Antiga","requisitos":[],"tags":["cidade","antiga","felicidade"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"felicidade_por_turno","operacao":"somar","valor":3,"escopo":"cidade"}]},
     "Mercado": {"nome":"Mercado","sigla":"ME","custo_producao":22,"tecnologia":"Comércio","era":"Antiga","requisitos":[],"tags":["cidade","antiga","ouro"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"ouro_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
 }
+
+CONSTRUCOES.update({
+    'Aqueduto': {'nome':'Aqueduto','sigla':'AQ','custo_producao':28,'tecnologia':'Alvenaria','era':'Antiga',
+        'requisitos':[],'tags':['cidade','antiga','alimento','felicidade'],'manutencao_ouro':1,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'alimento_por_turno','operacao':'somar','valor':1,'escopo':'cidade'},
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':1,'escopo':'cidade'}]},
+    'Academia': {'nome':'Academia','sigla':'AC','custo_producao':32,'tecnologia':'Filosofia','era':'Antiga',
+        'requisitos':[{'tipo':'construcao','id':'Biblioteca'}],'tags':['cidade','antiga','ciencia'],'manutencao_ouro':1,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':3,'escopo':'cidade'}]},
+    'Casa da Moeda': {'nome':'Casa da Moeda','sigla':'CM','custo_producao':30,'tecnologia':'Moeda','era':'Antiga',
+        'requisitos':[{'tipo':'construcao','id':'Mercado'}],'tags':['cidade','antiga','ouro'],'manutencao_ouro':1,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':3,'escopo':'cidade'}]},
+    'Arena': {'nome':'Arena','sigla':'AR','custo_producao':26,'tecnologia':'Organização Cívica','era':'Antiga',
+        'requisitos':[],'tags':['cidade','antiga','felicidade','cultura'],'manutencao_ouro':1,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}]},
+})
+for _nome in ('Aqueduto','Academia','Casa da Moeda','Arena'):
+    CONSTRUCOES[_nome]['arte_procedural']=True
 
 TECNOLOGIAS = {
     'Conhecimento Inicial': {
@@ -215,7 +277,7 @@ TECNOLOGIAS = {
         'modificadores': [{'atributo': 'ciencia_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
     },
     'Organização Cívica': {
-        'nome': 'Organização Cívica', 'era': 'Clássica', 'pre_requisitos': ['Escrita', 'Navegação'],
+        'nome': 'Organização Cívica', 'era': 'Antiga', 'pre_requisitos': ['Escrita', 'Navegação'],
         'custo_ciencia': 18, 'tags': ['governo'],
         'modificadores': [{'atributo': 'ouro_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
     },
@@ -226,6 +288,26 @@ TECNOLOGIAS = {
     "Comércio": {"nome":"Comércio","era":"Antiga","pre_requisitos":["Escrita"],"custo_ciencia":14,"desbloqueia_construcoes":["Mercado"],"tags":["antiga"]},
 }
 
+TECNOLOGIAS.update({
+    'Montaria': {'nome':'Montaria','era':'Antiga','pre_requisitos':['Agricultura','Reconhecimento'],
+        'custo_ciencia':14,'desbloqueia_unidades':['Cavalaria'],'tags':['militar','mobilidade']},
+    'Alvenaria': {'nome':'Alvenaria','era':'Antiga','pre_requisitos':['Cerâmica'],
+        'custo_ciencia':16,'desbloqueia_construcoes':['Aqueduto'],'tags':['construcao','cidade']},
+    'Filosofia': {'nome':'Filosofia','era':'Antiga','pre_requisitos':['Escrita','Cerimonial'],
+        'custo_ciencia':18,'desbloqueia_construcoes':['Academia'],'tags':['ciencia','cultura']},
+    'Moeda': {'nome':'Moeda','era':'Antiga','pre_requisitos':['Comércio','Organização Cívica'],
+        'custo_ciencia':20,'desbloqueia_construcoes':['Casa da Moeda'],'tags':['economia','ouro']},
+    'Construção Naval': {'nome':'Construção Naval','era':'Antiga','pre_requisitos':['Navegação','Metalurgia'],
+        'custo_ciencia':20,'desbloqueia_unidades':['Trirreme'],'tags':['naval','militar']},
+    'Táticas Militares': {'nome':'Táticas Militares','era':'Antiga',
+        'pre_requisitos':['Organização Cívica','Metalurgia','Arco e Flecha'],'custo_ciencia':22,
+        'desbloqueia_unidades':['Espadachim'],'tags':['militar']},
+    'Engenharia': {'nome':'Engenharia','era':'Antiga','pre_requisitos':['Alvenaria','Táticas Militares'],
+        'custo_ciencia':26,'desbloqueia_unidades':['Catapulta'],'tags':['construcao','militar','cerco']},
+})
+for _nome in ('Montaria','Alvenaria','Filosofia','Moeda','Construção Naval','Táticas Militares','Engenharia'):
+    TECNOLOGIAS[_nome]['arte_procedural']=True
+
 POLITICAS = {
     "Bem-estar cívico": {"nome":"Bem-estar cívico","tecnologia":"Cerâmica","icone":"felicidade","efeito":"+2 felicidade por cidade","descricao":"Reduz a instabilidade urbana.","modificadores":[{"atributo":"felicidade_por_turno","operacao":"somar","valor":2,"escopo":"jogador"}]},
     "Agrarismo": {"nome":"Agrarismo","tecnologia":"Agricultura","icone":"alimento","efeito":"+1 alimento por cidade/turno","descricao":"Favorece crescimento populacional.","modificadores":[{"atributo":"alimento_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
@@ -235,6 +317,20 @@ POLITICAS = {
     "Tradição marcial": {"nome":"Tradição marcial","tecnologia":"Arco e Flecha","icone":"lealdade","efeito":"+2 força e +1 defesa das unidades militares","descricao":"Fortalece exércitos em campanha.","modificadores":[{"atributo":"forca","operacao":"somar","valor":2,"escopo":"unidade","tags_alvo":["militar"]},{"atributo":"defesa","operacao":"somar","valor":1,"escopo":"unidade","tags_alvo":["militar"]}]},
     "Cultos comunitários": {"nome":"Cultos comunitários","tecnologia":"Cerimonial","icone":"fe","efeito":"+1 fé por cidade/turno","descricao":"Acumula fé para o futuro sistema religioso.","modificadores":[{"atributo":"fe_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
 }
+
+POLITICAS.update({
+    'Planejamento urbano': {'nome':'Planejamento urbano','tecnologia':'Alvenaria','icone':'producao',
+        'efeito':'+1 produção e +1 felicidade por cidade','descricao':'Coordena obras e serviços urbanos.',
+        'modificadores':[{'atributo':'producao_por_turno','operacao':'somar','valor':1,'escopo':'jogador'},
+                         {'atributo':'felicidade_por_turno','operacao':'somar','valor':1,'escopo':'jogador'}]},
+    'Debate público': {'nome':'Debate público','tecnologia':'Filosofia','icone':'ciencia',
+        'efeito':'+1 ciência e +1 cultura por cidade','descricao':'Estimula investigação e circulação de ideias.',
+        'modificadores':[{'atributo':'ciencia_por_turno','operacao':'somar','valor':1,'escopo':'jogador'},
+                         {'atributo':'cultura_por_turno','operacao':'somar','valor':1,'escopo':'jogador'}]},
+    'Exército profissional': {'nome':'Exército profissional','tecnologia':'Táticas Militares','icone':'ouro',
+        'efeito':'−1 manutenção de ouro das unidades militares','descricao':'Organiza o custeio permanente das forças.',
+        'modificadores':[{'atributo':'manutencao_militar','operacao':'somar','valor':-1,'escopo':'jogador'}]},
+})
 
 GOVERNOS = {
     "Organização tribal": {"nome":"Organização tribal","vagas":1,"efeito":"Estrutura inicial; sem bônus adicionais.","icone":"alimento","requisitos":[],"modificadores":[]},

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.40.0 — cinco eras e Era Antiga ampliada
+
+- Progressão compactada para Antiga, Medieval, Renascentista, Industrial e Contemporânea; migração transparente dos oito nomes de era usados por saves anteriores.
+- Sete tecnologias Antigas novas: Montaria, Alvenaria, Filosofia, Moeda, Construção Naval, Táticas Militares e Engenharia. A árvore completa passa de 106 para 242 pontos de ciência.
+- Cavalaria, Espadachim, Catapulta e Trirreme; cadeias Lanceiro → Espadachim e Galé → Trirreme. Embarcações modernizadas preservam a capacidade de pesca.
+- Aqueduto, Academia, Casa da Moeda e Arena, com requisitos urbanos, manutenção e efeitos econômicos/culturais reais.
+- Planejamento urbano, Debate público e Exército profissional ampliam políticas e usos de cultura, ciência e manutenção militar.
+- IA de produção generalizada por funções, tags, necessidade e poder; preferências de líderes também reconhecem tags de conteúdo novo.
+- Arte vetorial procedural para todas as novas unidades, construções e tecnologias. Estilos urbanos realinhados às cinco eras.
+- Suíte: 292 testes, 278 passaram, 14 pulados por ausência de Pygame.
+
 ## 0.39.17 — clareza urbana e retorno da terceira campanha
 
 - Sugestões de nomes de cidade por civilização na fundação, mantendo edição livre e validações existentes.

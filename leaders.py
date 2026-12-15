@@ -5,21 +5,27 @@ from data import CIVILIZACOES
 PERFIS={
     'Militarista': {'efeito':'+2 força das unidades militares','atributo':'forca','valor':2,'tags':['militar'],
                    'producao':{'Guerreiro':24,'Lanceiro':24,'Arqueiro':24,'Muralha':18},
+                   'tags_producao':{'militar':20,'defesa':12},'tags_pesquisa':{'militar':-3,'cerco':-2},
                    'pesquisa':['Reconhecimento','Arco e Flecha','Metalurgia'],'guerra':(-15,1.35)},
     'Construtor': {'efeito':'+1 produção por cidade/turno','atributo':'producao_por_turno','valor':1,
                    'producao':{'Trabalhador':22,'Oficina':24,'Muralha':12},
+                   'tags_producao':{'trabalho':20,'producao':18,'cidade':5},'tags_pesquisa':{'construcao':-3},
                    'pesquisa':['Agricultura','Cerâmica','Metalurgia'],'guerra':(-25,1.65)},
     'Expansionista': {'efeito':'+1 alimento por cidade/turno','atributo':'alimento_por_turno','valor':1,
                    'producao':{'Colono':30,'Celeiro':22,'Batedor':18},
+                   'tags_producao':{'expansao':28,'alimento':18,'reconhecimento':12},'tags_pesquisa':{'agricultura':-3},
                    'pesquisa':['Agricultura','Reconhecimento','Cerâmica'],'guerra':(-20,1.5)},
     'Comerciante': {'efeito':'+1 ouro por cidade/turno','atributo':'ouro_por_turno','valor':1,
                    'producao':{'Mercado':32,'Galé':18,'Oficina':10},
+                   'tags_producao':{'ouro':25,'naval':10},'tags_pesquisa':{'economia':-3,'naval':-2},
                    'pesquisa':['Navegação','Escrita','Comércio'],'guerra':(-35,1.8)},
     'Erudito': {'efeito':'+1 ciência por cidade/turno','atributo':'ciencia_por_turno','valor':1,
                    'producao':{'Biblioteca':35,'Batedor':10},
+                   'tags_producao':{'ciencia':30},'tags_pesquisa':{'ciencia':-3,'cultura':-1},
                    'pesquisa':['Agricultura','Escrita','Organização Cívica'],'guerra':(-30,1.7)},
     'Espiritual': {'efeito':'+1 fé por cidade/turno','atributo':'fe_por_turno','valor':1,
                    'producao':{'Templo':35,'Celeiro':10},
+                   'tags_producao':{'religiao':30,'cultura':8},'tags_pesquisa':{'religiao':-3},
                    'pesquisa':['Cerimonial','Escrita','Organização Cívica'],'guerra':(-30,1.7)},
 }
 
@@ -69,12 +75,18 @@ def modificadores(j):
 
 
 def bonus_prioridade(j,nome):
-    return perfil(j).get('producao',{}).get(nome,0)
+    from data import UNIDADES, CONSTRUCOES
+    p=perfil(j); dados=UNIDADES.get(nome,CONSTRUCOES.get(nome,{}))
+    bonus=p.get('producao',{}).get(nome,0)
+    return bonus+max((p.get('tags_producao',{}).get(t,0) for t in dados.get('tags',[])),default=0)
 
 
 def prioridade_pesquisa(j,nome):
     # Preferência moderada em relação ao custo, nunca altera pré-requisitos.
-    return -3 if nome in perfil(j).get('pesquisa',[]) else 0
+    from data import TECNOLOGIAS
+    p=perfil(j); bonus=-3 if nome in p.get('pesquisa',[]) else 0
+    bonus+=min((p.get('tags_pesquisa',{}).get(t,0) for t in TECNOLOGIAS.get(nome,{}).get('tags',[])),default=0)
+    return bonus
 
 
 def limites_guerra(j):

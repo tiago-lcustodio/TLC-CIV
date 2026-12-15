@@ -16,7 +16,10 @@ def progresso_legado(custo, total, restantes, taxa):
 
 
 def custo_manutencao(jogador):
-    total = sum(manutencao_ouro('unidade', u.tipo) for u in jogador.unidades)
+    militar = sum(manutencao_ouro('unidade', u.tipo) for u in jogador.unidades)
+    militar=max(0,int(MotorModificadores.aplicar(
+        militar,'manutencao_militar',jogador.modificadores(),'jogador',{'jogador':jogador})))
+    total = militar
     for cidade in jogador.cidades:
         total += sum(manutencao_ouro('construcao', n) for n in cidade.construcoes)
         total += sum(manutencao_ouro('melhoria', n) for n, x, y in cidade.melhorias

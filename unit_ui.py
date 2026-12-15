@@ -6,6 +6,7 @@ import movement
 import territory_ui
 import modernization
 import modernization_ui
+from catalog import tem_tag
 
 
 def texto_ajustado(jogo, texto, rect, fontes, cor=(235, 235, 235)):
@@ -32,7 +33,7 @@ def comandos(jogo):
             itens.append(('Cancelar rota (X)', 'cancelar', livre))
         if u.tipo == 'Colono':
             itens.append(('Fundar Cidade (B)', 'fundar', livre and jogo.pode_fundar()))
-        elif u.tipo in ('Trabalhador', 'Galé'):
+        elif u.tipo=='Trabalhador' or tem_tag('unidade',u.tipo,'trabalho_naval'):
             itens.append(('Melhorias (B)', 'obras', livre))
             if u.tipo=='Trabalhador':
                 itens.append(('Manual (A)' if u.automatizada else 'Automatizar (A)', 'automatizar', livre))

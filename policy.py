@@ -91,6 +91,9 @@ def pontuacoes(jogo,jogador):
         'Tradição marcial': 14 if em_guerra and militares else 3,
         'Cultos comunitários': 2,
         'Bem-estar cívico': 3+15*sum(c.felicidade<0 for c in jogador.cidades)/max(1,nc),
+        'Planejamento urbano':8+3*sum(c.felicidade<=0 for c in jogador.cidades)/max(1,nc),
+        'Debate público':10 if pesquisando else 3,
+        'Exército profissional':12 if em_guerra and militares else 4,
     }
     # Pequena preferência pela estratégia em curso, evitando trocas marginais.
     return {n:pontos.get(n,0)+(2 if n in jogador.politicas else 0)

@@ -32,6 +32,52 @@ class GerenciadorAssets:
     def disponivel(self):
         return self.atlas is not None
 
+    def _procedural(self,categoria,nome,dados,dimensoes,escuro):
+        chave=('procedural',categoria,nome,dimensoes,bool(escuro))
+        if chave in self.cache: return self.cache[chave]
+        s=pygame.Surface((32,32),pygame.SRCALPHA)
+        claro=(235,218,170); metal=(137,151,160); esc=(52,58,64); ouro=(225,178,72)
+        if categoria=='unidade':
+            classe=dados.get('classe')
+            if classe=='cavalaria':
+                pygame.draw.ellipse(s,claro,(3,15,24,10)); pygame.draw.circle(s,claro,(24,12),6)
+                pygame.draw.line(s,esc,(8,23),(5,31),3); pygame.draw.line(s,esc,(20,23),(24,31),3)
+                pygame.draw.circle(s,ouro,(13,10),5); pygame.draw.line(s,metal,(13,14),(17,23),3)
+            elif classe=='cerco':
+                pygame.draw.circle(s,metal,(9,25),5); pygame.draw.circle(s,metal,(24,25),5)
+                pygame.draw.line(s,claro,(8,22),(25,8),5); pygame.draw.line(s,esc,(20,7),(29,16),3)
+            elif classe=='naval':
+                pygame.draw.polygon(s,claro,[(2,21),(29,21),(24,28),(7,28)])
+                pygame.draw.line(s,metal,(15,21),(15,3),3); pygame.draw.polygon(s,ouro,[(16,5),(28,14),(16,14)])
+            else:
+                pygame.draw.circle(s,claro,(12,2,9,9)); pygame.draw.rect(s,metal,(11,11,11,16))
+                pygame.draw.line(s,ouro,(22,7),(27,29),3); pygame.draw.line(s,esc,(10,27),(6,31),3)
+        elif categoria=='tecnologia':
+            pygame.draw.circle(s,claro,(4,4,24,24),3)
+            pygame.draw.line(s,ouro,(16,5),(16,27),3); pygame.draw.line(s,ouro,(5,16),(27,16),3)
+            pygame.draw.circle(s,metal,(11,11,10,10))
+        else:
+            if nome=='Aqueduto':
+                pygame.draw.rect(s,claro,(2,8,28,7))
+                for x in (3,12,21):
+                    pygame.draw.rect(s,claro,(x,14,8,16)); pygame.draw.circle(s,esc,(x+1,18,6,10))
+            elif nome=='Academia':
+                pygame.draw.polygon(s,ouro,[(2,11),(16,3),(30,11)])
+                for x in (6,13,20): pygame.draw.rect(s,claro,(x,11,5,17))
+                pygame.draw.rect(s,metal,(3,27,26,4))
+            elif nome=='Casa da Moeda':
+                pygame.draw.rect(s,claro,(3,13,26,16)); pygame.draw.polygon(s,metal,[(2,13),(16,4),(30,13)])
+                pygame.draw.circle(s,ouro,(10,15,12,12)); pygame.draw.circle(s,esc,(14,17,4,8),1)
+            elif nome=='Arena':
+                pygame.draw.ellipse(s,claro,(2,7,28,23)); pygame.draw.ellipse(s,esc,(7,11,18,13))
+                for x in (5,12,19,26): pygame.draw.line(s,metal,(x,11),(x-2,26),2)
+            else:
+                pygame.draw.rect(s,claro,(4,13,24,16)); pygame.draw.polygon(s,ouro,[(2,13),(16,3),(30,13)])
+                for x in (8,15,22): pygame.draw.rect(s,esc,(x,17,4,12))
+        if escuro: s.fill((100,100,100,255),special_flags=pygame.BLEND_RGBA_MULT)
+        self.cache[chave]=pygame.transform.smoothscale(s,dimensoes)
+        return self.cache[chave]
+
     def obter(self, categoria, nome, tamanho=24, escuro=False):
         if categoria=='construcao' and nome=='Monumento':
             dim=(tamanho,tamanho) if isinstance(tamanho,int) else tuple(tamanho)
@@ -47,14 +93,19 @@ class GerenciadorAssets:
                 if escuro: surf.fill((100,100,100,255),special_flags=pygame.BLEND_RGBA_MULT)
                 self.cache[chave]=pygame.transform.smoothscale(surf,dim)
             return self.cache[chave]
-        if categoria in ('unidade','construcao'):
-            from data import UNIDADES, CONSTRUCOES
-            nome=(UNIDADES if categoria=='unidade' else CONSTRUCOES).get(nome,{}).get('sprite',nome)
+        dados={}
+        nome_original=nome
+        if categoria in ('unidade','construcao','tecnologia'):
+            from data import UNIDADES, CONSTRUCOES, TECNOLOGIAS
+            dados={'unidade':UNIDADES,'construcao':CONSTRUCOES,'tecnologia':TECNOLOGIAS}[categoria].get(nome,{})
+            nome=dados.get('sprite',nome)
         chave = f'{categoria}/{nome}'
-        if not self.disponivel or chave not in self.items:
-            return None
         dimensoes = (tamanho, tamanho) if isinstance(tamanho, int) else tuple(tamanho)
         if len(dimensoes) != 2 or min(dimensoes) < 1:
+            return None
+        if not self.disponivel or chave not in self.items:
+            if dados.get('arte_procedural'):
+                return self._procedural(categoria,nome_original,dados,dimensoes,escuro)
             return None
         cache_key = (chave, dimensoes, bool(escuro))
         if cache_key not in self.cache:

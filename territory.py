@@ -2,6 +2,7 @@
 from data import MELHORIAS
 from requirements import MotorRequisitos
 from world import VIZINHOS_8
+from catalog import tem_tag
 
 
 def verificar(jogo,jogador,u,tipo,tile):
@@ -17,8 +18,8 @@ def verificar(jogo,jogador,u,tipo,tile):
     if tipo not in MELHORIAS:
         return False,'Melhoria desconhecida.'
     if tipo=='Barco de Pesca':
-        if u.tipo!='Galé' or tile!=pos or terreno!='Água Rasa':
-            return False,'Requer Galé sobre Água Rasa.'
+        if not tem_tag('unidade',u.tipo,'trabalho_naval') or tile!=pos or terreno!='Água Rasa':
+            return False,'Requer embarcação apta à pesca sobre Água Rasa.'
     else:
         if u.tipo!='Trabalhador' or not u.melhorias_restantes:
             return False,'Requer Trabalhador com obras restantes.'
@@ -54,7 +55,7 @@ def opcoes(jogo,jogador,u):
     if u is None:
         return []
     pos=(u.x,u.y)
-    if u.tipo=='Galé':
+    if tem_tag('unidade',u.tipo,'trabalho_naval'):
         candidatos=[('Barco de Pesca',pos)]
     elif u.tipo=='Trabalhador':
         candidatos=[(n,pos) for n in ('Fazenda','Pasto','Mina')]

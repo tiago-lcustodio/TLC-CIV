@@ -2,11 +2,12 @@
 from collections import defaultdict
 from events import ON_BORDER_EXPANDED, ON_CULTURE_PRESSURE
 from world import VIZINHOS_8
+from modifiers import MotorModificadores
 
 RAIO_MAX=6
 RAIO_INFLUENCIA=6
 RESERVA_MAX=40
-BONUS_EDIFICIOS={'Monumento':2,'Templo':1,'Biblioteca':1,'Praça Pública':1}
+BONUS_EDIFICIOS={'Monumento':2,'Templo':1,'Biblioteca':1,'Praça Pública':1,'Arena':1,'Academia':1}
 
 
 def distancia(c,p):
@@ -14,9 +15,16 @@ def distancia(c,p):
 
 
 def componentes(jogo,c):
-    return {'Base':1,'População':min(3,c.populacao//3),
+    partes={'Base':1,'População':min(3,c.populacao//3),
             **{n:v for n,v in BONUS_EDIFICIOS.items() if n in c.construcoes},
             'Festival':2 if jogo.turno<c.festival_ate else 0}
+    localizar=getattr(jogo,'jogador_por_id',None)
+    j=localizar(c.dono_id) if localizar else next((p for p in getattr(jogo,'jogadores',[]) if p.id==c.dono_id),None)
+    if j:
+        bonus=MotorModificadores.aplicar(0,'cultura_por_turno',j.modificadores(),'jogador',
+                                         {'jogador':j,'cidade':c,'jogo':jogo})
+        if bonus: partes['Políticas']=bonus
+    return partes
 
 
 def taxa(jogo,c):

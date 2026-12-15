@@ -97,7 +97,7 @@ class TestResearch(unittest.TestCase):
         self.assertTrue(research.selecionar(j, 'Organização Cívica')[0])
         j.ciencia = 18
         self.assertEqual(research.processar(j, 1), 'Organização Cívica')
-        self.assertEqual(j.era, 'Clássica')
+        self.assertEqual(j.era, 'Antiga')
         self.assertFalse(research.selecionar(j, 'Organização Cívica')[0])
 
     def test_ia(self):
@@ -110,7 +110,7 @@ class TestResearch(unittest.TestCase):
             self.assertIsNotNone(research.escolher_ia(self.j))
             concluidas.append(research.processar(self.j, turno))
         self.assertEqual(len(set(concluidas)), quantidade)
-        self.assertEqual(self.j.era, 'Clássica')
+        self.assertEqual(self.j.era, 'Antiga')
         self.assertEqual(self.j.ciencia, 48)
         self.assertIsNone(research.escolher_ia(self.j))
 

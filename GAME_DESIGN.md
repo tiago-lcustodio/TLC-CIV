@@ -8,7 +8,7 @@ O catálogo contém Romanos, Egípcios, Gregos, Persas, Fenícios e Celtas; não
 
 ## Direção da Alpha
 
-Explorar, expandir, desenvolver cidades, pesquisar, negociar, guerrear e terminar a partida. O jogo prevê oito eras (Antiga, Clássica, Medieval, Renascimento, Industrial, Moderna, Atômica e Informação). Validar inicialmente uma partida curta em uma era, com vitória por conquista ou pontuação e limite de turnos configurável.
+Explorar, expandir, desenvolver cidades, pesquisar, negociar, guerrear e terminar a partida. O jogo prevê cinco eras (Antiga, Medieval, Renascentista, Industrial e Contemporânea). Validar inicialmente uma partida curta em uma era, com vitória por conquista ou pontuação e limite de turnos configurável.
 
 ## Decisões a especificar antes de implementar
 
@@ -29,7 +29,7 @@ Legibilidade primeiro: textos sem sobreposição, contraste, cores e ícones con
 
 A ciência é global. Sem seleção, acumula livremente. Com pesquisa selecionada, o saldo disponível é investido no fechamento do turno, até o custo total; excedente permanece no estoque. Trocar ou pausar devolve o investimento. A pesquisa exige todos os pré-requisitos e não pode saltar eras. A IA usa o mesmo motor. A descoberta mais avançada define a era; o calendário não define automaticamente a era.
 
-Catálogo experimental: Agricultura (6, +1 alimento/cidade), Navegação (8, Galé), Cerimonial (8, Templo), Escrita (12, requer Agricultura e Cerimonial, +1 ciência/cidade) e Organização Cívica (18, requer Escrita e Navegação, Era Clássica, +1 ouro/cidade). Estes conteúdos testam o motor e serão revistos na construção da árvore definitiva. As melhorias Fazenda e Pasto continuam disponíveis inicialmente. Saves anteriores conservam unidades, edifícios e produções existentes.
+Catálogo inicial: Agricultura, Navegação, Cerimonial, Escrita, Organização Cívica, Reconhecimento, Cerâmica, Arco e Flecha, Metalurgia e Comércio formam o primeiro núcleo. A v0.40 amplia a Era Antiga com Montaria, Alvenaria, Filosofia, Moeda, Construção Naval, Táticas Militares e Engenharia. Saves anteriores conservam unidades, edifícios e produções existentes e têm a era normalizada para uma das cinco eras vigentes.
 
 ## Árvore tecnológica na v0.25
 
@@ -137,7 +137,7 @@ Fila de até cinco projetos por cidade. A ordem manual precede o governador; req
 
 ## Visão urbana v0.39.11
 
-Quatro portes visuais derivados de população, três grupos de arquitetura por era (Antiga/Clássica, Medieval/Renascimento, Industrial em diante), paleta de telhado por civilização e bandeira de capital. A muralha só aparece se construída; três estilos visuais por porte/era não alteram resistência ou defesa. A visão ampliada é um panorama simbólico; não é uma representação tile a tile nem atribui casas por habitante. Inventários das cidades próprias listam os edifícios, melhorias territoriais, estradas e unidades presentes no centro, com estado de fortificação. A evolução mecânica de muralhas por tecnologia será avaliada na expansão histórica; sem alteração de combate nesta revisão.
+Quatro portes visuais derivados de população e três grupos de arquitetura: Antiga; Medieval/Renascentista; Industrial/Contemporânea. A muralha só aparece se construída; estilos visuais não alteram resistência ou defesa. A visão urbana da v0.39.17 representa os tiles territoriais reais, seus terrenos, melhorias, estradas, rendimentos e espaços vazios. Inventários das cidades próprias listam edifícios e guarnição. A evolução mecânica de muralhas por tecnologia será avaliada na expansão histórica.
 
 ## Automação e modernização v0.39.12
 

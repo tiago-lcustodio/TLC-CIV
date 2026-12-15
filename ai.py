@@ -1,5 +1,5 @@
 from world import VIZINHOS_8
-from data import DIFICULDADES
+from data import DIFICULDADES, UNIDADES
 import ai_strategy as estrategia
 import combat
 import siege
@@ -16,8 +16,10 @@ class ControladorIA:
         jogo.atualizar_visibilidade_jogador(jogador)
         unidades=list(jogador.unidades)
         # Civis liberam espaços e executam projetos antes da reserva militar.
-        ordem={'Colono':0,'Trabalhador':1,'Galé':2,'Batedor':3}
-        unidades.sort(key=lambda u:ordem.get(u.tipo,4))
+        def prioridade(u):
+            tags=UNIDADES.get(u.tipo,{}).get('tags',[])
+            return 0 if 'expansao' in tags else 1 if 'trabalho' in tags else 2 if 'trabalho_naval' in tags else 3 if 'reconhecimento' in tags else 4
+        unidades.sort(key=prioridade)
         for indice,u in enumerate(unidades,1):
             if u not in jogador.unidades or u.esta_embarcada or u.movimento<=0:
                 yield f'unidade {indice}/{len(unidades)}: aguardando'
@@ -35,11 +37,12 @@ class ControladorIA:
                 yield f'unidade {indice}/{len(unidades)}: cerco'
                 continue
             custos,pais=estrategia.mapa_local(jogo,jogador,u)
-            if u.tipo=='Colono':
+            tags=UNIDADES.get(u.tipo,{}).get('tags',[])
+            if 'expansao' in tags:
                 detalhe=estrategia.agir_colono(jogo,jogador,u,custos,pais)
-            elif u.tipo in ('Trabalhador','Galé'):
+            elif 'trabalho' in tags or 'trabalho_naval' in tags:
                 detalhe=estrategia.agir_trabalhador(jogo,jogador,u,custos,pais)
-            elif u.tipo=='Batedor':
+            elif 'reconhecimento' in tags:
                 detalhe=estrategia.agir_explorador(jogo,jogador,u,custos,pais)
             else:
                 detalhe=estrategia.agir_militar(jogo,jogador,u,custos,pais)

@@ -69,6 +69,7 @@ from data import (
     TECNOLOGIAS, POLITICAS, RECURSOS_GLOBAIS, RECURSOS_LOCAIS_CIDADE,
     DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS, DIFICULDADES, CIDADES_ESTADO, GUERREIROS_POR_ACAMPAMENTO,
     SAUDACOES_CIDADES_ESTADO, CORES_CIDADE_ESTADO, COR_BARBAROS, LIDERES_GENERICOS_M, LIDERES_GENERICOS_F,
+    normalizar_era,
 )
 
 TAMANHO_TILE = 34
@@ -494,7 +495,7 @@ class Jogo:
             city_states.carregar(j,jd)
             self.gerador_ids.observar(j.uid)
             j.tecnologias=set(jd.get('tecnologias',['Conhecimento Inicial']))
-            j.politicas=set(jd.get('politicas',[])); j.era=jd.get('era','Antiga')
+            j.politicas=set(jd.get('politicas',[])); j.era=normalizar_era(jd.get('era','Antiga'))
             j.politica_ultima_troca=jd.get('politica_ultima_troca')
             if j.politica_ultima_troca is not None: j.politica_ultima_troca=int(j.politica_ultima_troca)
             j.governo=jd.get('governo',government.INICIAL)
@@ -2252,7 +2253,7 @@ class Jogo:
                     elif e.key==pygame.K_b:
                         u=self.unidade_selecionada
                         if self.pode_fundar(): self.fundar_cidade()
-                        elif u and u.dono_id==self.jogador_humano.id and u.tipo in ('Trabalhador','Galé') and not u.esta_embarcada:
+                        elif u and u.dono_id==self.jogador_humano.id and (u.tipo=='Trabalhador' or 'trabalho_naval' in UNIDADES.get(u.tipo,{}).get('tags',[])) and not u.esta_embarcada:
                             territory_ui.abrir(self)
                     elif e.key==pygame.K_f:
                         self.fortificar_unidade_selecionada()

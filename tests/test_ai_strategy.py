@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from ai import ControladorIA
 import ai_strategy as ai
-from data import UNIDADES
+from data import UNIDADES, TECNOLOGIAS
 from entities import Cidade, Unidade
 from players import Jogador
 from world import Mundo
@@ -93,6 +93,12 @@ class TestAIStrategy(unittest.TestCase):
         self.assertEqual(ai.escolher_producao(self.g,self.j,self.c),('unidade','Trabalhador'))
         self.unidade('Trabalhador',1,1)
         self.assertEqual(ai.escolher_producao(self.g,self.j,self.c),('unidade','Guerreiro'))
+
+    def test_ia_emprega_unidade_nova_por_funcao(self):
+        self.j.tecnologias.update(TECNOLOGIAS)
+        self.j.guerras={'rival':1}
+        self.unidade('Trabalhador',1,1)
+        self.assertEqual(ai.escolher_producao(self.g,self.j,self.c),('unidade','Espadachim'))
 
     def test_turno_incremental(self):
         self.unidade('Trabalhador',2,2)

@@ -29,10 +29,10 @@ class TestTechLayout(unittest.TestCase):
                 self.assertTrue(x+w<=a or a+c<=x or y+h<=b or b+d<=y)
 
     def test_eras_ordenadas(self):
-        catalogo = {'Futura': {'era':'Informação','custo_ciencia':1,'pre_requisitos':['Antiga']},
+        catalogo = {'Futura': {'era':'Contemporânea','custo_ciencia':1,'pre_requisitos':['Antiga']},
                     'Antiga': {'era':'Antiga','custo_ciencia':1}}
         layout = gerar_layout(catalogo)
-        self.assertEqual([n for n,_,_ in layout['eras']], ['Antiga','Informação'])
+        self.assertEqual([n for n,_,_ in layout['eras']], ['Antiga','Contemporânea'])
         self.assertLess(layout['nos']['Antiga'][0],layout['nos']['Futura'][0])
 
     def test_scroll(self):

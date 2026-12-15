@@ -47,7 +47,7 @@ def porte(populacao):
 
 def estilo(era):
     indice=ERAS.index(era) if era in ERAS else 0
-    return 0 if indice<=1 else 1 if indice<=3 else 2
+    return 0 if indice==0 else 1 if indice<=2 else 2
 
 def miniatura(c,dono):
     p=porte(c.populacao)

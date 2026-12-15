@@ -39,7 +39,9 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.15 (homologada) | Cultura, fronteiras e influência cultural |
 | 0.39.16 (homologada) | Interações diplomáticas iniciadas pela IA |
 | 0.39.17 (em homologação) | Retorno da terceira campanha: clareza urbana, econômica, tecnológica e de atividades |
-| 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
+| 0.40.0 (em homologação) | Cinco eras, infraestrutura expansível e Era Antiga ampliada |
+| 0.41–0.44 | Conteúdo das eras Medieval, Renascentista, Industrial e Contemporânea |
+| 0.45 | Identidade das civilizações, integração e auditoria do conteúdo |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |
 
@@ -49,7 +51,7 @@ Cada mecânica nova inclui sua interface, IA básica quando aplicável, persist�
 
 ## Critério de aceitação da Alpha
 
-Partidas completas com IA, expansão urbana, pesquisa, desbloqueios, combate terrestre e naval, guerra e paz, comércio, governo e religião básicos, oito eras, save/load, vitória ou derrota e interface legível. Primeiro comprovar o ciclo na Era Antiga; depois expandir o conteúdo.
+Partidas completas com IA, expansão urbana, pesquisa, desbloqueios, combate terrestre e naval, guerra e paz, comércio, governo e religião básicos, cinco eras, save/load, vitória ou derrota e interface legível. Primeiro comprovar o ciclo na Era Antiga; depois expandir o conteúdo.
 
 ## Pós-Alpha
 

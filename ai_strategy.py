@@ -152,7 +152,7 @@ def alvos_obras(jogo,jogador,naval=False):
 def agir_trabalhador(jogo,jogador,u,custos,pais):
     if executar_obra_local(jogo,jogador,u): return 'obra concluída'
     candidatos=[]
-    for nome,p in alvos_obras(jogo,jogador,u.tipo=='Galé'):
+    for nome,p in alvos_obras(jogo,jogador,'trabalho_naval' in UNIDADES.get(u.tipo,{}).get('tags',[])):
         posicoes=[p]
         if nome=='Mina' and jogo.mundo.terreno(*p)=='Montanha':
             posicoes=[(p[0]+dx,p[1]+dy) for dx,dy in VIZINHOS_8]
@@ -246,7 +246,9 @@ def escolher_producao(jogo,jogador,cidade):
     if taxa<=0: return None
     cont=contagem_unidades(jogador)
     nc=len(jogador.cidades)
-    militares=sum(cont[n] for n,d in UNIDADES.items() if 'militar' in d.get('tags',[]) and n not in ('Batedor','Galé'))
+    militares=sum(cont[n] for n,d in UNIDADES.items()
+                  if 'militar' in d.get('tags',[]) and 'reconhecimento' not in d.get('tags',[])
+                  and 'naval' not in d.get('tags',[]))
     terrestres=sum(1 for _ in alvos_obras(jogo,jogador))
     pesca=any(alvos_obras(jogo,jogador,True))
     opcoes=[]
@@ -257,30 +259,48 @@ def escolher_producao(jogo,jogador,cidade):
         if cidade.populacao<dados.get('populacao_min',0): return
         if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
             opcoes.append((score+leaders.bonus_prioridade(jogador,nome),-dados['custo_producao'],cat,nome))
-    oferecer('construcao','Praça Pública',135 if cidade.felicidade<=0 else 60)
+    def unidades_com(*tags):
+        return [n for n,d in UNIDADES.items() if not d.get('somente_barbaros')
+                and all(t in d.get('tags',[]) for t in tags)]
+    def oferecer_grupo(nomes,base,poder=False):
+        for nome in nomes:
+            d=UNIDADES[nome]
+            valor=(d.get('forca',0)+d.get('defesa',0)+2*d.get('alcance',0)+d.get('movimento',0)) if poder else 0
+            oferecer('unidade',nome,base+valor)
+
+    # Necessidades urgentes vêm antes das preferências gerais do catálogo.
+    for nome,d in CONSTRUCOES.items():
+        tags=set(d.get('tags',[]))
+        if 'felicidade' in tags: oferecer('construcao',nome,135 if cidade.felicidade<=0 else 55)
     if rend.get('alimento',1)<=0:
-        oferecer('construcao','Celeiro',140)
-    if not jogador.guerras and nc+cont['Colono']<META_CIDADES and cont['Colono']==0 and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
-        oferecer('unidade','Colono',100)
-    if terrestres and cont['Trabalhador']<max(1,min(nc,(terrestres+2)//3)):
-        oferecer('unidade','Trabalhador',90)
+        for nome,d in CONSTRUCOES.items():
+            if 'alimento' in d.get('tags',[]): oferecer('construcao',nome,140)
+    colonos=unidades_com('expansao')
+    if not jogador.guerras and nc+sum(cont[n] for n in colonos)<META_CIDADES and not any(cont[n] for n in colonos) and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
+        oferecer_grupo(colonos,100)
+    trabalhadores=unidades_com('trabalho')
+    if terrestres and sum(cont[n] for n in trabalhadores)<max(1,min(nc,(terrestres+2)//3)):
+        oferecer_grupo(trabalhadores,90)
+    terrestres_militares=[n for n in unidades_com('militar','terrestre')
+                          if 'reconhecimento' not in UNIDADES[n].get('tags',[])]
     if jogador.guerras and militares<3*nc:
-        for nome,score in [('Guerreiro',105),('Lanceiro',115),('Arqueiro',110)]:
-            oferecer('unidade',nome,score)
+        oferecer_grupo(terrestres_militares,100,True)
     if militares<nc:
-        for nome,score in [('Guerreiro',67),('Lanceiro',75),('Arqueiro',72)]:
-            oferecer('unidade',nome,score)
-    if cont['Batedor']<1 and nc>0:
-        oferecer('unidade','Batedor',65)
-    if pesca and cont['Galé']<max(1,min(nc,2)):
-        oferecer('unidade','Galé',64)
+        oferecer_grupo(terrestres_militares,62,True)
+    exploradores=unidades_com('reconhecimento')
+    if sum(cont[n] for n in exploradores)<1 and nc>0:
+        oferecer_grupo(exploradores,65)
+    barcos=[n for n in unidades_com('trabalho_naval')]
+    if pesca and sum(cont[n] for n in barcos)<max(1,min(nc,2)):
+        oferecer_grupo(barcos,60,True)
     if not jogador.religiao_fundada and not any('Templo' in c.construcoes or c.producao_nome=='Templo' for c in jogador.cidades):
         oferecer('construcao','Templo',79)
-    for nome,score in [('Oficina',85),('Biblioteca',80),('Celeiro',73),('Mercado',62),('Monumento',58),('Templo',40),('Muralha',30)]:
-        oferecer('construcao',nome,score)
+    prioridade_tags={'producao':85,'ciencia':80,'alimento':73,'ouro':62,'cultura':58,
+                     'religiao':40,'defesa':30,'felicidade':55}
+    for nome,d in CONSTRUCOES.items():
+        oferecer('construcao',nome,max((prioridade_tags.get(t,35) for t in d.get('tags',[])),default=35))
     if militares<2*nc:
-        for nome,score in [('Guerreiro',20),('Lanceiro',24),('Arqueiro',23)]:
-            oferecer('unidade',nome,score)
+        oferecer_grupo(terrestres_militares,15,True)
     if not opcoes: return None
     _,_,cat,nome=max(opcoes)
     return cat,nome
