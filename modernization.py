@@ -3,11 +3,23 @@ from data import UNIDADES
 from entities import Unidade
 from requirements import MotorRequisitos
 
-def regra(u):
-    return UNIDADES.get(u.tipo,{}).get('modernizacao')
+def regra(u,jogador=None):
+    """Resolve a cadeia até o melhor destino já pesquisado, somando seus custos."""
+    atual=UNIDADES.get(u.tipo,{}).get('modernizacao') if u else None
+    if not atual or jogador is None: return atual
+    resolvida=dict(atual); visitados={u.tipo}
+    while jogador.possui_tecnologia(resolvida['tecnologia']):
+        destino=resolvida['destino']
+        if destino in visitados: break
+        visitados.add(destino)
+        proxima=UNIDADES.get(destino,{}).get('modernizacao')
+        if not proxima or not jogador.possui_tecnologia(proxima['tecnologia']): break
+        resolvida={'destino':proxima['destino'],'tecnologia':proxima['tecnologia'],
+                   'custo_ouro':resolvida['custo_ouro']+proxima['custo_ouro']}
+    return resolvida
 
 def verificar(jogo,jogador,u):
-    r=regra(u) if u else None
+    r=regra(u,jogador) if u else None
     if not r: return False,'Sem modernização disponível para este tipo.'
     if u.dono_id!=jogador.id or u not in jogador.unidades or u.vida<=0:
         return False,'Unidade inválida ou de outra civilização.'
@@ -28,7 +40,7 @@ def verificar(jogo,jogador,u):
 def executar(jogo,jogador,u):
     ok,motivo=verificar(jogo,jogador,u)
     if not ok: return False,motivo
-    r=regra(u); anterior=u.tipo
+    r=regra(u,jogador); anterior=u.tipo
     novo=Unidade(r['destino'],u.x,u.y,u.dono_id,u.id)
     vida=max(1,u.vida*novo.vida_max//u.vida_max)
     if not jogador.gastar_recurso_global('ouro',r['custo_ouro']):

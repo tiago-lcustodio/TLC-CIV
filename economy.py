@@ -124,7 +124,7 @@ def detalhamento_rendimentos_cidade(self, cidade):
         'fe': MotorModificadores.aplicar(valores['fe'], 'fe_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
         'ciencia': MotorModificadores.aplicar(valores['ciencia'], 'ciencia_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
         'ouro': MotorModificadores.aplicar(valores['ouro'], 'ouro_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
-        'lealdade': valores.get('lealdade', 1),
+        'lealdade': MotorModificadores.aplicar(valores.get('lealdade',1),'lealdade_por_turno',mods,'cidade',{'jogo':self,'cidade':cidade,'jogador':jogador}),
         'felicidade': urban.felicidade(cidade,mods,getattr(self,'turno',0)),
     }
     if getattr(cidade,'ocupacao_ate',0)>getattr(self,'turno',0):

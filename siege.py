@@ -1,10 +1,15 @@
 """Cerco e conquista de cidades; regras compartilhadas por humano e IA."""
 import combat
 import diplomacy
+from data import CONSTRUCOES
 from events import ON_COMBAT_END, ON_CITY_CAPTURED
 
 DURACAO_OCUPACAO=5
 REPARO=10
+
+def defesa_cidade(c):
+    return 10+2*(c.populacao-1)+sum(
+        CONSTRUCOES.get(n,{}).get('defesa_urbana',0) for n in set(c.construcoes))
 
 
 def verificar(jogo,u,c):
@@ -32,7 +37,7 @@ def verificar(jogo,u,c):
 def prever(jogo,u,c):
     ok,motivo=verificar(jogo,u,c)
     if not ok: return None,motivo
-    defesa=10+2*(c.populacao-1)+(5 if 'Muralha' in c.construcoes else 0)
+    defesa=defesa_cidade(c)
     golpe=combat.dano(combat.forca_efetiva(jogo,u),defesa)
     contra=0 if combat.a_distancia(u) else min(u.vida,combat.dano(6,combat.defesa(jogo,u,False)))
     conquista=jogo.jogador_por_id(u.dono_id).tipo!='barbaro' and not combat.a_distancia(u) and golpe>=c.resistencia and contra<u.vida

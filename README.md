@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** protótipo v0.40.0, progressão compacta em cinco eras e Era Antiga ampliada.
+**Estado:** protótipo v0.41.0, Era Medieval completa sobre a progressão compacta de cinco eras.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -186,3 +186,7 @@ A fundação sugere nomes próprios de cada civilização, sem impedir nomes per
 ## Revisão 0.40.0
 
 A progressão histórica passa a ter cinco eras: Antiga, Medieval, Renascentista, Industrial e Contemporânea. Saves anteriores convertem Clássica para Antiga, Renascimento para Renascentista e Moderna/Atômica/Informação para Contemporânea. A Era Antiga recebe Montaria, Alvenaria, Filosofia, Moeda, Construção Naval, Táticas Militares e Engenharia; Cavalaria, Espadachim, Catapulta e Trirreme; Aqueduto, Academia, Casa da Moeda e Arena; e três políticas. Galé moderniza para Trirreme e Lanceiro para Espadachim. A IA passa a escolher produção e pesquisa por funções e tags, reconhecendo conteúdo novo sem depender apenas de listas nominais. Os novos itens possuem arte vetorial procedural e manutenção moderada, criando usos adicionais para ouro.
+
+## Revisão 0.41.0
+
+A Era Medieval acrescenta nove tecnologias e 298 pontos de ciência. Homem de Armas, Besteiro, Cavaleiro, Trabuco e Coca continuam as linhas de Espadachim, Arqueiro, Cavalaria, Catapulta e Trirreme, com modernização em cidade e obsolescência das versões anteriores. Castelo, Universidade, Catedral, Salão das Guildas e Porto continuam cadeias urbanas existentes. Castelo exige Muralha e soma +40 resistência e +5 defesa; Universidade exige Academia; Catedral exige Templo; Salão das Guildas exige Oficina; Porto exige Mercado e costa. Vassalagem, Escolástica monástica, Privilégios das guildas e Código de cavalaria ampliam as políticas. Monarquia feudal, Teocracia e República mercantil possuem três vagas e prioridades próprias para a IA. Todo o conteúdo novo utiliza arte vetorial procedural.

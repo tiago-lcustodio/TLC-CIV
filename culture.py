@@ -7,7 +7,8 @@ from modifiers import MotorModificadores
 RAIO_MAX=6
 RAIO_INFLUENCIA=6
 RESERVA_MAX=40
-BONUS_EDIFICIOS={'Monumento':2,'Templo':1,'Biblioteca':1,'Praça Pública':1,'Arena':1,'Academia':1}
+BONUS_EDIFICIOS={'Monumento':2,'Templo':1,'Biblioteca':1,'Praça Pública':1,'Arena':1,'Academia':1,
+                 'Universidade':2,'Catedral':2,'Salão das Guildas':1}
 
 
 def distancia(c,p):

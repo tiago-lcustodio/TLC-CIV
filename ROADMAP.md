@@ -39,8 +39,9 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.15 (homologada) | Cultura, fronteiras e influência cultural |
 | 0.39.16 (homologada) | Interações diplomáticas iniciadas pela IA |
 | 0.39.17 (em homologação) | Retorno da terceira campanha: clareza urbana, econômica, tecnológica e de atividades |
-| 0.40.0 (em homologação) | Cinco eras, infraestrutura expansível e Era Antiga ampliada |
-| 0.41–0.44 | Conteúdo das eras Medieval, Renascentista, Industrial e Contemporânea |
+| 0.40.0 (homologada) | Cinco eras, infraestrutura expansível e Era Antiga ampliada |
+| 0.41.0 (em homologação) | Era Medieval: progressão militar, urbana, religiosa, econômica e governamental |
+| 0.42–0.44 | Conteúdo das eras Renascentista, Industrial e Contemporânea |
 | 0.45 | Identidade das civilizações, integração e auditoria do conteúdo |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |

@@ -42,7 +42,7 @@ class TestAncientContent(unittest.TestCase):
         self.assertTrue(all(TECNOLOGIAS[n]['era']=='Antiga' for n in novos))
         self.assertEqual(UNIDADES['Lanceiro']['modernizacao']['destino'],'Espadachim')
         self.assertEqual(UNIDADES['Galé']['modernizacao']['destino'],'Trirreme')
-        self.j.tecnologias.update(TECNOLOGIAS)
+        self.j.tecnologias.update(n for n,d in TECNOLOGIAS.items() if d['era']=='Antiga')
         self.assertTrue(MotorRequisitos.verificar_item('unidade','Espadachim',self.j)[0])
         self.c.construcoes=['Biblioteca','Mercado']
         self.assertTrue(MotorRequisitos.verificar_item('construcao','Academia',self.j,cidade=self.c)[0])

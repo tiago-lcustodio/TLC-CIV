@@ -94,6 +94,10 @@ def pontuacoes(jogo,jogador):
         'Planejamento urbano':8+3*sum(c.felicidade<=0 for c in jogador.cidades)/max(1,nc),
         'Debate público':10 if pesquisando else 3,
         'Exército profissional':12 if em_guerra and militares else 4,
+        'Vassalagem':11+(3 if em_guerra else 0),
+        'Escolástica monástica':11 if pesquisando else 6,
+        'Privilégios das guildas':10+(5 if jogador.ouro<20 else 0),
+        'Código de cavalaria':13 if em_guerra and militares else 5,
     }
     # Pequena preferência pela estratégia em curso, evitando trocas marginais.
     return {n:pontos.get(n,0)+(2 if n in jogador.politicas else 0)

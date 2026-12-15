@@ -28,7 +28,8 @@ class TestGovernment(unittest.TestCase):
         self.assertEqual(government.disponiveis(self.j),[government.INICIAL])
         self.assertFalse(government.adotar(self.g,self.j,'Monarquia')[0])
         self.desbloquear()
-        self.assertEqual(set(government.disponiveis(self.j)),set(GOVERNOS))
+        self.assertEqual(set(government.disponiveis(self.j)),
+                         {'Organização tribal','Monarquia','Oligarquia','República'})
 
     def test_governo_e_intervalo(self):
         self.desbloquear()

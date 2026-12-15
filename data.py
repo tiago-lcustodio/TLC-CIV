@@ -219,6 +219,7 @@ CONSTRUCOES = {
         'tecnologia': None, 'era': 'Antiga', 'requisitos': [],
         'tags': ['defesa', 'cidade', 'antiga'], 'manutencao_ouro': 0,
         'obsolescencia': {'substituido_por': None, 'tecnologia': None}, 'modificadores': [],
+        'resistencia_bonus': 40, 'defesa_urbana': 5,
     },
     "Celeiro": {"nome":"Celeiro","sigla":"CE","custo_producao":16,"tecnologia":"Cerâmica","era":"Antiga","requisitos":[],"tags":["cidade","antiga","alimento"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"alimento_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
     "Oficina": {"nome":"Oficina","sigla":"OF","custo_producao":20,"tecnologia":"Metalurgia","era":"Antiga","requisitos":[],"tags":["cidade","antiga","producao"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"producao_por_turno","operacao":"somar","valor":1,"escopo":"cidade","duracao":None}]},
@@ -490,3 +491,122 @@ CONFIG_RIOS = {
     'terrenos_nascente': ['Grama'],
     'terrenos_percurso': ['Grama', 'Deserto', 'Neve'],
 }
+
+# Conteúdo Medieval v0.41: continua as cadeias Antigas sem criar subsistemas paralelos.
+UNIDADES.update({
+    'Homem de Armas': {'nome':'Homem de Armas','sigla':'HA','letra':'H','marcador':'H*','icone':'H','movimento':1,'dominio':'terra',
+        'custo_producao':42,'tecnologia':'Feudalismo','era':'Medieval','requisitos':[],'populacao_min':0,'consome_populacao':0,
+        'melhorias_max':0,'capacidade_transporte':0,'forca':27,'defesa':23,'vida_max':100,'alcance':1,'classe':'corpo_a_corpo',
+        'tags':['militar','terrestre','corpo_a_corpo','medieval'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Besteiro': {'nome':'Besteiro','sigla':'BE','letra':'B','marcador':'B>','icone':'B','movimento':1,'dominio':'terra',
+        'custo_producao':40,'tecnologia':'Bestas','era':'Medieval','requisitos':[],'populacao_min':0,'consome_populacao':0,
+        'melhorias_max':0,'capacidade_transporte':0,'forca':23,'defesa':11,'vida_max':100,'alcance':2,'classe':'distancia',
+        'tags':['militar','terrestre','distancia','medieval'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Cavaleiro': {'nome':'Cavaleiro','sigla':'CA','letra':'C','marcador':'C+','icone':'C','movimento':2,'dominio':'terra',
+        'custo_producao':48,'tecnologia':'Cavalaria Pesada','era':'Medieval','requisitos':[],'populacao_min':0,'consome_populacao':0,
+        'melhorias_max':0,'capacidade_transporte':0,'forca':29,'defesa':21,'vida_max':100,'alcance':1,'classe':'cavalaria',
+        'tags':['militar','terrestre','cavalaria','mobilidade','medieval'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Trabuco': {'nome':'Trabuco','sigla':'TB','letra':'T','marcador':'T#','icone':'T','movimento':1,'dominio':'terra',
+        'custo_producao':50,'tecnologia':'Fortificações','era':'Medieval','requisitos':[],'populacao_min':0,'consome_populacao':0,
+        'melhorias_max':0,'capacidade_transporte':0,'forca':26,'defesa':8,'vida_max':100,'alcance':2,'classe':'cerco',
+        'tags':['militar','terrestre','distancia','cerco','medieval'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Coca': {'nome':'Coca','sigla':'CO','letra':'C','marcador':'C~','icone':'C','movimento':4,'dominio':'mar_raso',
+        'custo_producao':46,'tecnologia':'Navegação Medieval','era':'Medieval','requisitos':[{'tipo':'costeira'}],
+        'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':2,'forca':21,'defesa':18,
+        'vida_max':100,'alcance':1,'classe':'naval','tags':['militar','naval','transporte','trabalho_naval','medieval'],
+        'manutencao_ouro':2,'obsolescencia':{'substituido_por':None,'tecnologia':None},
+        'transporta_dominios':['terra'],'arte_procedural':True},
+})
+
+CONSTRUCOES.update({
+    'Castelo': {'nome':'Castelo','sigla':'CS','custo_producao':54,'tecnologia':'Fortificações','era':'Medieval',
+        'requisitos':[{'tipo':'construcao','id':'Muralha'}],'tags':['cidade','medieval','defesa'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[],
+        'resistencia_bonus':40,'defesa_urbana':5,'arte_procedural':True},
+    'Universidade': {'nome':'Universidade','sigla':'UN','custo_producao':56,'tecnologia':'Escolástica','era':'Medieval',
+        'requisitos':[{'tipo':'construcao','id':'Academia'}],'tags':['cidade','medieval','ciencia','cultura'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':4,'escopo':'cidade'}],'arte_procedural':True},
+    'Catedral': {'nome':'Catedral','sigla':'CT','custo_producao':52,'tecnologia':'Teologia','era':'Medieval',
+        'requisitos':[{'tipo':'construcao','id':'Templo'}],'tags':['cidade','medieval','religiao','felicidade','cultura'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'fe_por_turno','operacao':'somar','valor':3,'escopo':'cidade'},
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}],'arte_procedural':True},
+    'Salão das Guildas': {'nome':'Salão das Guildas','sigla':'SG','custo_producao':50,'tecnologia':'Guildas','era':'Medieval',
+        'requisitos':[{'tipo':'construcao','id':'Oficina'}],'tags':['cidade','medieval','producao','ouro'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'producao_por_turno','operacao':'somar','valor':2,'escopo':'cidade'},
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}],'arte_procedural':True},
+    'Porto': {'nome':'Porto','sigla':'PO','custo_producao':48,'tecnologia':'Navegação Medieval','era':'Medieval',
+        'requisitos':[{'tipo':'costeira'},{'tipo':'construcao','id':'Mercado'}],'tags':['cidade','medieval','ouro','naval'],'manutencao_ouro':2,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':3,'escopo':'cidade'}],'arte_procedural':True},
+})
+
+TECNOLOGIAS.update({
+    'Feudalismo': {'nome':'Feudalismo','era':'Medieval','pre_requisitos':['Organização Cívica','Montaria'],
+        'custo_ciencia':30,'desbloqueia_unidades':['Homem de Armas'],'tags':['sociedade','militar'],'arte_procedural':True},
+    'Teologia': {'nome':'Teologia','era':'Medieval','pre_requisitos':['Filosofia','Cerimonial'],
+        'custo_ciencia':30,'desbloqueia_construcoes':['Catedral'],'tags':['religiao','cultura'],'arte_procedural':True},
+    'Escolástica': {'nome':'Escolástica','era':'Medieval','pre_requisitos':['Filosofia','Engenharia'],
+        'custo_ciencia':32,'desbloqueia_construcoes':['Universidade'],'tags':['ciencia','cultura'],'arte_procedural':True},
+    'Guildas': {'nome':'Guildas','era':'Medieval','pre_requisitos':['Moeda','Engenharia'],
+        'custo_ciencia':32,'desbloqueia_construcoes':['Salão das Guildas'],'tags':['economia','producao'],'arte_procedural':True},
+    'Bestas': {'nome':'Bestas','era':'Medieval','pre_requisitos':['Táticas Militares','Engenharia'],
+        'custo_ciencia':30,'desbloqueia_unidades':['Besteiro'],'tags':['militar'],'arte_procedural':True},
+    'Fortificações': {'nome':'Fortificações','era':'Medieval','pre_requisitos':['Engenharia','Táticas Militares'],
+        'custo_ciencia':34,'desbloqueia_unidades':['Trabuco'],'desbloqueia_construcoes':['Castelo'],
+        'tags':['militar','defesa','cerco'],'arte_procedural':True},
+    'Cavalaria Pesada': {'nome':'Cavalaria Pesada','era':'Medieval','pre_requisitos':['Feudalismo','Fortificações'],
+        'custo_ciencia':36,'desbloqueia_unidades':['Cavaleiro'],'tags':['militar','mobilidade'],'arte_procedural':True},
+    'Navegação Medieval': {'nome':'Navegação Medieval','era':'Medieval','pre_requisitos':['Construção Naval','Moeda'],
+        'custo_ciencia':34,'desbloqueia_unidades':['Coca'],'desbloqueia_construcoes':['Porto'],
+        'tags':['naval','economia'],'arte_procedural':True},
+    'Administração Real': {'nome':'Administração Real','era':'Medieval','pre_requisitos':['Feudalismo','Guildas','Teologia'],
+        'custo_ciencia':40,'tags':['governo','sociedade'],'modificadores':[
+            {'atributo':'lealdade_por_turno','operacao':'somar','valor':1,'escopo':'jogador'}],'arte_procedural':True},
+})
+
+POLITICAS.update({
+    'Vassalagem': {'nome':'Vassalagem','tecnologia':'Feudalismo','icone':'producao',
+        'efeito':'+2 produção por cidade','descricao':'Mobiliza obrigações produtivas da ordem feudal.',
+        'modificadores':[{'atributo':'producao_por_turno','operacao':'somar','valor':2,'escopo':'jogador'}]},
+    'Escolástica monástica': {'nome':'Escolástica monástica','tecnologia':'Escolástica','icone':'ciencia',
+        'efeito':'+2 ciência e +1 fé por cidade','descricao':'Integra estudo, escrita e vida religiosa.',
+        'modificadores':[{'atributo':'ciencia_por_turno','operacao':'somar','valor':2,'escopo':'jogador'},
+                         {'atributo':'fe_por_turno','operacao':'somar','valor':1,'escopo':'jogador'}]},
+    'Privilégios das guildas': {'nome':'Privilégios das guildas','tecnologia':'Guildas','icone':'ouro',
+        'efeito':'+2 ouro por cidade','descricao':'Protege corporações e mercados urbanos.',
+        'modificadores':[{'atributo':'ouro_por_turno','operacao':'somar','valor':2,'escopo':'jogador'}]},
+    'Código de cavalaria': {'nome':'Código de cavalaria','tecnologia':'Cavalaria Pesada','icone':'lealdade',
+        'efeito':'+2 força e +2 defesa da cavalaria','descricao':'Disciplina a elite montada.',
+        'modificadores':[{'atributo':'forca','operacao':'somar','valor':2,'escopo':'unidade','tags_alvo':['cavalaria']},
+                         {'atributo':'defesa','operacao':'somar','valor':2,'escopo':'unidade','tags_alvo':['cavalaria']}]},
+})
+
+GOVERNOS.update({
+    'Monarquia feudal': {'nome':'Monarquia feudal','vagas':3,'efeito':'+2 produção e +1 lealdade por cidade','icone':'producao',
+        'requisitos':[{'tipo':'tecnologia','id':'Administração Real'},{'tipo':'tecnologia','id':'Feudalismo'}],
+        'modificadores':[{'atributo':'producao_por_turno','valor':2,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'lealdade_por_turno','valor':1,'escopo':'jogador','operacao':'somar'}]},
+    'Teocracia': {'nome':'Teocracia','vagas':3,'efeito':'+2 fé e +1 felicidade por cidade','icone':'fe',
+        'requisitos':[{'tipo':'tecnologia','id':'Administração Real'},{'tipo':'tecnologia','id':'Teologia'}],
+        'modificadores':[{'atributo':'fe_por_turno','valor':2,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'felicidade_por_turno','valor':1,'escopo':'jogador','operacao':'somar'}]},
+    'República mercantil': {'nome':'República mercantil','vagas':3,'efeito':'+2 ouro e +1 ciência por cidade','icone':'ouro',
+        'requisitos':[{'tipo':'tecnologia','id':'Administração Real'},{'tipo':'tecnologia','id':'Guildas'}],
+        'modificadores':[{'atributo':'ouro_por_turno','valor':2,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'ciencia_por_turno','valor':1,'escopo':'jogador','operacao':'somar'}]},
+})
+
+# Cadeias de obsolescência e modernização medievais.
+for _origem,_destino,_tecnologia,_custo in (
+    ('Espadachim','Homem de Armas','Feudalismo',30),('Arqueiro','Besteiro','Bestas',28),
+    ('Cavalaria','Cavaleiro','Cavalaria Pesada',35),('Catapulta','Trabuco','Fortificações',32),
+    ('Trirreme','Coca','Navegação Medieval',30)):
+    UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
+    UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}

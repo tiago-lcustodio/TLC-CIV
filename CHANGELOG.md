@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.41.0 — Era Medieval
+
+- Nove tecnologias medievais em três linhas conectadas: sociedade/economia, conhecimento/religião e guerra/navegação; custo científico acumulado da era: 298.
+- Homem de Armas, Besteiro, Cavaleiro, Trabuco e Coca, com modernização e obsolescência das cinco linhas Antigas correspondentes.
+- Castelo, Universidade, Catedral, Salão das Guildas e Porto continuam cadeias urbanas reais, possuem manutenção e requisitos de edifício/costa.
+- Resistência e defesa urbanas passam a ser declarativas: Muralha e Castelo contribuem mecanicamente e a arte urbana reconhece a fortificação superior.
+- Vassalagem, Escolástica monástica, Privilégios das guildas e Código de cavalaria; Monarquia feudal, Teocracia e República mercantil com três vagas.
+- IA de governos generalizada por vagas, perfil econômico e situação de guerra. Lealdade por tecnologia/governo passa pelo motor de modificadores.
+- Arte vetorial procedural própria para os novos itens; embarcações medievais preservam pesca e transporte.
+- Suíte: 298 testes, 284 passaram, 14 pulados por ausência de Pygame.
+
 ## 0.40.0 — cinco eras e Era Antiga ampliada
 
 - Progressão compactada para Antiga, Medieval, Renascentista, Industrial e Contemporânea; migração transparente dos oito nomes de era usados por saves anteriores.

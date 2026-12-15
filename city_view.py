@@ -52,7 +52,8 @@ def estilo(era):
 def miniatura(c,dono):
     p=porte(c.populacao)
     e=estilo(dono.era)
-    m=min(3,1+max(p-1,0,e)) if 'Muralha' in c.construcoes else 0
+    defesas=[n for n in c.construcoes if n in ('Muralha','Castelo')]
+    m=3 if 'Castelo' in defesas else min(3,1+max(p-1,0,e)) if defesas else 0
     return Miniatura(p,e,m,bool(c.capital),tuple(dono.cor),ROOFS.get(dono.civilizacao,(137,104,72)))
 
 def descrever(jogo,c):

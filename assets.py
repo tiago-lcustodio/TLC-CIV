@@ -71,6 +71,24 @@ class GerenciadorAssets:
             elif nome=='Arena':
                 pygame.draw.ellipse(s,claro,(2,7,28,23)); pygame.draw.ellipse(s,esc,(7,11,18,13))
                 for x in (5,12,19,26): pygame.draw.line(s,metal,(x,11),(x-2,26),2)
+            elif nome=='Castelo':
+                pygame.draw.rect(s,claro,(4,11,24,19)); pygame.draw.rect(s,metal,(2,7,8,23)); pygame.draw.rect(s,metal,(22,7,8,23))
+                for x in (2,7,22,27): pygame.draw.rect(s,claro,(x,4,4,6))
+                pygame.draw.rect(s,esc,(13,20,6,10))
+            elif nome=='Universidade':
+                pygame.draw.polygon(s,ouro,[(2,10),(16,2),(30,10)])
+                for x in (5,11,17,23): pygame.draw.rect(s,claro,(x,10,4,18))
+                pygame.draw.rect(s,metal,(2,27,28,4))
+            elif nome=='Catedral':
+                pygame.draw.rect(s,claro,(6,14,20,16)); pygame.draw.polygon(s,ouro,[(4,14),(16,3),(28,14)])
+                pygame.draw.rect(s,metal,(14,7,4,23)); pygame.draw.line(s,ouro,(16,1),(16,8),2); pygame.draw.line(s,ouro,(12,4),(20,4),2)
+            elif nome=='Salão das Guildas':
+                pygame.draw.rect(s,claro,(3,13,26,17)); pygame.draw.polygon(s,metal,[(2,13),(9,5),(23,5),(30,13)])
+                pygame.draw.circle(s,ouro,(11,15,10,10)); pygame.draw.line(s,esc,(16,16),(16,24),2)
+            elif nome=='Porto':
+                pygame.draw.polygon(s,claro,[(2,20),(30,20),(25,27),(7,27)])
+                pygame.draw.line(s,metal,(15,20),(15,3),3); pygame.draw.polygon(s,ouro,[(16,5),(27,13),(16,13)])
+                pygame.draw.line(s,esc,(2,29),(30,29),3)
             else:
                 pygame.draw.rect(s,claro,(4,13,24,16)); pygame.draw.polygon(s,ouro,[(2,13),(16,3),(30,13)])
                 for x in (8,15,22): pygame.draw.rect(s,esc,(x,17,4,12))

@@ -77,11 +77,21 @@ def adotar(jogo,jogador,nome,manter=None):
 def escolher_ia(jogo,jogador,automatizado=False):
     if (jogador.humano and not automatizado) or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
         return False
-    pontos={INICIAL:0,'Monarquia':11,'Oligarquia':16 if jogador.guerras else 8,
-            'República':15 if jogador.ouro<20 else 12}
+    def pontuar(nome):
+        d=GOVERNOS[nome]; pontos=3*d['vagas']
+        if nome==INICIAL: return 0
+        icone=d.get('icone')
+        if icone=='lealdade': pontos+=8 if jogador.guerras else 3
+        elif icone=='ouro': pontos+=8 if jogador.ouro<20 else 5
+        elif icone=='producao': pontos+=6+(2 if jogador.guerras else 0)
+        elif icone=='fe': pontos+=6 if jogador.religiao_fundada else 3
+        elif icone=='ciencia': pontos+=5
+        if jogador.guerras and any('militar' in m.get('tags_alvo',[]) for m in d.get('modificadores',[])):
+            pontos+=5
+        return pontos
     opcoes=disponiveis(jogador,jogo)
     if not opcoes: return False
-    nome=max(opcoes,key=lambda n:(pontos.get(n,0)+(2 if n==jogador.governo else 0),n))
+    nome=max(opcoes,key=lambda n:(pontuar(n)+(2 if n==jogador.governo else 0),n))
     if nome==jogador.governo: return False
     # Nenhum governo avançado atual reduz vagas em relação a outro.
     manter=sorted(jogador.politicas)[:GOVERNOS[nome]['vagas']]

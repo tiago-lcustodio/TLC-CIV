@@ -257,7 +257,8 @@ class Cidade:
 
     @property
     def resistencia_max(self):
-        return 100+20*max(0,self.populacao-1)+(40 if 'Muralha' in self.construcoes else 0)
+        return 100+20*max(0,self.populacao-1)+sum(
+            CONSTRUCOES.get(n,{}).get('resistencia_bonus',0) for n in set(self.construcoes))
 
     @property
     def resistencia(self):
