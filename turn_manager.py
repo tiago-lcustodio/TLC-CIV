@@ -15,6 +15,8 @@ import victory
 import movement
 import city_states
 import diario
+from catalog import descricao_modificadores
+from data import TECNOLOGIAS
 import worker_automation
 
 

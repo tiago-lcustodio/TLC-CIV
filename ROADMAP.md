@@ -37,8 +37,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.13 (homologada) | Comércio local automático, caravanas e estradas geradas por rotas; remover estrada como melhoria manual do trabalhador |
 | 0.39.14 (homologada) | Identidade, difusão e visibilidade das religiões |
 | 0.39.15 (homologada) | Cultura, fronteiras e influência cultural |
-| 0.39.16 (em homologação) | Interações diplomáticas iniciadas pela IA |
-| 0.39.17 | Terceira campanha experimental e auditoria |
+| 0.39.16 (homologada) | Interações diplomáticas iniciadas pela IA |
+| 0.39.17 (em homologação) | Retorno da terceira campanha: clareza urbana, econômica, tecnológica e de atividades |
 | 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |

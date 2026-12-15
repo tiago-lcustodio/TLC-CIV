@@ -14,7 +14,7 @@ from events import (GerenciadorEventos, ON_TURN_START, ON_TURN_END, ON_CITY_FOUN
                     ON_BORDER_EXPANDED, ON_UNIT_CREATED, ON_BUILDING_COMPLETED, ON_CITY_REVOLT, ON_CITY_SECESSION, ON_FIRST_CONTACT)
 from requirements import MotorRequisitos
 from savegame import salvar_jogo, ler_save, ARQUIVO_SAVE_PADRAO
-from catalog import manutencao_ouro
+from catalog import manutencao_ouro, nomes_cidade
 from ui_text import quebrar_texto
 import economy
 import urban
@@ -727,6 +727,10 @@ class Jogo:
 
     def apos_acao_unidade(self,anterior):
         if anterior is None or anterior.dono_id!=self.jogador_humano.id or self.modal: return
+        if getattr(self,'_ativ_unidade_retorno',None)==anterior.id:
+            self._ativ_unidade_retorno=None
+            self._solicitar_atividades_auto()
+            if self.modal: return
         atual=self.unidade_selecionada
         if atual is not None and atual is not anterior and movement.disponivel(atual): return
         if anterior not in self.jogador_humano.unidades or not movement.disponivel(anterior):
@@ -1162,7 +1166,8 @@ class Jogo:
 
     # ---------- cidades / produção ----------
     def fundar_cidade(self):
-        if self.pode_fundar(): self.modal='nome_cidade'; self.campo_nome=''
+        if self.pode_fundar():
+            self.modal='nome_cidade'; self.campo_nome=nomes_cidade(self.jogador_humano.civilizacao,self.cidades)[0]
 
     def confirmar_fundacao(self):
         nome=self.campo_nome.strip(); u=self.unidade_selecionada
@@ -1176,9 +1181,7 @@ class Jogo:
 
     def fundar_cidade_cpu(self,jogador,unidade):
         if not self.pode_fundar_unidade(jogador,unidade): return False
-        lista=CIVILIZACOES.get(jogador.civilizacao,{}).get('cidades',[])
-        usados={c.nome for c in jogador.cidades}
-        nome=next((n for n in lista if n not in usados),None) or f'{jogador.civilizacao} {len(jogador.cidades)+1}'
+        nome=nomes_cidade(jogador.civilizacao,self.cidades,1)[0]
         self._adicionar_cidade(Cidade(nome,unidade.x,unidade.y,jogador.id,self.gerador_ids.novo('C')))
         self._remover_unidade(unidade)
         self.atualizar_visibilidade_jogador(jogador)
@@ -1229,7 +1232,7 @@ class Jogo:
             self.mensagem=motivo
 
     def adicionar_notificacao(self,texto,tipo='geral'):
-        diario.avisar(self,texto,tipo)
+        return diario.avisar(self,texto,tipo)
 
     def adicionar_notificacao_combate(self,texto,atacante,defensor):
         diario.avisar(self,texto,'combate',atacante=atacante,defensor=defensor)
@@ -1239,9 +1242,17 @@ class Jogo:
         self._abrir_atividades_auto()
 
     def _abrir_atividades_auto(self):
-        if self._ativ_auto_pendente and self.modal is None:
+        if self.modal is not None or self.processando_turno or self.resultado_partida: return
+        aviso=getattr(self,'_aviso_pesquisa',None)
+        if aviso:
+            self._aviso_pesquisa=None
+            activities_ui.abrir(self,'avisos')
+            self.ativ_detalhe=aviso
+            aviso['lido']=True
+            return
+        if self._ativ_auto_pendente:
             self._ativ_auto_pendente=False
-            activities_ui.abrir(self)
+            if self.ativ_auto and activities.listar(self): activities_ui.abrir(self)
 
     def _processar_cidade_turno(self, jogador, c, notificar=False):
         """Processa uma única cidade e devolve as mensagens geradas."""
@@ -1717,10 +1728,25 @@ class Jogo:
         city_production_ui.abrir(self)
 
     def desenhar_modal_nome(self):
-        caixa=pygame.Rect(self.largura_tela//2-230,self.altura_tela//2-105,460,210); pygame.draw.rect(self.tela,(50,54,61),caixa,border_radius=10)
-        self.tela.blit(self.fonte_grande.render('Fundar Cidade',True,(245,245,245)),(caixa.x+30,caixa.y+25)); self.tela.blit(self.fonte.render('Digite o nome e pressione ENTER:',True,(220,220,220)),(caixa.x+30,caixa.y+70))
-        self.rect_campo_nome=pygame.Rect(caixa.x+30,caixa.y+100,caixa.width-60,38); pygame.draw.rect(self.tela,(235,235,235),self.rect_campo_nome); self.tela.blit(self.fonte.render(self.campo_nome+'|',True,(30,30,30)),(self.rect_campo_nome.x+8,self.rect_campo_nome.y+8))
-        self.rect_confirmar_nome=pygame.Rect(caixa.centerx-100,caixa.bottom-50,95,32); self.rect_cancelar_nome=pygame.Rect(caixa.centerx+5,caixa.bottom-50,95,32); self.botao(self.rect_confirmar_nome,'Fundar',bool(self.campo_nome.strip()),(57,102,69)); self.botao(self.rect_cancelar_nome,'Cancelar')
+        w=min(510,self.largura_tela-30); h=min(360,self.altura_tela-30)
+        caixa=pygame.Rect((self.largura_tela-w)//2,(self.altura_tela-h)//2,w,h)
+        pygame.draw.rect(self.tela,(50,54,61),caixa,border_radius=10)
+        self.tela.blit(self.fonte_grande.render('Fundar Cidade',True,(245,245,245)),(caixa.x+20,caixa.y+12))
+        self.tela.blit(self.fonte_pequena.render('Escolha uma sugestão ou digite seu próprio nome.',True,(220,220,220)),(caixa.x+20,caixa.y+48))
+        self.rect_campo_nome=pygame.Rect(caixa.x+20,caixa.y+70,w-125,36)
+        pygame.draw.rect(self.tela,(235,235,235),self.rect_campo_nome)
+        self.tela.blit(self.fonte.render(self.campo_nome+'|',True,(30,30,30)),(self.rect_campo_nome.x+8,self.rect_campo_nome.y+8))
+        self.rect_limpar_nome=pygame.Rect(caixa.right-98,caixa.y+70,78,36); self.botao(self.rect_limpar_nome,'Limpar')
+        self.rect_sugestoes_nome=[]
+        for i,nome in enumerate(nomes_cidade(self.jogador_humano.civilizacao,self.cidades)):
+            bw=(w-48)//2; yy=caixa.y+120+(i//2)*36
+            if yy+30>caixa.bottom-55: break
+            rect=pygame.Rect(caixa.x+20+(i%2)*(bw+8),yy,bw,30)
+            self.botao(rect,nome,True,(57,102,69) if nome==self.campo_nome else None)
+            self.rect_sugestoes_nome.append((rect,nome))
+        self.rect_confirmar_nome=pygame.Rect(caixa.centerx-100,caixa.bottom-45,95,32)
+        self.rect_cancelar_nome=pygame.Rect(caixa.centerx+5,caixa.bottom-45,95,32)
+        self.botao(self.rect_confirmar_nome,'Fundar',bool(self.campo_nome.strip()),(57,102,69)); self.botao(self.rect_cancelar_nome,'Cancelar')
 
     def desenhar_modal_cidade(self):
         c=self.cidade_modal
@@ -2084,11 +2110,16 @@ class Jogo:
             if e.type==pygame.KEYDOWN:
                 if e.key==pygame.K_ESCAPE: self.modal=None
                 elif e.key in (pygame.K_RETURN,pygame.K_KP_ENTER): self.confirmar_fundacao()
+                elif e.key==pygame.K_a and e.mod&pygame.KMOD_CTRL: self.campo_nome=''
                 elif e.key==pygame.K_BACKSPACE: self.campo_nome=self.campo_nome[:-1]
                 elif e.unicode.isprintable() and len(self.campo_nome)<24: self.campo_nome+=e.unicode
             elif e.type==pygame.MOUSEBUTTONDOWN and e.button==1:
                 if self.rect_confirmar_nome.collidepoint(e.pos) and self.campo_nome.strip(): self.confirmar_fundacao()
                 elif self.rect_cancelar_nome.collidepoint(e.pos): self.modal=None
+                elif self.rect_limpar_nome.collidepoint(e.pos): self.campo_nome=''
+                else:
+                    for rect,nome in self.rect_sugestoes_nome:
+                        if rect.collidepoint(e.pos): self.campo_nome=nome; break
             return
         if self.modal=='modernizar':
             modernization_ui.tratar_evento(self,e)
@@ -2190,6 +2221,7 @@ class Jogo:
                     anterior=self.unidade_selecionada
                     estado=(anterior.movimento,anterior.fortificada,tuple(anterior.rota)) if anterior else None
                     self.tratar_evento_modal(e)
+                    self._abrir_atividades_auto()
                     if anterior and (anterior not in self.jogador_humano.unidades or estado!=(anterior.movimento,anterior.fortificada,tuple(anterior.rota))):
                         self.apos_acao_unidade(anterior)
                     continue
@@ -2309,7 +2341,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.16',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.17',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

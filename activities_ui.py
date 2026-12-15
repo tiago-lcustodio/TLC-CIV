@@ -68,7 +68,7 @@ def desenhar(jogo):
             jogo.assets.desenhar(jogo.tela,'unidade',item['atacante'],(r.x+20,y),32)
             jogo.assets.desenhar(jogo.tela,'unidade',item['defensor'],(r.x+70,y),32)
             y+=42
-        linhas=jogo.quebrar_texto(item['texto'],jogo.fonte,w-40)
+        linhas=[l for par in item['texto'].splitlines() for l in jogo.quebrar_texto(par,jogo.fonte,w-40)]
         passo=jogo.fonte.get_linesize()+4
         n=max(1,(r.bottom-54-y)//passo)
         ultima=max(0,(len(linhas)-1)//n)
@@ -132,7 +132,10 @@ def tratar_evento(jogo,e):
     if e.type!=pygame.MOUSEBUTTONDOWN or e.button!=1: return
     for rect,acao,valor in jogo.ativ_acoes:
         if not rect.collidepoint(e.pos): continue
-        if acao=='fechar': jogo.modal=None
+        if acao=='fechar':
+            jogo.modal=None
+            if jogo.ativ_auto and activities.listar(jogo):
+                jogo._ativ_auto_pendente=True
         elif acao=='pagina': jogo.ativ_pagina=max(0,jogo.ativ_pagina+valor)
         elif acao=='aba':
             jogo.ativ_aba=valor; jogo.ativ_detalhe=None; jogo.ativ_pagina=0
@@ -164,4 +167,7 @@ def tratar_evento(jogo,e):
                 u=next((u for u in j.unidades if u.id==valor['alvo']),None)
                 if u:
                     jogo.modal=None; jogo.selecionar_unidade(u); jogo.centralizar_camera(u.x,u.y)
+                    if jogo.ativ_auto: jogo._ativ_unidade_retorno=u.id
+            if jogo.modal not in (None,'atividades') and jogo.ativ_auto:
+                jogo._ativ_auto_pendente=True
         return

@@ -104,7 +104,7 @@ class TestDiario(unittest.TestCase):
         self.assertEqual(self.g.cronicas,raw['cronicas'])
         self.g.eventos=GerenciadorEventos()
         diario.inicializar(self.g,{})
-        self.assertFalse(self.g.ativ_auto)
+        self.assertTrue(self.g.ativ_auto)
         self.assertFalse(self.g.notificacoes)
         self.assertFalse(self.g.cronicas)
 

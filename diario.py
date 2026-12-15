@@ -17,8 +17,10 @@ LIMITE_CRONICAS = 3000
 
 def inicializar(jogo, dados=None):
     dados = dados or {}
-    jogo.ativ_auto = dados.get('ativ_auto', False) is True
+    jogo.ativ_auto = dados.get('ativ_auto', True) is True
     jogo._ativ_auto_pendente = False
+    jogo._aviso_pesquisa = None
+    jogo._ativ_unidade_retorno = None
     jogo.notificacoes = _carregar(dados.get('notificacoes'), LIMITE_AVISOS, True)
     jogo.cronicas = _carregar(dados.get('cronicas'), LIMITE_CRONICAS, False)
     jogo.eventos.registrar('*', lambda evento: registrar_evento(jogo, evento))
@@ -101,12 +103,17 @@ def desbloqueios(jogador, jogo=None):
             if fontes and not any(n in jogador.tecnologias for n in fontes):
                 continue
             resultado.add((tipo, nome))
+    if 'Comércio' in jogador.tecnologias: resultado.add(('comércio','Caravanas'))
     return resultado
 
 
 def texto_desbloqueios(novos):
     return '; '.join(f'{tipo}: {nome}' for tipo, nome in sorted(novos))
 
+
+def texto_desbloqueios_detalhado(novos):
+    from catalog import descrever
+    return '\n'.join(f'{tipo}: {nome} — {descrever(tipo,nome)}' for tipo,nome in sorted(novos))
 
 def registrar_evento(jogo, evento):
     """Somente fatos sobre o humano ou povos já contatados; cidade estrangeira

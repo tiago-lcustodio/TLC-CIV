@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.16, iniciativas diplomáticas da IA.
+**Estado:** protótipo v0.39.17, revisão de clareza após a terceira campanha experimental.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -178,3 +178,7 @@ Cultura é local: +1 base, +1 por três habitantes (até +3), Monumento +2 (14 p
 ## Revisão 0.39.16
 
 A IA envia propostas à civilização humana durante a preparação do turno. Abra **Diplomacia → Propostas recebidas** ou **Atividades → Pendências** para examinar os termos, aceitar, recusar ou decidir depois. Tipos: paz (trégua de 10 turnos), fronteiras abertas, presente de 10 ouro, pedido de ajuda de 10 ouro, pedido de proteção ou proposta de vassalagem por cidade-estado. Presente aceito transfere 10 ouro do remetente, +15 atitude do destinatário e +5 do remetente; ajuda aceita usa a regra existente de presente do humano à IA (+15 atitude da IA). Proteção/vassalagem exigem todas as condições de influência e relação atuais e assumem os compromissos correspondentes. Nenhum acordo bilateral ou pagamento é executado automaticamente pelo humano; declarações de guerra unilaterais continuam possíveis. Propostas duram 5 turnos (incluindo o turno de envio), até 3 simultâneas, no máximo uma nova por turno e intervalo de 12 turnos por proponente. Mudanças de estado invalidam propostas; tesouro e requisitos são reavaliados antes de aceitar. Recusar não impõe punição adicional. Crônicas e avisos registram o andamento; save 4 preserva caixa e intervalos. O piloto automatizado aceita paz, fronteiras e presentes e recusa ajuda/vínculos, apenas em simulações explicitamente ativadas.
+
+## Revisão 0.39.17
+
+A fundação sugere nomes próprios de cada civilização, sem impedir nomes personalizados. Produções exibem custos, atributos, efeitos e requisitos; a aba Caravanas esclarece que elas são despachadas em **Economia → Despachar**, após Comércio e Mercado. A visão urbana representa os tiles territoriais reais, suas posições, terrenos, melhorias, estradas, rendimentos e espaços vazios. No Status Geral, passe o mouse pelos recursos para decompor a geração por cidade e, no Ouro, também a manutenção. Atividades agora nasce com Autoabrir ligado e reaparece enquanto restar uma pendência no turno. Avisos de pesquisa concluída detalham os itens desbloqueados. O equilíbrio não foi alterado nesta versão: ele será revisto depois que o conteúdo mínimo da partida estiver completo.

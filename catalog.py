@@ -44,3 +44,54 @@ def esta_obsoleto(tipo, nome, jogador):
     if not tecnologia or not substituto:
         return False
     return jogador.possui_tecnologia(tecnologia)
+
+
+def descricao_modificadores(dados):
+    partes=[]
+    for m in dados.get('modificadores',[]):
+        valor=m.get('valor',0); op=m.get('operacao','somar')
+        atributo=m.get('atributo','').replace('_por_turno','/t').replace('_',' ')
+        atributo={'ciencia/t':'ciência/t','fe/t':'fé/t','producao/t':'produção/t'}.get(atributo,atributo)
+        prefixo='×' if op=='multiplicar' else '-' if op=='subtrair' else '+' if valor>=0 else ''
+        partes.append(f'{prefixo}{valor:g}{"%" if op=="percentual" else ""} {atributo}')
+    return '; '.join(partes)
+
+
+def descrever(tipo,nome):
+    """Descrição derivada das definições mecânicas (valores-base)."""
+    from data import POLITICAS,GOVERNOS
+    tipos={'construção':'construcao','política':'politica','pesquisa':'tecnologia'}
+    tipo=tipos.get(tipo,tipo)
+    if tipo=='comércio' and nome=='Caravanas':
+        return 'Comércio + Mercado; Economia → Despachar; 10 ouro, trajeto terrestre até 18 passos; renda após chegada.'
+    dados={'politica':POLITICAS,'governo':GOVERNOS}.get(tipo,CATALOGOS.get(tipo,{})).get(nome,{})
+    if not dados: return ''
+    if tipo=='unidade':
+        partes=[f'F {dados["forca"]} / D {dados["defesa"]} · PV {dados["vida_max"]} · Mov {dados["movimento"]} · Alc {dados["alcance"]}',f'{dados["custo_producao"]} produção']
+        papeis={'Colono':'funda cidade; requer 2 habitantes e consome 1','Trabalhador':'constrói 3 melhorias; pode automatizar (A)','Batedor':'exploração terrestre','Galé':'navegação costeira, pesca e transporte de 1 unidade','Arqueiro':'ataque à distância','Lanceiro':'combate terrestre','Guerreiro':'combate terrestre; modernizável após Metalurgia'}
+        if nome in papeis: partes.append(papeis[nome])
+        if dados.get('manutencao_ouro'): partes.append(f'manutenção {dados["manutencao_ouro"]} ouro/t')
+        return ' | '.join(partes)
+    if tipo=='construcao':
+        especiais={'Monumento':'+2 cultura/t','Templo':'+1 cultura/t; funda/difunde religião','Biblioteca':'+1 cultura/t','Praça Pública':'+1 cultura/t','Mercado':'despacha caravanas em Economia','Muralha':'+40 resistência e +5 defesa urbana'}
+        return ' | '.join(x for x in (f'{dados["custo_producao"]} produção',descricao_modificadores(dados),especiais.get(nome,''),f'manutenção {dados["manutencao_ouro"]} ouro/t' if dados.get('manutencao_ouro') else '') if x)
+    if tipo=='melhoria':
+        efeito=dados.get('modificadores',{})
+        return ' | '.join(x for x in (dados.get('descricao',''),descricao_modificadores(dados) if isinstance(efeito,list) else '',f'{dados["custo_ouro"]} ouro' if dados.get('custo_ouro') else '') if x) or 'Melhoria territorial; rendimento depende do terreno e recurso local.'
+    if tipo in ('politica','governo'):
+        return dados.get('efeito','')+(f' | {dados["vagas"]} vagas de políticas' if tipo=='governo' else '')
+    if tipo=='tecnologia':
+        return ' | '.join(x for x in (f'{dados["custo_ciencia"]} ciência',descricao_modificadores(dados)) if x)
+    return ''
+
+
+def nomes_cidade(civilizacao,cidades,quantidade=8):
+    from data import CIVILIZACOES
+    usados={c.nome.casefold() for c in cidades}
+    nomes=[n for n in CIVILIZACOES.get(civilizacao,{}).get('cidades',[]) if n.casefold() not in usados]
+    i=1
+    while len(nomes)<quantidade:
+        n=f'{civilizacao} {i}'
+        if n.casefold() not in usados and n not in nomes: nomes.append(n)
+        i+=1
+    return nomes[:quantidade]

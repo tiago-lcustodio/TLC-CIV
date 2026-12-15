@@ -8,6 +8,20 @@ import city_management_ui
 import city_view
 import city_art
 
+RECURSOS_STATUS={'alimento':'Alimento','producao':'Produção','ouro':'Ouro',
+                 'ciencia':'Ciência','fe':'Fé','lealdade':'Lealdade'}
+
+def origem_recurso(jogo,jogador,recurso):
+    """Resumo verificável da origem local e dos ajustes globais do indicador."""
+    partes=[]
+    for cidade in jogador.cidades:
+        valor=jogo.rendimentos_cidade(cidade).get(recurso,0)
+        partes.append(f'{cidade.nome}: {valor:+d}/t')
+    if recurso=='ouro':
+        partes.append(f'Manutenção: -{jogo.custo_manutencao_jogador(jogador)}/t')
+        partes.append('Rotas e acordos já integram a taxa líquida quando ativos')
+    return f'{RECURSOS_STATUS.get(recurso,recurso)} — '+(' • '.join(partes) if partes else 'nenhuma cidade')
+
 
 def abrir(jogo,tema):
     jogo.modal='status_geral' if tema=='status' else 'militar'
@@ -15,6 +29,7 @@ def abrir(jogo,tema):
     jogo.dash_aba='resumo' if tema=='status' else 'todas'
     jogo.dash_pagina=0
     jogo.dash_acoes=[]
+    jogo.dash_dicas=[]
 
 
 def filtro_unidades(j,aba):
@@ -33,15 +48,26 @@ def desenhar(jogo,tema):
     r=pygame.Rect((jogo.largura_tela-w)//2,(jogo.altura_tela-h)//2,w,h)
     cor=ui.painel(jogo,r,tema)
     jogo.dash_acoes=[]
+    jogo.dash_dicas=[]
     x=r.x+18; util=w-36
     def txt(t,y,fonte=None,cor=ui.TEXTO): ui.texto(jogo,t,x,y,util,fonte,cor)
     def botao(rect,t,acao,valor=None,ativo=True,destaque=False):
         ui.botao(jogo,rect,t,ativo,destaque,tema)
         if ativo: jogo.dash_acoes.append((rect,acao,valor))
     def cards(itens,y,colunas):
-        for rect,(rotulo,valor,detalhe,icone) in zip(ui.grade(pygame.Rect(x,y,util,0),len(itens),colunas,78),itens):
+        for rect,item in zip(ui.grade(pygame.Rect(x,y,util,0),len(itens),colunas,78),itens):
+            rotulo,valor,detalhe,icone=item[:4]
             ui.indicador(jogo,rect,rotulo,valor,detalhe,icone,tema)
+            if len(item)>4 and item[4]: jogo.dash_dicas.append((rect,item[4]))
         return y+((len(itens)+colunas-1)//colunas)*86
+    def dica_hover():
+        pos=pygame.mouse.get_pos()
+        for rect,texto in jogo.dash_dicas:
+            if not rect.collidepoint(pos): continue
+            caixa=pygame.Rect(x,r.bottom-92,util,44)
+            ui.cartao(jogo,caixa,cor)
+            jogo.desenhar_texto_quebrado(texto,jogo.fonte_pequena,ui.TEXTO,caixa.x+9,caixa.y+6,caixa.width-18,2,caixa.bottom-4)
+            break
     def paginar(total,cap):
         jogo.dash_pagina,ultima,faixa=ui.pagina(total,cap,jogo.dash_pagina)
         y=r.bottom-42
@@ -68,13 +94,13 @@ def desenhar(jogo,tema):
             estoque=jogo.totais_civilizacao(j); taxa=jogo.taxas_civilizacao(j)
             itens=[('Cidades',str(len(j.cidades)),f'Capital: {cap.nome if cap else "—"}',None),
                    ('População',str(sum(c.populacao for c in j.cidades)),f'{len(j.unidades)} unidade(s)',None),
-                   ('Alimento',str(estoque['alimento']),f'{taxa["alimento"]:+d}/turno','alimento'),
-                   ('Produção',f'{taxa["producao"]:+d}/t','Capacidade, não estoque','producao'),
-                   ('Ouro',str(estoque['ouro']),f'{taxa["ouro"]:+d}/t líquido','ouro'),
-                   ('Ciência',str(estoque['ciencia']),f'{taxa["ciencia"]:+d}/turno','ciencia'),
-                   ('Fé',str(estoque['fe']),f'{taxa["fe"]:+d}/turno','fe'),
-                   ('Lealdade',str(estoque['lealdade']),f'{taxa["lealdade"]:+d}/turno','lealdade'),
-                   ('Felicidade',f'{jogo.felicidade_media(j):.1f}','Média local','felicidade')]
+                   ('Alimento',str(estoque['alimento']),f'{taxa["alimento"]:+d}/turno','alimento',origem_recurso(jogo,j,'alimento')),
+                   ('Produção',f'{taxa["producao"]:+d}/t','Capacidade, não estoque','producao',origem_recurso(jogo,j,'producao')),
+                   ('Ouro',str(estoque['ouro']),f'{taxa["ouro"]:+d}/t líquido','ouro',origem_recurso(jogo,j,'ouro')),
+                   ('Ciência',str(estoque['ciencia']),f'{taxa["ciencia"]:+d}/turno','ciencia',origem_recurso(jogo,j,'ciencia')),
+                   ('Fé',str(estoque['fe']),f'{taxa["fe"]:+d}/turno','fe',origem_recurso(jogo,j,'fe')),
+                   ('Lealdade',str(estoque['lealdade']),f'{taxa["lealdade"]:+d}/turno','lealdade',origem_recurso(jogo,j,'lealdade')),
+                   ('Felicidade',f'{jogo.felicidade_media(j):.1f}','Média local','felicidade','Média das cidades: '+ ' • '.join(f'{c.nome}: {c.felicidade}' for c in j.cidades))]
             colunas=3 if w<760 else 5
             # Paginação dos cartões também em janelas menores.
             capcards=max(colunas,((r.bottom-86-y)//86)*colunas)
@@ -83,6 +109,7 @@ def desenhar(jogo,tema):
             if y+40<r.bottom-48:
                 txt(f'Pesquisa: {j.tecnologia_em_pesquisa or "nenhuma"} | Investido: {j.ciencia_investida} | Manutenção: {jogo.custo_manutencao_jogador(j)}/t',y,cor=ui.SUAVE)
                 txt(f'Governo: {j.governo} | Seed: {jogo.mundo.seed}',y+20,cor=ui.SUAVE)
+            dica_hover()
             return
         if jogo.dash_aba=='unidades':
             from collections import Counter

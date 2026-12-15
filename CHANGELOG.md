@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.39.17 — clareza urbana e retorno da terceira campanha
+
+- Sugestões de nomes de cidade por civilização na fundação, mantendo edição livre e validações existentes.
+- Catálogo de produção com descrição de atributos, características, efeitos, custos e requisitos de unidades e edifícios.
+- Visão urbana baseada nos tiles territoriais reais: posição, terreno, melhoria, estrada, rendimento combinado e identificação dos espaços vazios.
+- Status Geral decompõe por cidade, ao passar o mouse, a origem de Alimento, Produção, Ouro, Ciência, Fé, Lealdade e Felicidade; Ouro também explicita manutenção.
+- Autoabrir das Atividades ligado por padrão e reabertura enquanto houver pendências no turno. Conclusões de tecnologia apresentam os desbloqueios com detalhes.
+- Produção e Economia explicam que Caravana não é unidade produzível: Comércio + Mercado habilitam o despacho da rota. Sem mudança de balanceamento nesta revisão.
+- Suíte: 288 testes, 274 passaram, 14 pulados por ausência de Pygame.
+
 ## 0.39.16 — iniciativas diplomáticas da IA
 
 - Caixa de propostas recebidas no painel Diplomacia, com examinar/aceitar/recusar/decidir depois, avisos, Pendências e crônicas.

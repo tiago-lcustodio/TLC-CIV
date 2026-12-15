@@ -4,6 +4,12 @@ import city_view as modelo
 import city_art
 import panel_ui as ui
 
+CORES_TERRENO={'Grama':(83,132,77),'Deserto':(188,151,82),'Neve':(196,211,218),
+               'Montanha':(105,105,110),'Água Rasa':(57,122,157),'Água Profunda':(35,72,125),
+               'Desconhecido':(75,75,78)}
+SIGLAS={'Fazenda':'F','Mina':'M','Serraria':'S','Posto Comercial':'PC','Pastagem':'P'}
+RECURSOS={'alimento':'A','producao':'P','ouro':'O','ciencia':'C','fe':'F'}
+
 ABAS=(('edificios','Edifícios'),('territorio','Território'),('guarnicao','Guarnição'))
 
 def abrir(jogo):
@@ -18,9 +24,11 @@ def linhas(v,aba):
     if aba=='edificios':
         return [('construcao',nome,nome) for nome in v.edificios]
     if aba=='territorio':
-        itens=[('melhoria',nome,f'{nome} × {n}') for nome,n in v.melhorias]
-        if v.estradas: itens.append(('melhoria','Estrada',f'Estrada: {v.estradas} tiles'))
-        return itens
+        return [('melhoria',t.melhoria or 'Vazio',
+                 f'({t.x},{t.y}) {t.terreno} • {t.melhoria or "vazio"}'+
+                 (' • estrada' if t.estrada else '')+' • '+
+                 (' '.join(f'{RECURSOS[k]}{q:+d}' for k,q in t.rendimentos) or 'sem rendimento'))
+                for t in v.tiles]
     return [('unidade',nome,f'{nome} × {n}'+(' • fortificada' if fort else ' • não fortificada'))
             for nome,fort,n in v.guarnicao]
 
@@ -50,13 +58,25 @@ def desenhar(jogo):
     esquerda=(util*56)//100; direita=util-esquerda-12
     quadro=pygame.Rect(x,y,esquerda,r.bottom-y-44)
     ui.cartao(jogo,quadro)
-    aw=min(quadro.width-16,480); ah=int(aw*280/480)
-    lim=quadro.height-65
-    if ah>lim: ah=max(1,lim); aw=max(1,int(ah*480/280))
-    pos=(quadro.centerx-aw//2,quadro.y+8)
-    jogo.tela.blit(city_art.panorama(v,(aw,ah)),pos)
-    ui.texto(jogo,'Vista esquemática — não representa cada tile.',quadro.x+8,quadro.bottom-48,quadro.width-16,cor=ui.SUAVE)
-    ui.texto(jogo,'O porte e a muralha variam apenas visualmente.',quadro.x+8,quadro.bottom-27,quadro.width-16,cor=ui.SUAVE)
+    area=pygame.Rect(quadro.x+8,quadro.y+8,quadro.width-16,quadro.height-67)
+    if v.tiles:
+        minx=min(t.x for t in v.tiles); maxx=max(t.x for t in v.tiles)
+        miny=min(t.y for t in v.tiles); maxy=max(t.y for t in v.tiles)
+        tam=max(24,min(62,area.width//max(1,maxx-minx+1),area.height//max(1,maxy-miny+1)))
+        ox=area.centerx-((maxx-minx+1)*tam)//2; oy=area.centery-((maxy-miny+1)*tam)//2
+        for t in v.tiles:
+            tr=pygame.Rect(ox+(t.x-minx)*tam,oy+(t.y-miny)*tam,tam-3,tam-3)
+            pygame.draw.rect(jogo.tela,CORES_TERRENO.get(t.terreno,CORES_TERRENO['Desconhecido']),tr,border_radius=5)
+            pygame.draw.rect(jogo.tela,ui.OURO if t.central else (35,38,42),tr,3 if t.central else 1,border_radius=5)
+            if t.melhoria:
+                s=jogo.fonte_negrito.render(SIGLAS.get(t.melhoria,t.melhoria[:2].upper()),True,(250,250,245))
+                jogo.tela.blit(s,s.get_rect(center=(tr.centerx,tr.centery-5)))
+            if t.estrada: pygame.draw.line(jogo.tela,(196,151,86),(tr.left+4,tr.bottom-7),(tr.right-4,tr.top+7),3)
+            rend=' '.join(f'{RECURSOS[k]}{q:+d}' for k,q in t.rendimentos)
+            if rend:
+                s=jogo.fonte_pequena.render(rend,True,(245,245,235)); jogo.tela.blit(s,s.get_rect(midbottom=(tr.centerx,tr.bottom-2)))
+    ui.texto(jogo,'Tiles reais: borda dourada = centro; F/M/S/P = melhoria; diagonal = estrada.',quadro.x+8,quadro.bottom-48,quadro.width-16,cor=ui.SUAVE)
+    ui.texto(jogo,'O rendimento exibido combina terreno e melhoria; tiles sem letra estão vazios.',quadro.x+8,quadro.bottom-27,quadro.width-16,cor=ui.SUAVE)
     rx=quadro.right+12
     for i,(aba,rot) in enumerate(ABAS):
         bw=direita//3

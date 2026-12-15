@@ -42,7 +42,7 @@ def desenhar(jogo):
     registros=[]
     if jogo.trade_aba=='criar':
         registros=list(trade.candidatos(jogo,j))
-        vazio='Requer Comércio, Mercado e trajeto terrestre explorado.'
+        vazio='Caravana não é construída: pesquise Comércio, construa Mercado e despache por 10 ouro.'
     else:
         cache={}
         for dono,r in trade.relacionadas(jogo,j):

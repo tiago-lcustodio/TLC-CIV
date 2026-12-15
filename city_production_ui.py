@@ -4,6 +4,9 @@ from data import UNIDADES, CONSTRUCOES
 from requirements import MotorRequisitos
 from economy import estimar_turnos
 import visual
+from catalog import descrever
+import trade_ui
+import panel_ui as ui
 
 
 def abrir(jogo):
@@ -16,11 +19,12 @@ def abrir(jogo):
 def desenhar(jogo,cidade,caixa,x,y,taxa):
     largura=max(1,min(280,caixa.width//2-45))
     jogo.producao_acoes=[]
+    jogo._producao_hover=''
     categoria=getattr(jogo,'producao_categoria','unidade')
     catalogo=UNIDADES if categoria=='unidade' else CONSTRUCOES
     nomes=[n for n,d in catalogo.items() if not d.get('somente_barbaros')]
-    for i,(cat,rotulo) in enumerate([('unidade','Unidades'),('construcao','Edifícios')]):
-        rect=pygame.Rect(x+i*(largura//2),y,largura//2-3,27)
+    for i,(cat,rotulo) in enumerate([('unidade','Unidades'),('construcao','Edifícios'),('caravana','Caravanas')]):
+        rect=pygame.Rect(x+i*(largura//3),y,largura//3-3,27)
         jogo.botao(rect,rotulo,True,(86,105,126) if cat==categoria else None)
         jogo.producao_acoes.append((rect,'categoria',cat))
     # Espaço inferior reservado aos controles e ao motivo de bloqueio.
@@ -29,7 +33,7 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
         jogo.botao(rect,'Cancelar / pausar produção',True)
         jogo.producao_acoes.append((rect,'pausar',None))
         y+=34
-    linhas=max(0,(caixa.bottom-y-100)//34)
+    linhas=max(0,(caixa.bottom-y-122)//46)
     if linhas==0:
         return
     ultima=max(0,(len(nomes)-1)//linhas)
@@ -43,9 +47,12 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
         ativa=(categoria,nome)==(cidade.producao_tipo,cidade.producao_nome)
         prefixo='Retomar ' if investido else ''
         label=f'{nome} — atual' if ativa else f'{prefixo}{nome} — {eta}t' if ok and eta is not None else f'{nome} — sem produção' if ok else f'{nome} — bloqueado'
-        rect=pygame.Rect(x,y+32+i*34,largura,30)
+        rect=pygame.Rect(x,y+32+i*46,largura,28)
         visual.botao_item(jogo,rect,label,ok,categoria,nome)
         jogo.producao_acoes.append((rect,'item',(categoria,nome,ok,motivo)))
+        ui.texto(jogo,descrever(categoria,nome),x+4,rect.bottom+2,largura-8,cor=ui.SUAVE)
+        if rect.collidepoint(pygame.mouse.get_pos()):
+            jogo._producao_hover=descrever(categoria,nome)
     by=caixa.bottom-62
     for dx,label,passo,ativo in [(0,'<',-1,pagina>0),(largura-35,'>',1,pagina<ultima)]:
         rect=pygame.Rect(x+dx,by,35,25)
@@ -54,6 +61,10 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
             jogo.producao_acoes.append((rect,'pagina',passo))
     surf=jogo.fonte_pequena.render(f'{pagina+1}/{ultima+1}',True,(225,225,225))
     jogo.tela.blit(surf,surf.get_rect(center=(x+largura//2,by+12)))
+    if jogo._producao_hover:
+        tip=pygame.Rect(x,caixa.bottom-108,largura,45)
+        ui.cartao(jogo,tip)
+        jogo.desenhar_texto_quebrado(jogo._producao_hover,jogo.fonte_pequena,ui.TEXTO,tip.x+5,tip.y+3,tip.width-10,0,tip.bottom-2)
     jogo.desenhar_texto_quebrado(getattr(jogo,'producao_mensagem',''),jogo.fonte_pequena,
                                (240,210,150),x,caixa.bottom-33,largura,0,caixa.bottom-5)
 
@@ -74,6 +85,8 @@ def tratar_evento(jogo,e):
         if not rect.collidepoint(e.pos):
             continue
         if acao=='categoria':
+            if valor=='caravana':
+                jogo.modal='economia'; trade_ui.abrir(jogo); jogo.trade_aba='criar'; return
             jogo.producao_categoria=valor
             jogo.producao_pagina=0
             jogo.producao_mensagem=''

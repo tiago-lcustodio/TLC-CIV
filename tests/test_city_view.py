@@ -19,7 +19,10 @@ class TestVistaCidade(unittest.TestCase):
         self.g=SimpleNamespace(turno=8,jogador_humano=self.j,
             jogador_por_id=lambda id:self.j if id==self.j.id else None,
             mundo=SimpleNamespace(melhoria_em=lambda x,y:'Fazenda' if (x,y)==(1,2) else None,
-                                  tem_estrada=lambda x,y:(x,y)==(2,1)))
+                                  tem_estrada=lambda x,y:(x,y)==(2,1),
+                                  terreno=lambda x,y:'Grama', variante_em=lambda x,y:None,
+                                  rendimentos_base_tile=lambda x,y:{'alimento':1},
+                                  bonus_melhoria_tile=lambda x,y:({'alimento':2},['Fazenda'])))
 
     def test_porte_monotonico_e_limites(self):
         self.assertEqual([v.porte(p) for p in (1,2,3,5,6,9,10,50)],[0,0,1,1,2,2,3,3])
@@ -52,6 +55,9 @@ class TestVistaCidade(unittest.TestCase):
         d=v.descrever(self.g,self.c)
         self.assertEqual(d.melhorias,(('Fazenda',1),))
         self.assertEqual(d.estradas,1)
+        self.assertEqual([(t.x,t.y,t.melhoria,t.estrada) for t in d.tiles],
+                         [(1,1,'',False),(2,1,'',True),(1,2,'Fazenda',False)])
+        self.assertEqual(dict(d.tiles[-1].rendimentos)['alimento'],3)
 
     def test_guarnicao_propria_no_centro(self):
         self.u.fortificada=True
