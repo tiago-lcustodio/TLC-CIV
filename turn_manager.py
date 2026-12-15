@@ -10,6 +10,7 @@ import policy
 import government
 import religion
 import victory
+import movement
 
 
 def sequencia_proximo_turno(self):
@@ -126,7 +127,7 @@ def sequencia_proximo_turno(self):
     self.calendario.avancar()
     unidades_humanas=list(self.jogador_humano.unidades)
     for indice,u in enumerate(unidades_humanas,1):
-        u.novo_turno()
+        u.novo_turno(preservar_rota=True)
         if indice % 12 == 0:
             yield
     self.eventos.emitir(ON_TURN_START,self.turno,ano=self.calendario.ano)
@@ -146,5 +147,14 @@ def sequencia_proximo_turno(self):
     religion.processar_cpu(self)
     yield
 
+    self.status_processamento_turno='Continuando ordens de deslocamento...'
+    for u in list(self.jogador_humano.unidades):
+        if not u.rota: continue
+        texto=movement.avancar(self,u)
+        if not u.rota:
+            self.adicionar_notificacao(f'{u.tipo}: {texto}' if texto.startswith('Rota') else texto)
+        self.atualizar_visibilidade_jogador(self.jogador_humano)
+        yield
+    self.verificar_primeiros_contatos()
     self.status_processamento_turno='Turno concluído.'
     yield

@@ -88,6 +88,9 @@ def serializar_jogo(jogo):
         unidades.append({
             'id': u.id, 'tipo': u.tipo, 'x': u.x, 'y': u.y, 'dono_id': u.dono_id,
             'movimento': u.movimento, 'fortificada': u.fortificada,
+            'rota': [list(p) for p in u.rota] if u.dono_id==jogo.jogador_humano.id else [],
+            'fortificar_ao_chegar': bool(u.fortificar_ao_chegar and u.rota and u.dono_id==jogo.jogador_humano.id),
+            'aguardando': u.aguardando,
             'melhorias_construidas': u.melhorias_construidas,
             'embarcada_em_id': u.embarcada_em.id if u.embarcada_em else None,
             'carga_ids': [x.id for x in u.carga],
@@ -120,7 +123,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.39.2',
+        'game_version': '0.39.3',
         'configuracao': jogo.configuracao,
         'resultado_partida': getattr(jogo,'resultado_partida',None),
         'turno': jogo.turno,

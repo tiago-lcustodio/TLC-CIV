@@ -40,6 +40,7 @@ import victory_ui
 import barbaros
 import activities
 import activities_ui
+import movement
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -154,6 +155,7 @@ class Jogo:
             self.centralizar_camera(u.x, u.y)
         self.atualizar_visibilidade_todos()
         self.verificar_primeiros_contatos()
+        self.selecionar_proxima_unidade(preservar_mensagem=True)
 
     # ---------- jogadores / setup ----------
     def _escolher_lider_civilizacao(self, civilizacao):
@@ -528,6 +530,9 @@ class Jogo:
             tid=ud.get('embarcada_em_id')
             u.embarcada_em=unidades_por_id.get(tid) if tid else None
             u.carga=[unidades_por_id[x] for x in ud.get('carga_ids',[]) if x in unidades_por_id]
+            if u.dono_id==self.jogador_humano.id:
+                movement.carregar_rota(self.mundo,u,ud.get('rota',[]),ud.get('fortificar_ao_chegar',False))
+                u.aguardando=bool(ud.get('aguardando',False)) and not u.rota and u.movimento<=0 and not u.esta_embarcada
 
         for ad in dados.get('acampamentos_barbaros',[]):
             a=AcampamentoBarbaro(ad['x'],ad['y'],ad.get('dono_id',self.jogador_barbaro.id if self.jogador_barbaro else -1),ad.get('id'),
@@ -549,6 +554,8 @@ class Jogo:
             self.centralizar_camera(self.jogador_humano.cidades[0].x,self.jogador_humano.cidades[0].y)
         if self.resultado_partida:
             self.modal='resultado'; victory_ui.abrir(self)
+        else: self.selecionar_proxima_unidade(preservar_mensagem=True)
+        self._ativ_cache_ate=0
 
     # ---------- layout ----------
     def _atualizar_layout(self):
@@ -558,6 +565,9 @@ class Jogo:
         self.rect_menu_ajuda = pygame.Rect(88, 1, 72, 26)
         self.rect_classificacao = pygame.Rect(166, 1, 124, 26)
         self.rect_atividades = pygame.Rect(296, 1, 164, 26)
+        self.rect_proxima_unidade = pygame.Rect(466, 1, 158, 26)
+        self.rect_aguardar_unidade = pygame.Rect(630, 1, 104, 26)
+        self.rect_cancelar_rota = pygame.Rect(740, 1, 126, 26)
         self.rect_novo = pygame.Rect(10, ALTURA_BARRA_MENU, 155, 30)
         self.rect_salvar = pygame.Rect(10, ALTURA_BARRA_MENU + 30, 155, 30)
         self.rect_carregar = pygame.Rect(10, ALTURA_BARRA_MENU + 60, 155, 30)
@@ -651,6 +661,33 @@ class Jogo:
             unidade.selecionada = True
             carga = f' | Carga {len(unidade.carga)}/{unidade.capacidade_transporte}' if unidade.capacidade_transporte else ''
             self.mensagem = f'{unidade.tipo} selecionado.{carga}'
+
+    def selecionar_proxima_unidade(self,atual=None,preservar_mensagem=False):
+        mensagem=self.mensagem
+        u=movement.proxima(self.jogador_humano,atual)
+        self.selecionar_unidade(u)
+        if u: self.centralizar_camera(u.x,u.y)
+        else: self.mensagem='Nenhuma unidade aguardando ordens neste turno.'
+        if preservar_mensagem: self.mensagem=mensagem
+        return u
+
+    def apos_acao_unidade(self,anterior):
+        if anterior is None or anterior.dono_id!=self.jogador_humano.id or self.modal: return
+        atual=self.unidade_selecionada
+        if atual is not None and atual is not anterior and movement.disponivel(atual): return
+        if anterior not in self.jogador_humano.unidades or not movement.disponivel(anterior):
+            self.selecionar_proxima_unidade(anterior,preservar_mensagem=True)
+
+    def aguardar_unidade(self):
+        u=self.unidade_selecionada
+        if u and u.dono_id==self.jogador_humano.id and u.movimento>0 and u.aguardar():
+            self.mensagem=f'{u.tipo}: aguardando até o próximo turno.'
+            self.apos_acao_unidade(u)
+
+    def cancelar_rota_selecionada(self):
+        u=self.unidade_selecionada
+        if u and u.dono_id==self.jogador_humano.id and u.rota:
+            u.cancelar_rota(); self.mensagem=f'{u.tipo}: rota cancelada.'
 
     # ---------- capital / estradas ----------
     def definir_capital(self, jogador, cidade):
@@ -951,24 +988,17 @@ class Jogo:
     def ordenar_movimento(self, destino):
         u = self.unidade_selecionada
         if not u or u.dono_id != 0: return
-        if u.movimento <= 0:
-            u.cancelar_rota(); self.mensagem = 'Movimento esgotado. Passe o turno antes de dar nova ordem.'; return
-
         terreno_destino = self.mundo.terreno(*destino)
         if u.capacidade_transporte > 0 and u.carga and self.mundo.passavel(*destino):
             self.tentar_desembarcar(u, destino)
             return
 
-        if self.ordenar_movimento_unidade(u, destino):
+        ok,self.mensagem=movement.ordenar(self,u,destino)
+        if ok:
             self.atualizar_visibilidade_jogador(self.jogador_humano)
             self.verificar_primeiros_contatos()
-            mov = f'{u.movimento:.1f}'.rstrip('0').rstrip('.')
-            self.mensagem = f'{u.tipo} moveu-se. Movimento: {mov}/{u.movimento_max}.'
-        else:
-            if u.tipo == 'Galé' and terreno_destino == 'Água Profunda':
-                self.mensagem = 'Galé só pode navegar em Água Rasa.'
-            else:
-                self.mensagem = 'Destino inválido para esta unidade.'
+        elif u.tipo=='Galé' and terreno_destino=='Água Profunda':
+            self.mensagem='Galé só pode navegar em Água Rasa.'
 
     def mover_unidade_aleatoria(self, unidade):
         candidatos = []
@@ -1050,12 +1080,7 @@ class Jogo:
             _,self.mensagem=siege.executar(self,u,cidade); return
         if u.dominio != 'terra':
             self.mensagem = 'Unidades navais não podem entrar em uma cidade terrestre.'; return
-        if u.movimento <= 0:
-            self.mensagem = 'Movimento esgotado. Passe o turno.'; return
-        if self.ordenar_movimento_unidade(u,(cidade.x,cidade.y)) and (u.x,u.y)==(cidade.x,cidade.y):
-            u.fortificar(); self.mensagem=f'{u.tipo} fortificado em {cidade.nome}.'
-        else:
-            self.mensagem='A unidade não alcançou a cidade neste turno.'
+        _,self.mensagem=movement.ordenar(self,u,(cidade.x,cidade.y),fortificar=True)
         self.atualizar_visibilidade_jogador(self.jogador_humano)
         self.verificar_primeiros_contatos()
 
@@ -1254,6 +1279,7 @@ class Jogo:
             self.modal='resultado'; victory_ui.abrir(self)
             self.mensagem='Partida encerrada.'
             return
+        self.selecionar_proxima_unidade(preservar_mensagem=True)
         if self.modal is None:
             self._abrir_proxima_saudacao()
         if self.modal is None:
@@ -1323,6 +1349,12 @@ class Jogo:
             qtd=self._ativ_cache_qtd
             self.botao(self.rect_atividades,f'Atividades ({qtd})',True,(94,77,48) if qtd else None)
         else: self.botao(self.rect_atividades,'Atividades',False)
+        livre=not self.processando_turno and self.resultado_partida is None
+        u=self.unidade_selecionada
+        proprio=u is not None and u.dono_id==self.jogador_humano.id and not u.esta_embarcada
+        self.botao(self.rect_proxima_unidade,'Próxima unidade (Tab)',livre and any(movement.disponivel(v) for v in self.jogador_humano.unidades))
+        self.botao(self.rect_aguardar_unidade,'Aguardar (G)',livre and proprio and u.movimento>0)
+        self.botao(self.rect_cancelar_rota,'Cancelar rota (X)',livre and proprio and bool(u.rota))
 
         # Linha 2: status, turno/ano e recursos gerais.
         pygame.draw.rect(self.tela,(39,43,49),(0,ALTURA_BARRA_MENU,self.largura_tela,ALTURA_BARRA_STATUS))
@@ -1331,6 +1363,8 @@ class Jogo:
             mov=f'{u.movimento:.1f}'.rstrip('0').rstrip('.')
             status=f'{u.tipo} | Mov {mov}/{u.movimento_max} | PV {u.vida}/{u.vida_max}'
             if u.fortificada: status+=' | Defesa'
+            elif u.aguardando: status+=' | Aguardando'
+            elif u.rota: status+=f' | Rota: {len(u.rota)}'
             if u.capacidade_transporte: status+=f' | Carga {len(u.carga)}/{u.capacidade_transporte}'
         else:
             status=f'{self.jogador_humano.civilizacao}'
@@ -1509,7 +1543,17 @@ class Jogo:
                             mi=MELHORIAS.get(mel,{}).get('icone','•')
                             ms=self.fonte_icone.render(mi,True,(35,25,15)); self.tela.blit(ms,(sx+2,sy+TAMANHO_TILE-ms.get_height()+2))
         self.desenhar_infraestrutura()
-        self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades(); self.tela.set_clip(None)
+        self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades()
+        u=self.unidade_selecionada
+        if u and u.dono_id==j.id and u.rota:
+            origem=(u.x,u.y)
+            for p in u.rota:
+                if p not in j.explorado: break
+                ax,ay=self.tile_para_tela(*origem); bx,by=self.tile_para_tela(*p)
+                pygame.draw.line(self.tela,(255,221,95),(ax+TAMANHO_TILE//2,ay+TAMANHO_TILE//2),(bx+TAMANHO_TILE//2,by+TAMANHO_TILE//2),2)
+                pygame.draw.circle(self.tela,(255,221,95),(bx+TAMANHO_TILE//2,by+TAMANHO_TILE//2),3)
+                origem=p
+        self.tela.set_clip(None)
 
     def desenhar_acampamentos_barbaros(self):
         vis=self.jogador_humano.visivel
@@ -1924,6 +1968,16 @@ class Jogo:
             return
         x, y = tile
         if (x, y) not in self.jogador_humano.visivel:
+            # Destinos explorados são permitidos, sem atacar entidades fora da visão.
+            if botao==3 and (x,y) in self.jogador_humano.explorado:
+                u=self.unidade_selecionada
+                if u and u.dono_id==self.jogador_humano.id:
+                    if u.capacidade_transporte and u.carga and self.mundo.passavel(x,y):
+                        self.mensagem='Desembarque exige destino visível.'; return
+                    _,self.mensagem=movement.ordenar(self,u,(x,y))
+                    self.atualizar_visibilidade_jogador(self.jogador_humano)
+                    self.verificar_primeiros_contatos()
+                    return
             self.mensagem = 'Esse quadrado não está visível.'
             return
 
@@ -2121,24 +2175,46 @@ class Jogo:
                     if acao in ('novo','sair'): return acao
                     continue
                 if self.modal=='classificacao': victory_ui.tratar_evento(self,e); continue
-                if self.modal: self.tratar_evento_modal(e); continue
+                if self.modal:
+                    anterior=self.unidade_selecionada
+                    estado=(anterior.movimento,anterior.fortificada,tuple(anterior.rota)) if anterior else None
+                    self.tratar_evento_modal(e)
+                    if anterior and (anterior not in self.jogador_humano.unidades or estado!=(anterior.movimento,anterior.fortificada,tuple(anterior.rota))):
+                        self.apos_acao_unidade(anterior)
+                    continue
                 if e.type==pygame.MOUSEWHEEL: self.offset_y-=e.y*self.velocidade_scroll; self.limitar_camera()
                 elif e.type==pygame.KEYDOWN:
                     if e.key==pygame.K_ESCAPE:
                         self.menu_aberto=None; self.selecionar_unidade(None)
                     elif e.key==pygame.K_SPACE:
                         self.proximo_turno()
-                    elif e.key==pygame.K_b and self.pode_fundar():
-                        self.fundar_cidade()
+                    elif e.key==pygame.K_TAB:
+                        self.selecionar_proxima_unidade(self.unidade_selecionada)
+                    elif e.key==pygame.K_g:
+                        self.aguardar_unidade()
+                    elif e.key==pygame.K_x:
+                        self.cancelar_rota_selecionada()
+                    elif e.key==pygame.K_b:
+                        u=self.unidade_selecionada
+                        if self.pode_fundar(): self.fundar_cidade()
+                        elif u and u.dono_id==self.jogador_humano.id and u.tipo in ('Trabalhador','Galé') and not u.esta_embarcada:
+                            territory_ui.abrir(self)
                     elif e.key==pygame.K_f:
                         u=self.unidade_selecionada
                         if u and u.dono_id==self.jogador_humano.id and not u.esta_embarcada and u.movimento>0:
                             u.fortificar()
                             self.mensagem=f'{u.tipo} fortificado. Repouso completo recupera PV.'
+                            self.apos_acao_unidade(u)
                 elif e.type==pygame.MOUSEBUTTONDOWN:
                     pos=e.pos
                     if e.button==1 and self.rect_menu_jogo.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Jogo' else 'Jogo'; continue
                     if e.button==1 and self.rect_menu_ajuda.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Ajuda' else 'Ajuda'; continue
+                    if e.button==1 and self.rect_proxima_unidade.collidepoint(pos):
+                        self.selecionar_proxima_unidade(self.unidade_selecionada); continue
+                    if e.button==1 and self.rect_aguardar_unidade.collidepoint(pos):
+                        self.aguardar_unidade(); continue
+                    if e.button==1 and self.rect_cancelar_rota.collidepoint(pos):
+                        self.cancelar_rota_selecionada(); continue
                     if e.button==1 and self.rect_atividades.collidepoint(pos):
                         activities_ui.abrir(self); continue
                     if e.button==1 and self.rect_classificacao.collidepoint(pos):
@@ -2191,7 +2267,11 @@ class Jogo:
                         else:
                             self.ultimo_clique_esquerdo_ms=agora
                             self.ultimo_clique_esquerdo_tile=tile_clique
+                    anterior=self.unidade_selecionada
+                    estado=(anterior.movimento,anterior.fortificada,tuple(anterior.rota)) if anterior else None
                     self.tratar_click_mapa(pos,e.button,duplo)
+                    if e.button==3 and anterior and (anterior not in self.jogador_humano.unidades or estado!=(anterior.movimento,anterior.fortificada,tuple(anterior.rota)) or anterior is not self.unidade_selecionada):
+                        self.apos_acao_unidade(anterior)
 
             # Executa apenas um pequeno orçamento de IA por frame e volta a
             # renderizar imediatamente.
@@ -2210,7 +2290,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.2',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.3',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

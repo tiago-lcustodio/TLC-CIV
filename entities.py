@@ -17,6 +17,8 @@ class Unidade:
         self.movimento_max = dados['movimento']
         self.movimento = float(self.movimento_max)
         self.rota = []
+        self.fortificar_ao_chegar = False
+        self.aguardando = False
         self.selecionada = False
         self.fortificada = False
         self.melhorias_max = dados.get('melhorias_max', 0)
@@ -99,11 +101,14 @@ class Unidade:
 
     def definir_rota(self, rota):
         self.rota = list(rota)
+        self.fortificar_ao_chegar = False
+        self.aguardando = False
         if self.rota:
             self.fortificada = False
 
     def cancelar_rota(self):
         self.rota = []
+        self.fortificar_ao_chegar = False
 
     def _sincronizar_carga(self):
         for unidade in self.carga:
@@ -131,15 +136,26 @@ class Unidade:
             passos += 1
         return passos
 
-    def novo_turno(self):
+    def novo_turno(self,preservar_rota=False):
+        self.aguardando=False
         if not self.esta_embarcada:
             self.movimento = float(self.movimento_max)
+        if not preservar_rota or self.esta_embarcada or self.fortificada:
+            self.cancelar_rota()
+
+    def aguardar(self):
+        if self.esta_embarcada: return False
         self.cancelar_rota()
+        self.movimento=0
+        self.aguardando=True
+        self.fortificada=False
+        return True
 
     def fortificar(self):
         if self.esta_embarcada:
             return
         self.fortificada = True
+        self.aguardando = False
         self.movimento = 0
         self.cancelar_rota()
 
