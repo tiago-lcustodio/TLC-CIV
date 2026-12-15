@@ -212,7 +212,14 @@ TECNOLOGIAS = {
     "Comércio": {"nome":"Comércio","era":"Antiga","pre_requisitos":["Escrita"],"custo_ciencia":14,"desbloqueia_construcoes":["Mercado"],"tags":["antiga"]},
 }
 
-POLITICAS = {}
+POLITICAS = {
+    "Agrarismo": {"nome":"Agrarismo","tecnologia":"Agricultura","icone":"alimento","efeito":"+1 alimento por cidade/turno","descricao":"Favorece crescimento populacional.","modificadores":[{"atributo":"alimento_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
+    "Artesanato": {"nome":"Artesanato","tecnologia":"Metalurgia","icone":"producao","efeito":"+1 produção por cidade/turno","descricao":"Acelera obras e formação de unidades.","modificadores":[{"atributo":"producao_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
+    "Patrocínio do saber": {"nome":"Patrocínio do saber","tecnologia":"Escrita","icone":"ciencia","efeito":"+1 ciência por cidade/turno","descricao":"Favorece descobertas tecnológicas.","modificadores":[{"atributo":"ciencia_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
+    "Mercantilismo": {"nome":"Mercantilismo","tecnologia":"Comércio","icone":"ouro","efeito":"+1 ouro por cidade/turno","descricao":"Fortalece o tesouro e as trocas.","modificadores":[{"atributo":"ouro_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
+    "Tradição marcial": {"nome":"Tradição marcial","tecnologia":"Arco e Flecha","icone":"lealdade","efeito":"+2 força e +1 defesa das unidades militares","descricao":"Fortalece exércitos em campanha.","modificadores":[{"atributo":"forca","operacao":"somar","valor":2,"escopo":"unidade","tags_alvo":["militar"]},{"atributo":"defesa","operacao":"somar","valor":1,"escopo":"unidade","tags_alvo":["militar"]}]},
+    "Cultos comunitários": {"nome":"Cultos comunitários","tecnologia":"Cerimonial","icone":"fe","efeito":"+1 fé por cidade/turno","descricao":"Acumula fé para o futuro sistema religioso.","modificadores":[{"atributo":"fe_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
+}
 
 # Recursos que pertencem à civilização inteira, e não a uma cidade específica.
 RECURSOS_GLOBAIS = ('ouro', 'ciencia', 'fe')

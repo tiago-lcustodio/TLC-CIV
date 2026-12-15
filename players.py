@@ -19,6 +19,7 @@ class Jogador:
         self.cidades = []
         self.tecnologias = {'Conhecimento Inicial'}
         self.politicas = set()
+        self.politica_ultima_troca = None
         self.era = 'Antiga'
         self.pesquisa_atual = None
         self.progresso_pesquisa = 0

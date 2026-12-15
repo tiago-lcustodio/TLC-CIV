@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.34 — comércio internacional (em homologação)
+## 0.35 — políticas civilizacionais (em homologação)
+
+- Seis políticas desbloqueadas por tecnologias existentes: Agrarismo, Artesanato, Patrocínio do saber, Mercantilismo, Tradição marcial e Cultos comunitários. Uma política ativa, sem custo, intervalo de dez turnos.
+- Bônus usam o motor de modificadores existente, inclusive força e defesa com tag militar. UI paginada com confirmação, requisitos e estado ativo; reutiliza ícones do atlas.
+- IA prioriza crescimento, pesquisa, tesouro, produção ou força militar conforme situação, com preferência pela política em curso. Save 4 com último turno de troca opcional. Oito testes adicionados; execução da suíte e homologação gráfica pendentes.
+
+## 0.34 — comércio internacional (homologada em main)
 
 - Comércio e Mercado liberam uma rota abstrata por cidade de origem, com destino estrangeiro explorado em alcance 12 e fronteiras abertas. Investimento 10 ouro; prazo 20 turnos; rendimentos +3 origem e +1 destino por turno.
 - Rendimentos globais processados uma vez por turno e incluídos no saldo previsto. Revolta e ocupação suspendem a rota; guerra, fim do acordo, conquista/secessão ou expiração encerram. Cancelamento sem reembolso.

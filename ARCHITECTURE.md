@@ -92,3 +92,7 @@ siege.py integra validação, dano urbano, reparo, transferência de cidade e de
 ### Comércio v0.34
 
 trade.py gerencia rotas por jogador, com IDs estáveis de cidades e UID do parceiro original. Validação compartilhada por humano e CPU; estado derivado de diplomacia, propriedade, prazo e estabilidade. trade.processar paga uma vez por fechamento global; trade.rendimentos projeta o saldo sem alterar estado. Mudança diplomática ou de propriedade cancela as rotas imediatamente. trade_ui.py é interface. Save 4 mantém defaults vazios. Rotas são abstrações comerciais sem pathfinding ou unidade física.
+
+### Políticas v0.35
+
+POLITICAS em data.py descreve pré-requisitos e modificadores; policy.py valida, adota, controla intervalo e escolhe para CPU. Jogador.modificadores já agrega políticas; efeitos econômicos passam por economy, efeitos militares por combat. policy_ui.py usa o atlas existente e não muda regras. Save 4 preserva conjunto de políticas e último turno de troca, opcional. ON_POLICY_CHANGED registra adoção. Vagas base encapsuladas para expansão na 0.36.

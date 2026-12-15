@@ -1,0 +1,99 @@
+"""Políticas civilizacionais: regras, efeitos declarativos e escolhas da IA."""
+from data import POLITICAS, TECNOLOGIAS, UNIDADES
+from requirements import MotorRequisitos
+from events import ON_POLICY_CHANGED
+
+INTERVALO_TROCA = 10
+VAGAS_BASE = 1
+
+
+def validar_catalogo():
+    for nome,dados in POLITICAS.items():
+        if dados.get('nome')!=nome or dados.get('tecnologia') not in TECNOLOGIAS:
+            raise ValueError(f'Política inválida: {nome}')
+        if not dados.get('modificadores'):
+            raise ValueError(f'Política sem efeito: {nome}')
+
+
+def vagas(jogador):
+    return VAGAS_BASE
+
+
+def restantes(jogo,jogador):
+    anterior=jogador.politica_ultima_troca
+    return 0 if anterior is None else max(0,anterior+INTERVALO_TROCA-jogo.turno)
+
+
+def disponiveis(jogador,jogo=None):
+    if jogador.tipo!='civilizacao':
+        return []
+    return [n for n,d in POLITICAS.items() if MotorRequisitos.verificar(d,jogador,jogo)[0]]
+
+
+def verificar(jogo,jogador,nome):
+    if jogador.tipo!='civilizacao':
+        return False,'Somente civilizações adotam políticas.'
+    if nome not in POLITICAS:
+        return False,'Política desconhecida.'
+    if nome in jogador.politicas:
+        return False,'Política já ativa.'
+    if not jogador.cidades:
+        return False,'Funde uma cidade primeiro.'
+    ok,motivo=MotorRequisitos.verificar(POLITICAS[nome],jogador,jogo)
+    if not ok: return False,motivo
+    espera=restantes(jogo,jogador)
+    if espera:
+        return False,f'Aguarde {espera} turno(s) para trocar de política.'
+    return True,''
+
+
+def adotar(jogo,jogador,nome):
+    ok,motivo=verificar(jogo,jogador,nome)
+    if not ok: return False,motivo
+    anteriores=sorted(jogador.politicas)
+    jogador.politicas={nome}
+    jogador.politica_ultima_troca=jogo.turno
+    jogo.eventos.emitir(ON_POLICY_CHANGED,jogo.turno,jogador=jogador.uid,
+                        politica=nome,anteriores=anteriores)
+    return True,f'Política adotada: {nome}.'
+
+
+def normalizar(jogador):
+    """Saves anteriores começam sem política; não acumula políticas inválidas."""
+    permitidas=set(disponiveis(jogador))
+    jogador.politicas=set(sorted(jogador.politicas & permitidas)[:vagas(jogador)])
+
+
+def pontuacoes(jogo,jogador):
+    nc=len(jogador.cidades)
+    militares=sum(1 for u in jogador.unidades
+                  if 'militar' in UNIDADES.get(u.tipo,{}).get('tags',[]) and u.alcance>0)
+    pesquisando=bool(set(TECNOLOGIAS)-jogador.tecnologias)
+    cidades_pequenas=sum(c.populacao<3 for c in jogador.cidades)
+    em_guerra=bool(jogador.guerras)
+    pontos={
+        'Agrarismo': 6+2*cidades_pequenas/max(1,nc),
+        'Artesanato': 8+(2 if em_guerra else 0),
+        'Patrocínio do saber': 9 if pesquisando else 2,
+        'Mercantilismo': 7+(5 if jogador.ouro<10 else 0),
+        'Tradição marcial': 14 if em_guerra and militares else 3,
+        'Cultos comunitários': 2,
+    }
+    # Pequena preferência pela estratégia em curso, evitando trocas marginais.
+    return {n:pontos.get(n,0)+(2 if n in jogador.politicas else 0)
+            for n in disponiveis(jogador,jogo)}
+
+
+def escolher_ia(jogo,jogador):
+    if jogador.humano or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
+        return False
+    pontos=pontuacoes(jogo,jogador)
+    if not pontos: return False
+    nome=max(pontos,key=lambda n:(pontos[n],n))
+    if nome in jogador.politicas: return False
+    return adotar(jogo,jogador,nome)[0]
+
+
+def processar_cpu(jogo):
+    for jogador in jogo.jogadores:
+        escolher_ia(jogo,jogador)

@@ -18,6 +18,7 @@ ON_CITY_CAPTURED = 'city_captured'
 ON_FIRST_CONTACT = 'first_contact'
 ON_DIPLOMACY = 'diplomacy'
 ON_TRADE = 'trade'
+ON_POLICY_CHANGED = 'policy_changed'
 
 
 @dataclass

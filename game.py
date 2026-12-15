@@ -30,6 +30,8 @@ import diplomacy
 import diplomacy_ui
 import siege
 import trade_ui
+import policy
+import policy_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -58,6 +60,7 @@ COR_GRADE = (50, 55, 55)
 class Jogo:
     def __init__(self, tela, configuracao):
         research.validar_catalogo()
+        policy.validar_catalogo()
         self.tela = tela
         self.assets = GerenciadorAssets()
         self.configuracao = configuracao
@@ -447,6 +450,9 @@ class Jogo:
             self.gerador_ids.observar(j.uid)
             j.tecnologias=set(jd.get('tecnologias',['Conhecimento Inicial']))
             j.politicas=set(jd.get('politicas',[])); j.era=jd.get('era','Antiga')
+            j.politica_ultima_troca=jd.get('politica_ultima_troca')
+            if j.politica_ultima_troca is not None: j.politica_ultima_troca=int(j.politica_ultima_troca)
+            policy.normalizar(j)
             j.pesquisa_atual=jd.get('tecnologia_em_pesquisa',jd.get('pesquisa_atual')); j.progresso_pesquisa=jd.get('ciencia_investida',jd.get('progresso_pesquisa',0))
             j.ouro=jd.get('ouro',0); j.ciencia=jd.get('ciencia',0); j.fe=jd.get('fe',0)
             j.capital_id=jd.get('capital_id')
@@ -2000,6 +2006,9 @@ class Jogo:
                 self._abrir_proxima_saudacao()
                 if self.modal is None: self._abrir_proxima_notificacao()
             return
+        if self.modal=='politica':
+            policy_ui.tratar_evento(self,e)
+            return
         if self.modal=='economia':
             trade_ui.tratar_evento(self,e)
             return
@@ -2075,6 +2084,7 @@ class Jogo:
                                 if nome=='tecnologia': tech_ui.abrir(self)
                                 if nome=='diplomacia': diplomacy_ui.abrir(self)
                                 if nome=='economia': trade_ui.abrir(self)
+                                if nome=='politica': policy_ui.abrir(self)
                                 break
                     if abriu: continue
                     if e.button==1 and self.pode_fundar() and self.rect_fundar.collidepoint(pos): self.fundar_cidade(); continue
@@ -2110,8 +2120,8 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.34',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
-            elif self.modal=='politica': self.desenhar_modal_generico('Política',['Estrutura reservada para políticas e modificadores.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.35',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
             elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
