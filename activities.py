@@ -33,6 +33,8 @@ def listar(jogo):
         elif c.felicidade<0 or c.lealdade<0: add('cidade',f'{c.nome}: instabilidade','Verifique felicidade e lealdade.',c.id)
         if c.turnos_fome:
             add('cidade',f'{c.nome}: escassez alimentar','Reservas esgotadas; priorize fazendas, celeiro e Agrarismo.',c.id)
+        elif hasattr(jogo,'rendimentos_cidade') and jogo.rendimentos_cidade(c).get('alimento',0)<0:
+            add('cidade',f'{c.nome}: déficit alimentar','O consumo excede a produção; consulte Administração.',c.id)
         if c.resistencia<c.resistencia_max:
             add('cidade',f'{c.nome}: danos urbanos',f'Resistência {c.resistencia}/{c.resistencia_max}.',c.id)
         if not c.em_revolta and not c.ocupada(jogo.turno):

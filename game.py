@@ -556,9 +556,11 @@ class Jogo:
 
         city_states.normalizar(self)
         if self.resultado_partida is None:
+            legadas={cd.get('id') for cd in dados.get('cidades',[]) if 'turnos_fome' not in cd}
             for c in self.cidades:
-                c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
-                c.em_revolta=c.felicidade<=-5
+                if c.id in legadas:
+                    c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
+                    c.em_revolta=c.felicidade<=-5
         self._sincronizar_capitais(); self.unidade_selecionada=None; self.cidade_modal=None; self.modal=None; self.menu_aberto=None
         self.notificacoes=[]; self.notificacao_atual=None; self.ajuda_contexto=None
         self.processando_turno=False; self.status_processamento_turno=''; self._gerador_processamento_turno=None; self._mensagens_processamento_turno=[]
@@ -1218,7 +1220,9 @@ class Jogo:
             return mensagens
         spawn = self._spawn(c,c.producao_nome) if c.producao_tipo=='unidade' else None
         antes = c.producao_investida
-        resultado=c.avancar_producao(r['producao'], pode_concluir=c.producao_tipo!='unidade' or spawn is not None)
+        # Reavalia a capacidade após alterações de população e saída de revolta.
+        taxa_producao=self.rendimentos_cidade(c)['producao']
+        resultado=c.avancar_producao(taxa_producao, pode_concluir=c.producao_tipo!='unidade' or spawn is not None)
         if resultado:
             categoria,nome=resultado
             if categoria=='unidade':

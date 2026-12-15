@@ -54,6 +54,8 @@ def transferir_propriedade(jogo,c,novo):
     c.dono_id=novo.id
     c.lealdade=0
     c.em_revolta=False
+    c.festival_ate=0
+    c.conter_crescimento=False
     if c not in novo.cidades: novo.cidades.append(c)
     if novo.capital_id is None: novo.capital_id=c.id
     jogo._sincronizar_capitais()

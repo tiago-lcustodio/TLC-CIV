@@ -31,6 +31,8 @@ def verificar(jogo):
     religioes=religion.religioes(jogo)
     for c in jogo.cidades:
         exigir(c.populacao>=1,f'{c.id}: população inválida')
+        exigir(c.alimento>=0 and c.turnos_fome>=0,f'{c.id}: reservas ou fome inválidas')
+        exigir(c.festival_ate<=c.festival_disponivel,f'{c.id}: festival com prazo inválido')
         exigir(1<=c.resistencia<=c.resistencia_max,f'{c.id}: resistência inválida')
         exigir((c.x,c.y) in c.tiles_territorio,f'{c.id}: centro fora do território')
         for p in c.tiles_territorio:
@@ -107,6 +109,10 @@ def medir(jogo,turno_concluido,segundos=0.0):
             vassalas=sum(b.pacto_estado is not None and b.pacto_estado['patrono']==j.uid and b.pacto_estado['tipo']=='vassalagem' for b in jogo.jogadores),
             integradas=sum(b.integrada_a==j.uid for b in jogo.jogadores),
             revoltas=sum(c.em_revolta for c in j.cidades),
+            reservas_alimento=sum(c.alimento for c in j.cidades),
+            cidades_com_fome=sum(c.turnos_fome>0 for c in j.cidades),
+            felicidade_media=round(sum(c.felicidade for c in j.cidades)/max(1,len(j.cidades)),3),
+            festivais_ativos=sum(jogo.turno<c.festival_ate for c in j.cidades),
             ocupadas=sum(c.ocupada(jogo.turno) for c in j.cidades),segundos_turno=round(segundos,6)))
     return linhas
 

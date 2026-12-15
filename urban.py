@@ -58,7 +58,7 @@ def avancar_demografia(c,saldo,permitir=True):
         c.dano_cerco=min(c.dano_cerco,c.resistencia_max-1)
     else:
         limite=custo_crescimento(c.populacao)
-        if permitir and not c.conter_crescimento and not c.em_revolta and saldo>0 and limite is not None and c.alimento>=limite:
+        if permitir and not c.conter_crescimento and c.felicidade>=0 and saldo>0 and limite is not None and c.alimento>=limite:
             c.alimento-=limite
             c.populacao+=1
             cresceu=True
@@ -86,5 +86,6 @@ def carregar(c,raw,legado=False):
     c.conter_crescimento=bool(raw.get('conter_crescimento',False))
     c.festival_ate=max(0,int(raw.get('festival_ate',0)))
     c.festival_disponivel=max(c.festival_ate,int(raw.get('festival_disponivel',0)))
-    c.alimento=max(0,min(int(c.alimento),limite_reserva(c)))
+    c.alimento=max(0,int(c.alimento))
+    # Migra reservas antigas apenas em partidas ainda em andamento.
     if legado: c.alimento=min(c.alimento,(custo_crescimento(c.populacao) or 780)-1)

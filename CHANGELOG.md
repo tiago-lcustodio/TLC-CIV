@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.39.7 — demografia e estabilidade urbana
+
+- Segunda campanha humana (Gregos, 646 pontos, dificuldade Padrão) motivou revisão de consumo, crescimento, exploração de melhorias e revoltas. Comparação exploratória com a primeira campanha (Romanos, 283 pontos, Fácil); condições diferentes impedem atribuição causal direta.
+- Consumo de 2 alimentos/habitante por turno; crescimento paga reserva, no máximo um nível/turno, com saldo positivo, felicidade não negativa e sem ocupação. Fome persistente reduz população; reserva limitada. Um tile melhorado ativo por habitante, seleção automática com prioridade alimentar. Base de alimento 3.
+- Felicidade recalculável; Praça Pública +3, Templo +1, política Bem-estar cívico +2; administração com contenção de crescimento e festival (15 ouro, +5 por 8 turnos, intervalo 12). IA prioriza alimento e usa festivais. Alertas de déficit/fome e painel de administração com balanço.
+- Save 4 com campos opcionais; migração apenas de cidades legadas em partidas em andamento. Métricas de reservas, fome, felicidade e festivais. Novos testes de demografia e estabilidade. Balanceamento e execução da suíte pendentes de homologação.
+- Roadmap estendido até 0.39.17 antes da expansão histórica. Decisão para 0.39.13: estradas automáticas em rotas locais e caravanas; retirar construção manual de estrada pelos trabalhadores. Ainda não implementado.
+
 ## 0.39.6 — relações com cidades-estado
 
 - Influência bilateral assimétrica por convivência e comércio; estados independentes, protegidos, vassalos e integrados. Patrono exclusivo, proteção defensiva, tributo de vassalagem e integração pacífica com requisitos temporais, tecnológicos e territoriais.

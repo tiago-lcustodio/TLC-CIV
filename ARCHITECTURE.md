@@ -136,3 +136,7 @@ leaders.py cataloga identidades e perfis, fornece modificadores ao Jogador e pre
 ### Cidades-estado v0.39.6
 
 city_states.py mantém influência por UID de civilização no objeto cidade-estado; pacto único contém patrono, tipo e turno inicial. Turn Manager processa influência, tributo e decisões CPU após comércio/manutenção/religião e antes da avaliação de vitória. Diplomacia chama hooks de guerra, sem recursão de defesa. Transferência usa siege.transferir_propriedade e reconcilia pactos. Integração transfere unidades preservando vínculos de carga, limpa acordos e mantém UID histórico integrado. Save 4 aceita campos opcionais e normaliza referências após carregar entidades. Auditoria verifica integridade e registra contagens. UI usa subpainel exclusivo.
+
+### Demografia v0.39.7
+
+urban.py concentra consumo, reserva, seleção de melhorias, crescimento, fome, felicidade e festivais. economy.py separa alimento bruto, consumo e saldo líquido; melhorias ativas/inativas. Cidade delega demografia ao motor. Game recalcula felicidade antes/depois de crescimento e conclusão de produção, e usa capacidade produtiva revisada após mudanças locais. AI prioriza alimento em déficit, celeiro, praça e festival. urban_ui.py fornece ações explícitas. Save 4 mantém campos opcionais de fome, contenção e festival; migração não altera cidades de saves novos nem resultados finais legados. Auditoria verifica reservas e prazos, registra indicadores urbanos.

@@ -121,6 +121,9 @@ def valor_obra(jogo,tipo,tile):
     if tipo=='Estrada': return 0
     bonus,_=jogo.mundo.prever_bonus_melhoria(*tile,tipo)
     pesos={'producao':4,'alimento':3,'ouro':2,'ciencia':3,'fe':1}
+    c=jogo.cidade_dona_tile(*tile)
+    if c and bonus.get('alimento',0)>0 and jogo.rendimentos_cidade(c).get('alimento',1)<=0:
+        pesos['alimento']=12
     return sum(pesos.get(k,1)*v for k,v in bonus.items())
 
 
@@ -238,7 +241,8 @@ def ha_expansao(jogo,jogador,cidade):
 
 def escolher_producao(jogo,jogador,cidade):
     if cidade.producao_nome or cidade.em_revolta or cidade.ocupada(getattr(jogo,'turno',0)): return None
-    taxa=jogo.rendimentos_cidade(cidade)['producao']
+    rend=jogo.rendimentos_cidade(cidade)
+    taxa=rend['producao']
     if taxa<=0: return None
     cont=contagem_unidades(jogador)
     nc=len(jogador.cidades)
@@ -254,6 +258,8 @@ def escolher_producao(jogo,jogador,cidade):
         if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
             opcoes.append((score+leaders.bonus_prioridade(jogador,nome),-dados['custo_producao'],cat,nome))
     oferecer('construcao','Praça Pública',135 if cidade.felicidade<=0 else 60)
+    if rend.get('alimento',1)<=0:
+        oferecer('construcao','Celeiro',140)
     if not jogador.guerras and nc+cont['Colono']<META_CIDADES and cont['Colono']==0 and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
         oferecer('unidade','Colono',100)
     if terrestres and cont['Trabalhador']<max(1,min(nc,(terrestres+2)//3)):

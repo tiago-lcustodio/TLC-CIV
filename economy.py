@@ -126,7 +126,7 @@ def detalhamento_rendimentos_cidade(self, cidade):
         finais['producao']=0
         finais['lealdade']=0
         detalhes.append(('Ocupação militar',{k:finais[k]-v for k,v in anteriores.items() if finais[k]!=v}))
-    if cidade.em_revolta:
+    if finais['felicidade']<=-5:
         finais['producao'] = 0
     finais['alimento_bruto']=finais['alimento']
     finais['consumo_alimento']=urban.consumo(cidade)

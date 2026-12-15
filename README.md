@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.6, diplomacia diferenciada de cidades-estado.
+**Estado:** protótipo v0.39.7, revisão de demografia e estabilidade urbana.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -130,3 +130,7 @@ O menu inicial tem abas Civilização, Partida, Mapa e Terrenos. Escolha um dos 
 ## Revisão 0.39.6
 
 Cidades-estado conhecidas acumulam influência de cada civilização: +1/turno com fronteiras abertas e relação >=10; +1 adicional com rota ativa (não acumula múltiplas rotas); -2 sem condições; guerra zera a influência bilateral. Menu Diplomacia > Influência e vínculos. Proteção exige 20 influência e relação +30. Vassalagem exige proteção há 15 turnos, influência 50 e relação +60; mantém autonomia e transfere 2 ouro/turno quando o vassalo dispõe do saldo. Integração exige vassalagem há 20 turnos, influência 85, relação +80, Organização Cívica, vizinhança, cidades estáveis e paz. Um patrono exclusivo; renúncia desconta 20 influência. Defesa automática em caso de declaração de guerra de terceiros, sem encadear novas garantias, respeita trégua (se impedida, o vínculo termina); não se aplica a bárbaros. Não há intervenção automática em guerras ofensivas do vassalo. Integração transfere cidades e unidades sem saque ou bônus de pontuação direto, cancela rotas e relações antigas; o registro histórico permanece. IA usa as mesmas condições. Saves anteriores começam sem influência ou vínculos. Valores experimentais.
+
+## Revisão 0.39.7
+
+Cada habitante consome 2 alimentos/turno. Base urbana de alimento 3 mais terreno, infraestrutura e bônus. O crescimento consome 30+15×(população−1) da reserva, exige saldo positivo e felicidade não negativa, e não ocorre em ocupação/revolta ou com crescimento contido. Após três turnos consecutivos de reservas insuficientes perde-se um habitante, sem reduzir a população abaixo de 1. Reservas novas são limitadas a duas vezes o custo do próximo crescimento. Cada habitante explora até uma melhoria válida; o motor escolhe primeiro alimento quando há necessidade e depois rendimento. Melhorias não exploradas continuam no mapa. Felicidade recalculada: base 3, pressão populacional até −8, fome −2, ocupação −3, infraestrutura e políticas. Praça Pública (+3, Cerâmica, custo 18), Templo (+1), Bem-estar cívico (+2, Cerâmica). Em Cidade > Administração: consultar balanço, conter crescimento ou realizar festival de 15 ouro (+5 felicidade, 8 turnos, intervalo 12), inclusive em revolta. IA também utiliza festivais e prioriza suprimento alimentar. Save 4 mantido; partidas antigas em andamento têm reservas migradas e felicidade recalculada, população e pontuação histórica preservadas. Valores provisórios; iniciar partida nova para comparação.

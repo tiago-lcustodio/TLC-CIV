@@ -393,6 +393,9 @@ class Cidade:
                 if self.populacao<max(dados.get('populacao_min',0),consumo+1):
                     return None
                 self.populacao-=consumo
+                if consumo:
+                    self.alimento=min(self.alimento,urban.limite_reserva(self))
+                    self.dano_cerco=min(self.dano_cerco,self.resistencia_max-1)
         resultado = (self.producao_tipo, self.producao_nome)
         if self.producao_tipo == 'construcao' and self.producao_nome not in self.construcoes:
             self.construcoes.append(self.producao_nome)

@@ -22,7 +22,7 @@ def desenhar(jogo):
         if ativo: jogo.urban_acoes.append((rect,acao))
     txt(f'{c.nome} — Administração',r.y+12,ui.OURO,jogo.fonte_grande)
     botao(pygame.Rect(x,r.bottom-40,110,28),'Voltar','voltar')
-    if h<420 or w<420:
+    if h<440 or w<420:
         txt('Amplie a janela para consultar a administração.',r.y+60)
         return
     rend=jogo.rendimentos_cidade(c)
@@ -38,7 +38,7 @@ def desenhar(jogo):
     botao(pygame.Rect(x,y,util,28),'Realizar festival — 15 ouro, +5 felicidade por 8 turnos','festival',ok)
     txt(motivo if not ok else 'Disponível inclusive durante revoltas.',y+30,ui.SUAVE)
     botao(pygame.Rect(x,y+49,util,28),'Retomar crescimento' if c.conter_crescimento else 'Conter crescimento populacional','crescimento')
-    if h>=480:
+    if h>=490:
         txt('Praça Pública (+3), Templo (+1) e Bem-estar cívico (+2).',y+82,ui.SUAVE)
         txt(jogo.urban_msg,y+104,ui.OURO)
 

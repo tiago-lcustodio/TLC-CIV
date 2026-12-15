@@ -28,7 +28,17 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.4 | Renovação dos painéis de Status Geral, Política, Religião, Economia, Diplomacia e Militar — revisão experimental |
 | 0.39.5 | Líderes, retratos vetoriais, bônus e personalidades — revisão experimental |
 | 0.39.6 | Diplomacia diferenciada de cidades-estado — revisão experimental |
-| 0.39.7 | Segunda campanha experimental e auditoria |
+| 0.39.7 | Segunda campanha auditada; demografia, consumo alimentar, felicidade e revoltas |
+| 0.39.8 | Atividades com abertura opcional, avisos lidos, desbloqueios e crônicas do mundo |
+| 0.39.9 | Indicadores das unidades, trajetórias visíveis, Tab e barra inferior |
+| 0.39.10 | Gestão urbana, fila de produção e governadores opcionais |
+| 0.39.11 | Visão vetorial urbana e evolução de muralhas |
+| 0.39.12 | Automação de trabalhadores (A) e modernização de unidades |
+| 0.39.13 | Comércio local automático, caravanas e estradas geradas por rotas; remover estrada como melhoria manual do trabalhador |
+| 0.39.14 | Identidade, difusão e visibilidade das religiões |
+| 0.39.15 | Cultura, fronteiras e influência cultural |
+| 0.39.16 | Interações diplomáticas iniciadas pela IA |
+| 0.39.17 | Terceira campanha experimental e auditoria |
 | 0.40–0.45 | Conteúdo mínimo e progressão pelas oito eras |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |
