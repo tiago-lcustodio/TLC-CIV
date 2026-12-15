@@ -244,10 +244,12 @@ def processar_guerras_cpu(jogo):
             for atacante,alvo in ((a,b),(b,a)):
                 if atacante.humano or atacante.tipo!='civilizacao' or atacante.guerras:
                     continue
-                if atacante.humor_com(alvo.uid)>-20 or fronteiras_abertas(atacante,alvo):
+                from leaders import limites_guerra
+                humor_min,razao=limites_guerra(atacante)
+                if atacante.humor_com(alvo.uid)>humor_min or fronteiras_abertas(atacante,alvo):
                     continue
                 forca=poder_militar(atacante)
-                if forca>=30 and forca>=1.5*max(1,poder_militar(alvo)):
+                if forca>=30 and forca>=razao*max(1,poder_militar(alvo)):
                     if declarar_guerra(jogo,atacante,alvo)[0]: break
 
 

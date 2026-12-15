@@ -1,5 +1,7 @@
 import random
 import pygame
+import leaders
+import leader_art
 from savegame import ARQUIVO_SAVE_PADRAO, existe_save
 from victory import LIMITE_PADRAO
 from data import CORES_JOGADOR, CIVILIZACOES, DIFICULDADES, DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS
@@ -17,6 +19,8 @@ class MenuConfiguracao:
         self.indice_tamanho = 0
         self.cores = list(CORES_JOGADOR); self.indice_cor = 0
         self.civilizacoes = list(CIVILIZACOES); self.indice_civ = 0
+        self.indice_lider=0
+        self.aba='civ'
         self.dificuldades = list(DIFICULDADES); self.indice_dif = self.dificuldades.index('Padrão') if 'Padrão' in self.dificuldades else 0
         self.numero_cpus = 3
         self.limites_turnos=[50,LIMITE_PADRAO,150,200,0]
@@ -65,15 +69,24 @@ class MenuConfiguracao:
         while True:
             largura, altura = self.tela.get_size()
             self.tela.fill((34,38,45))
-            titulo = self.fonte_titulo.render('TLC CIV 0.39.4', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.39.5', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
-            painel = pygame.Rect(max(20,largura//2-370),78,min(740,largura-40),max(560,altura-120))
+            painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
             pygame.draw.rect(self.tela,(82,87,96),painel,1,border_radius=10)
-            x= painel.x+34; y=painel.y+22; botoes={}
-            self.tela.blit(self.fonte.render('Configuração da civilização',True,(245,235,195)),(x,y)); y+=34
+            x=painel.x+18; y=painel.y+12; botoes={}
+            abas={}
+            for i,(chave,rotulo) in enumerate([('civ','Civilização'),('partida','Partida'),('mapa','Mapa')]):
+                aw=(painel.width-36)//3
+                rect=pygame.Rect(x+i*aw,y,aw-4,30)
+                self.botao(rect,rotulo,True,(82,105,125) if self.aba==chave else None)
+                abas[chave]=rect
+            y+=40
+            civ=self.civilizacoes[self.indice_civ]
+            lider=leaders.opcoes(civ)[self.indice_lider]
             linhas=[
-                ('Civilização',self.civilizacoes[self.indice_civ],'civ'),
+                ('Civilização',civ,'civ'),
+                ('Líder',lider['nome'],'lider'),
                 ('Cor do jogador',self.cores[self.indice_cor],'cor'),
                 ('Adversários CPU',str(self.numero_cpus),'cpu'),
                 ('Dificuldade',self.dificuldades[self.indice_dif],'dif'),
@@ -84,33 +97,50 @@ class MenuConfiguracao:
                 ('Seed do mapa',str(self.seed),'seed'),
                 ('Limite de turnos',str(self.limites_turnos[self.indice_limite]) if self.limites_turnos[self.indice_limite] else 'Sem limite','limite'),
             ]
+            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite'},'mapa':{'tam','rios','cidades_estado','barbaros'}}
             for rotulo,valor,chave in linhas:
+                if chave not in grupos[self.aba]: continue
                 self.tela.blit(self.fonte_pequena.render(f'{rotulo}: {valor}',True,(230,230,230)),(x,y+8))
                 menos=pygame.Rect(painel.right-135,y,42,25); mais=pygame.Rect(painel.right-82,y,42,25)
                 self.botao(menos,'<'); self.botao(mais,'>'); botoes[chave]=(menos,mais)
-                if chave=='cor': pygame.draw.rect(self.tela,CORES_JOGADOR[valor],(x+245,y+8,46,20),border_radius=3)
+                if chave=='cor' and painel.width>=450: pygame.draw.rect(self.tela,CORES_JOGADOR[valor],(x+245,y+8,32,16),border_radius=3)
                 y+=27
-            y+=6; self.tela.blit(self.fonte.render('Distribuição do mundo',True,(245,235,195)),(x,y)); y+=28
             ter_botoes={}
-            for terreno in self.ordem_terrenos:
+            if self.aba=='civ':
+                p=leaders.PERFIS[lider['perfil']]
+                h=max(40,min(150,painel.bottom-70-y-8)); w=int(h*0.8)
+                self.tela.blit(leader_art.retrato(civ,lider['nome'],lider['genero'],(w,h)),(x,y+5))
+                tx=x+w+15
+                for i,(linha,fonte,cor) in enumerate([(lider['nome'],self.fonte,(245,235,195)),(lider['perfil'],self.fonte_pequena,(187,210,224)),(p['efeito'],self.fonte_pequena,(180,225,190))]):
+                    if y+8+i*25+20<painel.bottom-65:
+                        antigo=self.tela.get_clip(); self.tela.set_clip(antigo.clip(pygame.Rect(tx,y+5,max(0,painel.right-tx-18),h)))
+                        self.tela.blit(fonte.render(linha,True,cor),(tx,y+8+i*25)); self.tela.set_clip(antigo)
+            if self.aba=='mapa':
+                y+=4; self.tela.blit(self.fonte_pequena.render('Distribuição do mundo',True,(245,235,195)),(x,y)); y+=20
+            for terreno in self.ordem_terrenos if self.aba=='mapa' else []:
                 self.tela.blit(self.fonte_pequena.render(f'{terreno}: {self.percentuais[terreno]}%',True,(230,230,230)),(x,y+7))
                 menos=pygame.Rect(painel.right-135,y,42,27); mais=pygame.Rect(painel.right-82,y,42,27)
                 self.botao(menos,'-'); self.botao(mais,'+'); ter_botoes[terreno]=(menos,mais); y+=27
-            iniciar=pygame.Rect(painel.centerx-255,painel.bottom-58,245,42); self.botao(iniciar,'INICIAR JOGO',True,(49,112,68))
-            carregar=pygame.Rect(painel.centerx+10,painel.bottom-58,245,42); self.botao(carregar,'CARREGAR JOGO',existe_save(),(58,82,112) if existe_save() else None)
+            bw=(painel.width-48)//2
+            iniciar=pygame.Rect(x,painel.bottom-46,bw,34); self.botao(iniciar,'INICIAR JOGO',True,(49,112,68))
+            carregar=pygame.Rect(painel.right-18-bw,painel.bottom-46,bw,34); self.botao(carregar,'CARREGAR JOGO',existe_save(),(58,82,112) if existe_save() else None)
             pygame.display.flip()
             for e in pygame.event.get():
                 if e.type==pygame.QUIT: return None
                 if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 if e.type==pygame.MOUSEBUTTONDOWN and e.button==1:
                     pos=e.pos
+                    aba=next((k for k,r in abas.items() if r.collidepoint(pos)),None)
+                    if aba: self.aba=aba; continue
                     for terreno,(menos,mais) in ter_botoes.items():
                         if menos.collidepoint(pos): self.ajustar_percentual(terreno,-1)
                         elif mais.collidepoint(pos): self.ajustar_percentual(terreno,1)
                     for chave,(menos,mais) in botoes.items():
                         d=-1 if menos.collidepoint(pos) else (1 if mais.collidepoint(pos) else 0)
                         if not d: continue
-                        if chave=='civ': self.indice_civ=(self.indice_civ+d)%len(self.civilizacoes)
+                        if chave=='civ':
+                            self.indice_civ=(self.indice_civ+d)%len(self.civilizacoes); self.indice_lider=0
+                        elif chave=='lider': self.indice_lider=(self.indice_lider+d)%len(leaders.opcoes(self.civilizacoes[self.indice_civ]))
                         elif chave=='cor': self.indice_cor=(self.indice_cor+d)%len(self.cores)
                         elif chave=='cpu': self.numero_cpus=max(0,min(3,self.numero_cpus+d))
                         elif chave=='dif': self.indice_dif=(self.indice_dif+d)%len(self.dificuldades)
@@ -124,6 +154,7 @@ class MenuConfiguracao:
                         tam=self.tamanhos[self.indice_tamanho]; nome_cor=self.cores[self.indice_cor]
                         return {'percentuais':self.percentuais.copy(),'largura_mapa':tam,'altura_mapa':tam,
                                 'civilizacao':self.civilizacoes[self.indice_civ],'nome_cor_jogador':nome_cor,
+                                'lider_id':leaders.opcoes(self.civilizacoes[self.indice_civ])[self.indice_lider]['id'],
                                 'cor_jogador':CORES_JOGADOR[nome_cor],'numero_cpus':self.numero_cpus,
                                 'dificuldade':self.dificuldades[self.indice_dif],
                                 'limite_turnos':self.limites_turnos[self.indice_limite],

@@ -1,6 +1,8 @@
 """Interface paginada de contatos e acordos."""
 import pygame
 import panel_ui as ui
+import leaders
+import leader_art
 import diplomacy
 from players import Jogador
 
@@ -35,18 +37,21 @@ def desenhar(jogo):
             txt('Amplie a janela para negociar.',caixa.y+70)
             botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
             return
-        ui.cartao(jogo,pygame.Rect(x-4,caixa.y+55,util+8,143),outro.cor)
+        ui.cartao(jogo,pygame.Rect(x-4,caixa.y+55,util+8,148),outro.cor)
         txt(outro.nome if outro.tipo=='cidade_estado' else outro.civilizacao,caixa.y+62,jogo.fonte_grande)
-        txt(f'Líder: {outro.lider_nome or "—"}',caixa.y+99)
+        txt(f'Líder: {outro.lider_nome or "—"}',caixa.y+99,limite=util-110)
+        if util>=440:
+            jogo.tela.blit(leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(88,110)),(caixa.right-119,caixa.y+65))
+        ui.texto(jogo,leaders.descricao(outro),x,caixa.y+118,util-125 if util>=440 else util,cor=ui.SUAVE)
         humor=outro.humor_com(j.uid)
-        txt(f'Relação conosco: {Jogador.texto_humor(humor)} ({humor:+d})',caixa.y+125)
+        txt(f'Relação conosco: {Jogador.texto_humor(humor)} ({humor:+d})',caixa.y+137,limite=util-125 if util>=440 else util)
         # Escala visual de relação, não probabilidade de aceitar acordos.
         if util>=480:
-            ui.barra(jogo,pygame.Rect(caixa.right-180,caixa.y+132,145,8),humor+100,200,ui.POSITIVO if humor>=0 else ui.ALERTA)
+            ui.barra(jogo,pygame.Rect(x,caixa.y+157,min(145,util-140),6),humor+100,200,ui.POSITIVO if humor>=0 else ui.ALERTA)
         guerra=diplomacy.em_guerra(j,outro)
-        txt(diplomacy.estado(j,outro),caixa.y+151,cor=(240,140,125) if guerra else (180,220,190))
+        txt(diplomacy.estado(j,outro),caixa.y+165,cor=(240,140,125) if guerra else (180,220,190))
         tregua=diplomacy.tregua_restante(jogo,j,outro)
-        txt(f'Tesouro: {j.ouro} ouro | Trégua: {tregua} turno(s)' if tregua else f'Tesouro: {j.ouro} ouro',caixa.y+177)
+        txt(f'Tesouro: {j.ouro} ouro | Trégua: {tregua} turno(s)' if tregua else f'Tesouro: {j.ouro} ouro',caixa.y+183,limite=util-125 if util>=440 else util)
         y=caixa.y+205
         if guerra:
             txt(f'Guerra há {diplomacy.duracao_guerra(jogo,j,outro)} turno(s).',y)
@@ -77,10 +82,10 @@ def desenhar(jogo):
         nome=outro.nome if outro.tipo=='cidade_estado' else outro.civilizacao
         humor=outro.humor_com(j.uid)
         ui.cartao(jogo,pygame.Rect(x-4,y-3,util+8,55),outro.cor)
-        pygame.draw.circle(jogo.tela,outro.cor,(x+16,y+23),11)
-        ui.texto(jogo,nome,x+35,y,util-170,jogo.fonte_negrito)
+        jogo.tela.blit(leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(34,43)),(x,y+1))
+        ui.texto(jogo,nome,x+43,y,util-178,jogo.fonte_negrito)
         tipo='Cidade-estado' if outro.tipo=='cidade_estado' else 'Civilização'
-        ui.texto(jogo,f'{tipo} | {Jogador.texto_humor(humor)} ({humor:+d}) | {diplomacy.estado(j,outro)}',x+35,y+23,util-170,cor=ui.ALERTA if diplomacy.em_guerra(j,outro) else ui.SUAVE)
+        ui.texto(jogo,f'{tipo} | {Jogador.texto_humor(humor)} ({humor:+d}) | {diplomacy.estado(j,outro)}',x+43,y+23,util-178,cor=ui.ALERTA if diplomacy.em_guerra(j,outro) else ui.SUAVE)
         botao(pygame.Rect(caixa.right-132,y+5,110,30),'Conversar','foco',outro.uid)
         y+=61
     if not contatos: txt('Nenhum contato diplomático ainda.',y)

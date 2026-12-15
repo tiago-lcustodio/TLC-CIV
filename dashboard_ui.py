@@ -3,6 +3,7 @@ import pygame
 import panel_ui as ui
 import movement
 import combat
+import leaders
 
 
 def abrir(jogo,tema):
@@ -63,7 +64,7 @@ def desenhar(jogo,tema):
     y=r.y+101
     if tema=='status':
         cap=jogo.capital_jogador(j)
-        txt(f'{j.civilizacao}  |  {j.era}  |  Turno {jogo.turno} — {jogo.calendario.texto}',y,jogo.fonte_negrito)
+        txt(f'{j.civilizacao} • {j.lider_nome or "—"} | {j.era} | Turno {jogo.turno} — {jogo.calendario.texto}',y,jogo.fonte_negrito)
         y+=25
         if jogo.dash_aba=='resumo':
             estoque=jogo.totais_civilizacao(j); taxa=jogo.taxas_civilizacao(j)

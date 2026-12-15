@@ -1,9 +1,10 @@
 from data import CIVILIZACOES, DIFICULDADES, TECNOLOGIAS, POLITICAS, GOVERNOS
+import leaders
 
 
 class Jogador:
     def __init__(self, jogador_id, nome, cor, civilizacao, humano=True, dificuldade='Padrão', uid=None,
-                 tipo='civilizacao', lider_nome=None, lider_genero=None):
+                 tipo='civilizacao', lider_nome=None, lider_genero=None, lider_id=None):
         self.id = jogador_id
         self.uid = uid or f'P{int(jogador_id)+1:06d}'
         self.nome = nome
@@ -14,6 +15,10 @@ class Jogador:
         self.tipo = tipo  # civilizacao | cidade_estado | barbaro
         self.lider_nome = lider_nome
         self.lider_genero = lider_genero
+        d=leaders.obter(civilizacao,lider_id) if tipo=='civilizacao' else None
+        self.lider_id=d['id'] if d else None
+        if d:
+            self.lider_nome=d['nome']; self.lider_genero=d['genero']
 
         self.unidades = []
         self.cidades = []
@@ -139,6 +144,7 @@ class Jogador:
         mods = []
         civ = CIVILIZACOES.get(self.civilizacao, {})
         mods.extend(civ.get('modificadores', []))
+        mods.extend(leaders.modificadores(self))
         for tecnologia in self.tecnologias:
             mods.extend(TECNOLOGIAS.get(tecnologia, {}).get('modificadores', []))
         for politica in self.politicas:

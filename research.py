@@ -73,6 +73,7 @@ def selecionar(jogador, nome, jogo=None):
 
 
 def escolher_ia(jogador, jogo=None):
+    import leaders
     if jogador.pesquisa_atual is not None:
         if verificar_pesquisa(jogador, jogador.pesquisa_atual, jogo)[0]:
             return jogador.pesquisa_atual
@@ -80,7 +81,7 @@ def escolher_ia(jogador, jogo=None):
     opcoes = disponiveis(jogador, jogo)
     if not opcoes:
         return None
-    nome = min(opcoes, key=lambda n: (TECNOLOGIAS[n]['custo_ciencia'], n))
+    nome = min(opcoes, key=lambda n: (TECNOLOGIAS[n]['custo_ciencia']+leaders.prioridade_pesquisa(jogador,n), n))
     selecionar(jogador, nome, jogo)
     return nome
 

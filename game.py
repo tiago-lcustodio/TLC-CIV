@@ -42,6 +42,8 @@ import activities
 import activities_ui
 import movement
 import dashboard_ui
+import leaders
+import leader_art
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -166,8 +168,11 @@ class Jogo:
         return self.random.choice(nomes), genero
 
     def _criar_jogadores(self):
-        humano = Jogador(0, 'Jogador', self.configuracao['cor_jogador'], self.configuracao['civilizacao'], True,
-                         self.configuracao['dificuldade'], self.gerador_ids.novo('P'), tipo='civilizacao', lider_nome='Jogador')
+        civ_h=self.configuracao['civilizacao']
+        lider_h=leaders.obter(civ_h,self.configuracao.get('lider_id')) or leaders.opcoes(civ_h)[0]
+        self.configuracao['lider_id']=lider_h['id']
+        humano = Jogador(0, 'Jogador', self.configuracao['cor_jogador'], civ_h, True,
+                         self.configuracao['dificuldade'], self.gerador_ids.novo('P'), tipo='civilizacao', lider_id=lider_h['id'])
         self.jogadores.append(humano)
         civs = [c for c in CIVILIZACOES if c != humano.civilizacao]
         cores = [c for c in CORES_JOGADOR if tuple(CORES_JOGADOR[c]) != tuple(humano.cor)]
@@ -177,7 +182,7 @@ class Jogo:
             lider,genero=self._escolher_lider_civilizacao(civ)
             cpu = Jogador(i + 1, f'CPU {i+1}', CORES_JOGADOR[cores[i % len(cores)]], civ, False,
                           self.configuracao['dificuldade'], self.gerador_ids.novo('P'), tipo='civilizacao',
-                          lider_nome=lider, lider_genero=genero)
+                          lider_nome=lider, lider_genero=genero, lider_id=f'{civ}:{lider}')
             self.jogadores.append(cpu)
             self.controladores_ia[cpu.id] = ControladorIA(cpu.id)
 
@@ -463,7 +468,7 @@ class Jogo:
 
         for jd in dados.get('jogadores',[]):
             j=Jogador(jd['id'],jd['nome'],jd['cor'],jd['civilizacao'],jd.get('humano',False),jd.get('dificuldade','Padrão'),jd.get('uid'),
-                      tipo=jd.get('tipo','civilizacao'),lider_nome=jd.get('lider_nome'),lider_genero=jd.get('lider_genero'))
+                      tipo=jd.get('tipo','civilizacao'),lider_nome=jd.get('lider_nome'),lider_genero=jd.get('lider_genero'),lider_id=jd.get('lider_id'))
             self.gerador_ids.observar(j.uid)
             j.tecnologias=set(jd.get('tecnologias',['Conhecimento Inicial']))
             j.politicas=set(jd.get('politicas',[])); j.era=jd.get('era','Antiga')
@@ -801,6 +806,8 @@ class Jogo:
             linhas.append(f'Civilização {jogador.civilizacao}: ' + ', '.join(self._descricao_modificador(m) for m in mods_civ))
         else:
             linhas.append(f'Civilização {jogador.civilizacao}: sem bônus exclusivo cadastrado ainda.')
+        if leaders.do_jogador(jogador):
+            linhas.append(f'Líder {jogador.lider_nome}: {leaders.descricao(jogador)}.')
         for tec in sorted(jogador.tecnologias):
             mods = TECNOLOGIAS.get(tec, {}).get('modificadores', [])
             if mods: linhas.append(f'Tecnologia {tec}: ' + ', '.join(self._descricao_modificador(m) for m in mods))
@@ -1834,7 +1841,12 @@ class Jogo:
         pygame.draw.rect(self.tela,(170,145,85),caixa,2,border_radius=10)
         dados=self.saudacao_atual or {'titulo':'Primeiro contato','texto':''}
         self.desenhar_texto_quebrado(dados.get('titulo','Primeiro contato'),self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+24,caixa.width-80,2,caixa.y+72)
-        self.desenhar_texto_quebrado(dados.get('texto',''),self.fonte,(225,225,225),caixa.x+25,caixa.y+86,caixa.width-50,4,caixa.bottom-70)
+        outro=self.jogador_por_uid(dados.get('jogador_uid'))
+        x=caixa.x+25
+        if outro and caixa.width>=460 and caixa.height>=270:
+            img=leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(100,125))
+            self.tela.blit(img,(x,caixa.y+78)); x+=115
+        self.desenhar_texto_quebrado(dados.get('texto',''),self.fonte,(225,225,225),x,caixa.y+86,caixa.right-x-25,4,caixa.bottom-70)
         self.rect_fechar_saudacao=pygame.Rect(caixa.centerx-60,caixa.bottom-50,120,32); self.botao(self.rect_fechar_saudacao,'Continuar',True,(57,102,69))
 
     def desenhar_modal_diplomacia(self):
@@ -2196,7 +2208,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.4',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.5',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
