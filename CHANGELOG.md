@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.8 — central de atividades, avisos e crônicas
+
+- Painel de três abas com ícones, contadores, abertura automática opcional (desativada por padrão), avisos não bloqueantes e leitura individual/coletiva. Atalho N para avisos e Diário na tela de resultado.
+- Pesquisa concluída indica novas capacidades tecnológicas; condições de uso específicas continuam nos motores existentes. Crônicas derivadas do barramento registram fundações, pesquisas, guerras, paz, governo, religião, mudanças urbanas e outros marcos de povos conhecidos, sem posições ocultas.
+- Save 4 preservado: campos opcionais para diário, leitura e preferência. Limites 1.000 avisos e 3.000 crônicas; priorizar avisos não lidos. Legados iniciam sem histórico retroativo.
+- Dez testes novos, incluindo integração gráfica e save/load. Quatro testes antigos atualizados para as regras vigentes de pesquisa com cidade, sete políticas e consumo alimentar integral sob ocupação. Suíte: 208 cadastrados, 199 passaram, 9 pulados por ausência de Pygame; homologação gráfica pendente.
+
 ## 0.39.7 — demografia e estabilidade urbana
 
 - Segunda campanha humana (Gregos, 646 pontos, dificuldade Padrão) motivou revisão de consumo, crescimento, exploração de melhorias e revoltas. Comparação exploratória com a primeira campanha (Romanos, 283 pontos, Fácil); condições diferentes impedem atribuição causal direta.

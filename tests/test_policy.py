@@ -19,7 +19,8 @@ class TestPolicy(unittest.TestCase):
 
     def test_catalogo(self):
         policy.validar_catalogo()
-        self.assertEqual(len(POLITICAS),6)
+        self.assertEqual(len(POLITICAS),7)
+        self.assertIn("Bem-estar cívico",POLITICAS)
         self.assertFalse(policy.disponiveis(self.j))
 
     def test_requisitos(self):

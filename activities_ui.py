@@ -1,56 +1,131 @@
-"""Painel de atividades: atalhos opcionais para os sistemas existentes."""
+"""Central de atividades, caixa de avisos e crônicas da partida."""
 import pygame
 import activities
+import diario
 import tech_ui
 import trade_ui
 import policy_ui
 import religion_ui
 
+TABS = [('pendencias', 'Pendências'), ('avisos', 'Avisos'), ('cronicas', 'Crônicas')]
+ICONES = {
+    'unidade': ('unidade', 'Guerreiro'), 'combate': ('unidade', 'Guerreiro'),
+    'cidade': ('cidade', 'Comum'), 'tecnologia': ('recurso', 'ciencia'),
+    'politica': ('recurso', 'lealdade'), 'governo': ('cidade', 'Capital'),
+    'religiao': ('recurso', 'fe'), 'economia': ('recurso', 'ouro'),
+    'diplomacia': ('recurso', 'lealdade'), 'geral': ('recurso', 'producao'),
+}
 
-def abrir(jogo):
+
+def abrir(jogo, aba='pendencias'):
     jogo.modal='atividades'
     jogo.menu_aberto=None
     jogo.ativ_pagina=0
     jogo.ativ_acoes=[]
+    jogo.ativ_aba=aba
+    jogo.ativ_detalhe=None
+
+
+def _icone(jogo, item, x, y):
+    categoria, nome = ICONES.get(item.get('tipo'), ICONES['geral'])
+    if item.get('atacante'):
+        categoria, nome = 'unidade', item['atacante']
+    jogo.assets.desenhar(jogo.tela, categoria, nome, (x, y), 30)
 
 
 def desenhar(jogo):
-    linhas=activities.listar(jogo)
-    w=min(840,jogo.largura_tela-30); h=min(620,jogo.altura_tela-30)
+    w=min(850,jogo.largura_tela-30); h=min(650,jogo.altura_tela-30)
     r=pygame.Rect((jogo.largura_tela-w)//2,(jogo.altura_tela-h)//2,w,h)
     pygame.draw.rect(jogo.tela,(48,52,59),r,border_radius=10)
+    pygame.draw.rect(jogo.tela,jogo.jogador_humano.cor,r,1,border_radius=10)
     jogo.ativ_acoes=[]
-    def botao(rect,t,acao,valor=None,ativo=True):
-        jogo.botao(rect,t,ativo)
+    def botao(rect,t,acao,valor=None,ativo=True,cor=None):
+        jogo.botao(rect,t,ativo,cor)
         if ativo: jogo.ativ_acoes.append((rect,acao,valor))
-    def txt(t,y,fonte=None,largura=None):
-        jogo.desenhar_texto_quebrado(t,fonte or jogo.fonte_pequena,(230,230,230),r.x+18,y,largura or w-36,1,y+40)
-    txt(f'Atividades pendentes ({len(linhas)})',r.y+12,jogo.fonte_grande,w-70)
+    def txt(t,x,y,fonte=None,largura=None,altura=38,cor=(230,230,230)):
+        jogo.desenhar_texto_quebrado(t,fonte or jogo.fonte_pequena,cor,x,y,
+                                    largura or w-36,1,y+altura)
+    txt('Atividades e diário',r.x+18,r.y+10,jogo.fonte_grande,w-75)
     botao(pygame.Rect(r.right-45,r.y+12,30,30),'X','fechar')
-    txt('Sugestões opcionais. Você pode avançar o turno sem resolvê-las.',r.y+55)
-    if h<240 or w<340:
-        txt('Amplie a janela para consultar as atividades.',r.y+100)
+    if h<290 or w<340:
+        txt('Amplie a janela para consultar o diário.',r.x+18,r.y+60)
         return
-    n=max(1,(h-150)//62)
-    ultima=max(0,(len(linhas)-1)//n)
-    jogo.ativ_pagina=min(ultima,max(0,jogo.ativ_pagina))
-    y=r.y+94
-    for item in linhas[jogo.ativ_pagina*n:(jogo.ativ_pagina+1)*n]:
-        pygame.draw.rect(jogo.tela,(61,68,76),(r.x+12,y,w-24,56),border_radius=5)
-        txt(item['titulo'],y+4,jogo.fonte_negrito,w-125)
-        txt(item['detalhe'],y+25,largura=w-125)
-        botao(pygame.Rect(r.right-90,y+13,72,30),'Abrir','abrir',item)
-        y+=62
-    if not linhas: txt('Nenhuma pendência detectada.',y)
-    botao(pygame.Rect(r.x+18,r.bottom-40,40,26),'<','pagina',-1,jogo.ativ_pagina>0)
-    botao(pygame.Rect(r.right-58,r.bottom-40,40,26),'>','pagina',1,jogo.ativ_pagina<ultima)
+    pendencias=activities.listar(jogo)
+    avisos=diario.nao_lidos(jogo)
+    labels=(f'Pendências ({len(pendencias)})',f'Avisos ({avisos})','Crônicas')
+    largura_aba=(w-40)//3
+    for i,(aba,_) in enumerate(TABS):
+        botao(pygame.Rect(r.x+16+i*(largura_aba+4),r.y+50,largura_aba,30),
+              labels[i],'aba',aba,cor=(94,77,48) if jogo.ativ_aba==aba else None)
+
+    if jogo.ativ_detalhe is not None:
+        item=jogo.ativ_detalhe
+        botao(pygame.Rect(r.x+16,r.y+91,86,28),'Voltar','voltar')
+        txt(diario.data_texto(item),r.x+112,r.y+97,largura=w-140)
+        y=r.y+135
+        if item.get('atacante') and item.get('defensor'):
+            jogo.assets.desenhar(jogo.tela,'unidade',item['atacante'],(r.x+20,y),32)
+            jogo.assets.desenhar(jogo.tela,'unidade',item['defensor'],(r.x+70,y),32)
+            y+=42
+        linhas=jogo.quebrar_texto(item['texto'],jogo.fonte,w-40)
+        passo=jogo.fonte.get_linesize()+4
+        n=max(1,(r.bottom-54-y)//passo)
+        ultima=max(0,(len(linhas)-1)//n)
+        jogo.ativ_pagina=min(ultima,max(0,jogo.ativ_pagina))
+        for linha in linhas[jogo.ativ_pagina*n:(jogo.ativ_pagina+1)*n]:
+            jogo.tela.blit(jogo.fonte.render(linha,True,(235,235,235)),(r.x+20,y))
+            y+=passo
+    else:
+        if jogo.ativ_aba=='pendencias':
+            linhas=pendencias
+            texto='Sugestões opcionais; o turno nunca exige resolvê-las.'
+            botao(pygame.Rect(r.right-174,r.y+88,158,28),
+                  'Autoabrir: '+('Sim' if jogo.ativ_auto else 'Não'),'auto')
+            vazio='Nenhuma pendência detectada.'
+        elif jogo.ativ_aba=='avisos':
+            linhas=list(reversed(jogo.notificacoes))
+            texto=f'{avisos} não lido(s) · {len(linhas)} registrado(s)'
+            botao(pygame.Rect(r.right-174,r.y+88,158,28),'Marcar todos lidos','ler_todos',ativo=avisos>0)
+            vazio='Nenhum aviso registrado.'
+        else:
+            linhas=list(reversed(jogo.cronicas))
+            texto='Acontecimentos dos povos conhecidos; mais recentes primeiro.'
+            vazio='Nenhuma crônica registrada nesta partida.'
+        txt(texto,r.x+18,r.y+89,largura=w-200 if jogo.ativ_aba!='cronicas' else w-36,altura=40)
+        y=r.y+132
+        n=max(1,(h-180)//68)
+        ultima=max(0,(len(linhas)-1)//n)
+        jogo.ativ_pagina=min(ultima,max(0,jogo.ativ_pagina))
+        for item in linhas[jogo.ativ_pagina*n:(jogo.ativ_pagina+1)*n]:
+            pend=jogo.ativ_aba=='pendencias'
+            novo=jogo.ativ_aba=='avisos' and not item['lido']
+            pygame.draw.rect(jogo.tela,(78,73,55) if novo else (61,68,76),
+                             (r.x+12,y,w-24,62),border_radius=5)
+            _icone(jogo,item,r.x+18,y+16)
+            if pend:
+                titulo=item['titulo']; detalhe=item['detalhe']
+            else:
+                titulo=diario.data_texto(item)
+                if jogo.ativ_aba=='avisos': titulo+=' · '+('Novo' if novo else 'Lido')
+                detalhe=item['texto']
+            txt(titulo,r.x+58,y+4,jogo.fonte_negrito,w-164,altura=19)
+            txt(detalhe,r.x+58,y+25,largura=w-164,altura=35)
+            botao(pygame.Rect(r.right-84,y+16,66,30),'Abrir' if pend else 'Ler',
+                  'abrir' if pend else 'detalhe',item)
+            y+=68
+        if not linhas: txt(vazio,r.x+18,y)
+    botao(pygame.Rect(r.x+18,r.bottom-38,40,26),'<','pagina',-1,jogo.ativ_pagina>0)
+    botao(pygame.Rect(r.right-58,r.bottom-38,40,26),'>','pagina',1,jogo.ativ_pagina<ultima)
     s=jogo.fonte_pequena.render(f'{jogo.ativ_pagina+1}/{ultima+1}',True,(230,230,230))
-    jogo.tela.blit(s,s.get_rect(center=(r.centerx,r.bottom-27)))
+    jogo.tela.blit(s,s.get_rect(center=(r.centerx,r.bottom-25)))
 
 
 def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
-        jogo.modal=None; return
+        if jogo.ativ_detalhe is not None:
+            jogo.ativ_detalhe=None; jogo.ativ_pagina=0
+        else: jogo.modal=None
+        return
     if e.type==pygame.MOUSEWHEEL:
         jogo.ativ_pagina=max(0,jogo.ativ_pagina-e.y); return
     if e.type!=pygame.MOUSEBUTTONDOWN or e.button!=1: return
@@ -58,6 +133,14 @@ def tratar_evento(jogo,e):
         if not rect.collidepoint(e.pos): continue
         if acao=='fechar': jogo.modal=None
         elif acao=='pagina': jogo.ativ_pagina=max(0,jogo.ativ_pagina+valor)
+        elif acao=='aba':
+            jogo.ativ_aba=valor; jogo.ativ_detalhe=None; jogo.ativ_pagina=0
+        elif acao=='auto': jogo.ativ_auto=not jogo.ativ_auto
+        elif acao=='ler_todos': diario.marcar_todos(jogo)
+        elif acao=='voltar': jogo.ativ_detalhe=None; jogo.ativ_pagina=0
+        elif acao=='detalhe':
+            jogo.ativ_detalhe=valor; jogo.ativ_pagina=0
+            if jogo.ativ_aba=='avisos': valor['lido']=True
         elif acao=='abrir':
             j=jogo.jogador_humano
             if valor['tipo']=='tecnologia' and j.cidades:

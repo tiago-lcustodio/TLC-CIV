@@ -139,6 +139,7 @@ def estado_comparavel(jogo):
         mapa[k]=sorted(mundo[k],key=lambda v:(v['x'],v['y']))
     mapa['rios']=sorted(sorted(e) for e in mundo['rios'])
     estado={k:d[k] for k in ('turno','ano','configuracao','jogadores','cidades','unidades',
-                            'acampamentos_barbaros','resultado_partida','id_counters','rng_state')}
+                            'acampamentos_barbaros','resultado_partida','id_counters','rng_state',
+                            'ativ_auto','notificacoes','cronicas')}
     estado['mapa']=mapa
     return json.loads(json.dumps(estado,ensure_ascii=False))

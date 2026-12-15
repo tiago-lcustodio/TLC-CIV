@@ -1,6 +1,7 @@
 """Classificação durante a partida e resultado final."""
 import pygame
 import victory
+import activities_ui
 
 
 def abrir(jogo):
@@ -43,8 +44,8 @@ def desenhar(jogo):
         txt('Vitória por pontuação no prazo ou por eliminação dos rivais.',caixa.y+79)
     rodape=caixa.bottom-48
     if final:
-        for i,(nome,acao) in enumerate([('Salvar resultado','salvar'),('Nova partida','novo'),('Sair','sair')]):
-            botao(pygame.Rect(x+i*(util//3),rodape,util//3-4,31),nome,acao)
+        for i,(nome,acao) in enumerate([('Salvar resultado','salvar'),('Diário','diario'),('Nova partida','novo'),('Sair','sair')]):
+            botao(pygame.Rect(x+i*(util//4),rodape,util//4-4,31),nome,acao)
     else:
         botao(pygame.Rect(x,rodape,110,31),'Fechar','fechar')
     if altura<400 or largura<400:
@@ -99,6 +100,7 @@ def tratar_evento(jogo,e):
         if acao=='fechar' and not jogo.resultado_partida: jogo.modal=None
         elif acao=='pagina': jogo.ranking_pagina=max(0,jogo.ranking_pagina+valor)
         elif acao=='foco': jogo.ranking_foco=valor
+        elif acao=='diario': activities_ui.abrir(jogo,'cronicas')
         elif acao=='salvar':
             jogo.ranking_msg='Resultado salvo.' if jogo.salvar_partida() else 'Falha ao salvar.'
         elif acao in ('novo','sair') and jogo.resultado_partida: return acao

@@ -125,8 +125,10 @@ class TestSiege(unittest.TestCase):
         normal,_=economy.detalhamento_rendimentos_cidade(self.g,self.c)
         self.assertEqual(ocupado['producao'],0)
         self.assertEqual(ocupado['lealdade'],0)
-        for chave in ('alimento','ouro','ciencia','fe'):
+        for chave in ('alimento_bruto','ouro','ciencia','fe'):
             self.assertEqual(ocupado[chave],normal[chave]//2)
+        self.assertEqual(ocupado['consumo_alimento'],normal['consumo_alimento'])
+        self.assertEqual(ocupado['alimento'],normal['alimento_bruto']//2-normal['consumo_alimento'])
         self.assertTrue(self.c.iniciar_producao('unidade','Guerreiro',self.a,2,self.g)[0])
 
     def test_capital_sem_cidades_restantes(self):

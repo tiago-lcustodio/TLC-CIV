@@ -42,6 +42,7 @@ import victory_ui
 import barbaros
 import activities
 import activities_ui
+import diario
 import movement
 import dashboard_ui
 import leaders
@@ -135,8 +136,6 @@ class Jogo:
             f'Mapa seed {self.mundo.seed}: {self.mundo.rios_criados} bacia(s) e {self.mundo.afluentes_criados} afluente(s) — densidade {self.mundo.densidade_rios}. '
             f'Dica: valor = estoque; (+X/t) = ganho por turno; Produção = +X/t.'
         )
-        self.notificacoes = []
-        self.notificacao_atual = None
         self.ajuda_contexto = None
         self.ultimo_clique_esquerdo_ms = -1000
         self.ultimo_clique_esquerdo_tile = None
@@ -153,6 +152,7 @@ class Jogo:
 
         self._criar_jogadores()
         self.jogador_humano = self.jogadores[0]
+        diario.inicializar(self)
         self._criar_posicoes_iniciais()
         self._criar_cidades_estado_iniciais()
         self._criar_barbaros_iniciais()
@@ -562,7 +562,8 @@ class Jogo:
                     c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
                     c.em_revolta=c.felicidade<=-5
         self._sincronizar_capitais(); self.unidade_selecionada=None; self.cidade_modal=None; self.modal=None; self.menu_aberto=None
-        self.notificacoes=[]; self.notificacao_atual=None; self.ajuda_contexto=None
+        diario.inicializar(self,dados)
+        self.ajuda_contexto=None
         self.processando_turno=False; self.status_processamento_turno=''; self._gerador_processamento_turno=None; self._mensagens_processamento_turno=[]
         self.offset_x=self.offset_y=0; self._atualizar_layout()
         self.atualizar_visibilidade_todos()
@@ -935,9 +936,9 @@ class Jogo:
         if cidade.em_revolta and not estava:
             texto=f'{cidade.nome} entrou EM REVOLTA: Felicidade {cidade.felicidade}.'
             self.eventos.emitir(ON_CITY_REVOLT,self.turno,cidade_id=cidade.id,felicidade=cidade.felicidade)
-            if notificar: self.adicionar_notificacao(texto)
+            if notificar: self.adicionar_notificacao(texto,"cidade")
         elif estava and not cidade.em_revolta and notificar:
-            self.adicionar_notificacao(f'{cidade.nome} saiu do estado de revolta.')
+            self.adicionar_notificacao(f'{cidade.nome} saiu do estado de revolta.','cidade')
 
         dono=self.jogador_por_id(cidade.dono_id)
         if cidade.lealdade<=-5 and dono and dono.tipo=='civilizacao':
@@ -954,7 +955,7 @@ class Jogo:
                 texto=f'{cidade.nome} abandonou {antigo_nome} e tornou-se uma Cidade-Estado independente.'
                 # Se a cidade estiver visível, ela pode ser encontrada diplomaticamente imediatamente.
                 self.verificar_primeiros_contatos()
-            if notificar: self.adicionar_notificacao(texto)
+            if notificar: self.adicionar_notificacao(texto,"cidade")
             return True
         return False
 
@@ -1117,7 +1118,7 @@ class Jogo:
         self.modal=None; self.atualizar_visibilidade_todos(); self.verificar_primeiros_contatos(); self.mensagem=f'Cidade {nome} fundada.'
         if len(self.jogador_humano.cidades)==1:
             self.mensagem+=' Escolha uma pesquisa e uma produção no painel Atividades.'
-            activities_ui.abrir(self)
+            self._solicitar_atividades_auto()
 
     def fundar_cidade_cpu(self,jogador,unidade):
         if not self.pode_fundar_unidade(jogador,unidade): return False
@@ -1168,16 +1169,20 @@ class Jogo:
         else:
             self.mensagem=motivo
 
-    def adicionar_notificacao(self,texto):
-        self.notificacoes.append(texto)
+    def adicionar_notificacao(self,texto,tipo='geral'):
+        diario.avisar(self,texto,tipo)
 
     def adicionar_notificacao_combate(self,texto,atacante,defensor):
-        self.notificacoes.append({'texto':texto,'atacante':atacante,'defensor':defensor})
+        diario.avisar(self,texto,'combate',atacante=atacante,defensor=defensor)
 
-    def _abrir_proxima_notificacao(self):
-        if self.notificacoes and self.modal is None:
-            self.notificacao_atual=self.notificacoes.pop(0)
-            self.modal='aviso'
+    def _solicitar_atividades_auto(self):
+        self._ativ_auto_pendente=self.ativ_auto and bool(activities.listar(self))
+        self._abrir_atividades_auto()
+
+    def _abrir_atividades_auto(self):
+        if self._ativ_auto_pendente and self.modal is None:
+            self._ativ_auto_pendente=False
+            activities_ui.abrir(self)
 
     def _processar_cidade_turno(self, jogador, c, notificar=False):
         """Processa uma única cidade e devolve as mensagens geradas."""
@@ -1197,19 +1202,19 @@ class Jogo:
         if c.populacao<pop_anterior:
             texto=f'{c.nome} perdeu população por escassez de alimentos.'
             mensagens.append(texto)
-            if notificar: self.adicionar_notificacao(texto)
+            if notificar: self.adicionar_notificacao(texto,"cidade")
         elif c.turnos_fome==1 and notificar:
-            self.adicionar_notificacao(f'{c.nome}: reservas esgotadas. Déficit alimentar pode reduzir a população.')
+            self.adicionar_notificacao(f'{c.nome}: reservas esgotadas. Déficit alimentar pode reduzir a população.','cidade')
         if cresceu:
             mensagens.append(f'{c.nome} cresceu para {c.populacao}')
             self.eventos.emitir(ON_CITY_GROWTH,self.turno,cidade_id=c.id,populacao_anterior=pop_anterior,populacao=c.populacao)
-            if notificar: self.adicionar_notificacao(f'{c.nome} cresceu para População {c.populacao}.')
+            if notificar: self.adicionar_notificacao(f'{c.nome} cresceu para População {c.populacao}.','cidade')
         if expansoes:
             novos=self._expandir_territorio_cidade(c)
             texto_exp=f'{c.nome} expandiu suas fronteiras para raio {c.raio_territorio} (+{novos} tiles).'
             mensagens.append(texto_exp)
             self.eventos.emitir(ON_BORDER_EXPANDED,self.turno,cidade_id=c.id,raio=c.raio_territorio,novos_tiles=novos)
-            if notificar: self.adicionar_notificacao(texto_exp)
+            if notificar: self.adicionar_notificacao(texto_exp,"cidade")
 
         # Revolta e secessão são avaliadas antes da produção do turno.
         secedeu=self.verificar_estabilidade_cidade(c,notificar=notificar)
@@ -1234,11 +1239,11 @@ class Jogo:
             c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
             self.verificar_estabilidade_cidade(c,notificar=notificar)
             mensagens.append(texto)
-            if notificar: self.adicionar_notificacao(texto+' Escolha a próxima produção em Atividades.')
+            if notificar: self.adicionar_notificacao(texto+' Escolha a próxima produção em Atividades.','cidade')
         elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
             texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço ou população suficiente.'
             mensagens.append(texto)
-            if notificar: self.adicionar_notificacao(texto)
+            if notificar: self.adicionar_notificacao(texto,"cidade")
         return mensagens
 
     def iterar_cidades_jogador(self,jogador,notificar=False,processadas=None):
@@ -1311,8 +1316,7 @@ class Jogo:
         self.selecionar_proxima_unidade(preservar_mensagem=True)
         if self.modal is None:
             self._abrir_proxima_saudacao()
-        if self.modal is None:
-            self._abrir_proxima_notificacao()
+        self._solicitar_atividades_auto()
         qtd=len(activities.listar(self))
         if qtd: self.mensagem+=f' | Atividades: {qtd} pendência(s).'
         self._ativ_cache_ate=0
@@ -1376,7 +1380,9 @@ class Jogo:
                 self._ativ_cache_qtd=len(activities.listar(self))
                 self._ativ_cache_ate=agora+350
             qtd=self._ativ_cache_qtd
-            self.botao(self.rect_atividades,f'Atividades ({qtd})',True,(94,77,48) if qtd else None)
+            avisos=diario.nao_lidos(self)
+            rotulo=f'Ativ. {qtd} | Avisos {avisos}'
+            self.botao(self.rect_atividades,rotulo,True,(94,77,48) if qtd or avisos else None)
         else: self.botao(self.rect_atividades,'Atividades',False)
         livre=not self.processando_turno and self.resultado_partida is None
         u=self.unidade_selecionada
@@ -1885,25 +1891,6 @@ class Jogo:
             y=self.desenhar_texto_quebrado(l,self.fonte,(220,220,220),caixa.x+25,y,caixa.width-50,3,caixa.bottom-60)
         self.rect_fechar_generico=pygame.Rect(caixa.centerx-50,caixa.bottom-48,100,32); self.botao(self.rect_fechar_generico,'Fechar')
 
-    def desenhar_modal_aviso(self):
-        combate=isinstance(self.notificacao_atual,dict)
-        largura=min(700 if combate else 600,self.largura_tela-40); altura=min(340 if combate else 240,self.altura_tela-40)
-        caixa=pygame.Rect((self.largura_tela-largura)//2,(self.altura_tela-altura)//2,largura,altura)
-        pygame.draw.rect(self.tela,(52,57,65),caixa,border_radius=10); pygame.draw.rect(self.tela,self.jogador_humano.cor,caixa,2,border_radius=10)
-        self.tela.blit(self.fonte_grande.render('Aviso da civilização',True,(245,235,190)),(caixa.x+25,caixa.y+24))
-        aviso=self.notificacao_atual or ''
-        y=caixa.y+75
-        if isinstance(aviso,dict):
-            texto=aviso['texto']
-            self.assets.desenhar(self.tela,'unidade',aviso['atacante'],(caixa.x+25,y),30)
-            self.tela.blit(self.fonte_pequena.render('Atacante',True,(230,230,230)),(caixa.x+60,y+7))
-            self.assets.desenhar(self.tela,'unidade',aviso['defensor'],(caixa.centerx,y),30)
-            self.tela.blit(self.fonte_pequena.render('Defensor',True,(230,230,230)),(caixa.centerx+35,y+7))
-            y+=38
-        else: texto=aviso
-        self.desenhar_texto_quebrado(texto,self.fonte,(230,230,230),caixa.x+25,y,caixa.width-50,3,caixa.bottom-60)
-        self.rect_fechar_aviso=pygame.Rect(caixa.centerx-55,caixa.bottom-50,110,32); self.botao(self.rect_fechar_aviso,'Continuar',True,(57,102,69))
-
     def tratar_click_mapa(self, pos, botao, duplo=False):
         tile = self.tela_para_tile(pos)
         if not tile:
@@ -2060,11 +2047,6 @@ class Jogo:
             if fechar:
                 self.modal=None; self.ajuda_contexto=None
             return
-        if self.modal=='aviso':
-            fechar=(e.type==pygame.KEYDOWN and e.key in (pygame.K_RETURN,pygame.K_KP_ENTER,pygame.K_ESCAPE)) or (e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and self.rect_fechar_aviso.collidepoint(e.pos))
-            if fechar:
-                self.modal=None; self.notificacao_atual=None; self._abrir_proxima_notificacao()
-            return
         if self.modal=='atividades':
             activities_ui.tratar_evento(self,e)
             return
@@ -2076,7 +2058,7 @@ class Jogo:
             if fechar:
                 self.modal=None; self.saudacao_atual=None
                 self._abrir_proxima_saudacao()
-                if self.modal is None: self._abrir_proxima_notificacao()
+                self._abrir_atividades_auto()
             return
         if self.modal=='religiao':
             religion_ui.tratar_evento(self,e)
@@ -2117,6 +2099,10 @@ class Jogo:
                 if self.processando_turno:
                     continue
                 if self.resultado_partida is not None:
+                    if self.modal=='atividades':
+                        activities_ui.tratar_evento(self,e)
+                        if self.modal is None: self.modal='resultado'
+                        continue
                     self.modal='resultado'
                     acao=victory_ui.tratar_evento(self,e)
                     if acao in ('novo','sair'): return acao
@@ -2135,6 +2121,8 @@ class Jogo:
                         self.menu_aberto=None; self.selecionar_unidade(None)
                     elif e.key==pygame.K_SPACE:
                         self.proximo_turno()
+                    elif e.key==pygame.K_n:
+                        activities_ui.abrir(self,'avisos')
                     elif e.key==pygame.K_TAB:
                         self.selecionar_proxima_unidade(self.unidade_selecionada)
                     elif e.key==pygame.K_g:
@@ -2232,13 +2220,12 @@ class Jogo:
             if self.modal=='nome_cidade': self.desenhar_modal_nome()
             elif self.modal=='administracao': urban_ui.desenhar(self)
             elif self.modal=='cidade': self.desenhar_modal_cidade()
-            elif self.modal=='aviso': self.desenhar_modal_aviso()
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='atividades': activities_ui.desenhar(self)
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.7',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.8',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

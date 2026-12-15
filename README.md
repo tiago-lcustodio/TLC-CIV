@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.7, revisão de demografia e estabilidade urbana.
+**Estado:** protótipo v0.39.8, central de atividades, avisos e crônicas.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -134,3 +134,7 @@ Cidades-estado conhecidas acumulam influência de cada civilização: +1/turno c
 ## Revisão 0.39.7
 
 Cada habitante consome 2 alimentos/turno. Base urbana de alimento 3 mais terreno, infraestrutura e bônus. O crescimento consome 30+15×(população−1) da reserva, exige saldo positivo e felicidade não negativa, e não ocorre em ocupação/revolta ou com crescimento contido. Após três turnos consecutivos de reservas insuficientes perde-se um habitante, sem reduzir a população abaixo de 1. Reservas novas são limitadas a duas vezes o custo do próximo crescimento. Cada habitante explora até uma melhoria válida; o motor escolhe primeiro alimento quando há necessidade e depois rendimento. Melhorias não exploradas continuam no mapa. Felicidade recalculada: base 3, pressão populacional até −8, fome −2, ocupação −3, infraestrutura e políticas. Praça Pública (+3, Cerâmica, custo 18), Templo (+1), Bem-estar cívico (+2, Cerâmica). Em Cidade > Administração: consultar balanço, conter crescimento ou realizar festival de 15 ouro (+5 felicidade, 8 turnos, intervalo 12), inclusive em revolta. IA também utiliza festivais e prioriza suprimento alimentar. Save 4 mantido; partidas antigas em andamento têm reservas migradas e felicidade recalculada, população e pontuação histórica preservadas. Valores provisórios; iniciar partida nova para comparação.
+
+## Revisão 0.39.8
+
+O botão Ativ. / Avisos reúne três abas. **Pendências** apresenta atalhos com ícones e contador. Ative “Autoabrir: Sim” para abrir o painel após fundar a primeira cidade e no início de turnos com pendências; por padrão, permanece desativado. **Avisos** (atalho N) guarda as mensagens da civilização sem interromper o jogo: abra para ler ou marque todos como lidos. A conclusão de pesquisa informa os novos desbloqueios tecnológicos (unidades, construções, melhorias, políticas, governos e pesquisas), sujeitos ainda às condições locais de uso. **Crônicas** registra acontecimentos próprios e de povos já conhecidos, sem revelar posições ou nomes de cidades estrangeiras ocultas. Consulte também pelo botão Diário na tela final. Avisos e crônicas persistem no save 4, inclusive estado de leitura e preferência de abertura; saves anteriores começam com diário vazio. Limites: 1.000 avisos e 3.000 crônicas por partida, priorizando avisos não lidos.

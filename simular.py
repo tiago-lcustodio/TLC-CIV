@@ -22,6 +22,7 @@ import policy
 import religion
 import research
 import trade
+import diario
 
 
 def configuracao(seed,turnos=100,cpus=3,mapa=36,dificuldade='Padrão'):
@@ -105,9 +106,10 @@ def executar(config,pasta,checkpoint=0):
             tempos.append(tempo)
             metricas.extend(auditoria.medir(jogo,atual,tempo))
             auditar(jogo)
-            # Descarta somente mensagens visuais, não eventos nem dados do motor.
+            # Descarta estado visual transitório, não eventos nem dados do motor.
             jogo.modal=None
-            jogo.notificacoes.clear()
+            # O piloto lê os avisos, sem apagar o diário persistente.
+            diario.marcar_todos(jogo)
             jogo.saudacoes_pendentes.clear()
             jogo._mensagens_processamento_turno.clear()
             if checkpoint and atual%checkpoint==0:

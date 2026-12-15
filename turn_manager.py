@@ -12,6 +12,7 @@ import religion
 import victory
 import movement
 import city_states
+import diario
 
 
 def sequencia_proximo_turno(self):
@@ -92,13 +93,17 @@ def sequencia_proximo_turno(self):
             continue
         if not jogador.humano:
             research.escolher_ia(jogador, self)
+        antes = diario.desbloqueios(jogador,self) if jogador.humano and jogador.pesquisa_atual else set()
         nome = research.processar(jogador, self.turno, self.eventos, self)
         if nome:
             texto=f'{jogador.civilizacao}: pesquisa concluída — {nome}.'
             self._mensagens_processamento_turno.append(texto)
             if jogador.humano:
                 sugestao=' Escolha a próxima pesquisa em Atividades.' if research.disponiveis(jogador,self) else ' Todas as tecnologias disponíveis foram pesquisadas.'
-                self.adicionar_notificacao(texto+sugestao)
+                novos=diario.desbloqueios(jogador,self)-antes
+                desbloqueados=diario.texto_desbloqueios(novos)
+                detalhe=f" Desbloqueios: {desbloqueados}." if desbloqueados else ""
+                self.adicionar_notificacao(texto+detalhe+sugestao, tipo="tecnologia")
         yield
 
     self.status_processamento_turno='Processando rotas comerciais...'

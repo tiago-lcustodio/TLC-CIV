@@ -122,3 +122,7 @@ Consumo 2 por habitante/turno; alimento-base 3/cidade, mais terreno e modificado
 ### Decisão para 0.39.13 (planejada)
 
 Estradas deixam de ser melhorias manuais de trabalhadores. Rotas locais surgem automaticamente entre cidades próximas próprias com caminho terrestre viável; rotas distantes usam caravanas designadas, com geração progressiva de estrada ao longo da rota e respeito a fronteiras. Preservar estradas existentes e esclarecer comércio recebido/originado. Não implementado na 0.39.7.
+
+## Atividades e diário v0.39.8
+
+Pendências continuam derivadas do estado, nunca obrigatórias. A abertura automática é opcional e inicialmente desligada. Avisos pessoais ficam registrados com data e leitura, sem série de pop-ups; mensagens de primeiro contato mantêm as saudações. A aba Crônicas reúne a história observável dos povos conhecidos (inclui notícias de pesquisa, fundações, diplomacia, mudanças de governo, religião e acontecimentos humanos). O diário não retroage a acontecimentos de saves antigos nem mostra coordenadas ocultas. Limites: mil avisos (prioriza os não lidos) e três mil acontecimentos de crônica. A conclusão de pesquisa informa capacidades tecnológicas habilitadas, não uma garantia de que toda cidade ou tile possa utilizá-las imediatamente.
