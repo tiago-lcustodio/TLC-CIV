@@ -82,8 +82,8 @@ Pesquise Comércio, construa Mercado e negocie fronteiras abertas. Abra Economia
 
 ## Políticas
 
-Abra Política para adotar uma orientação civilizacional desbloqueada por tecnologia. Uma política ativa, adoção gratuita e dez turnos entre mudanças. O efeito vale imediatamente para rendimentos e combate; a troca remove os bônus anteriores. IA escolhe pelas mesmas regras. Governo e religião completos virão nas próximas versões.
+Abra Política → Políticas para adotar orientações civilizacionais desbloqueadas por tecnologia. A quantidade de políticas ativas depende do governo; adoção gratuita e dez turnos entre mudanças. O efeito vale imediatamente para rendimentos e combate; a substituição remove apenas os bônus da política retirada. IA escolhe pelas mesmas regras. Religião virá na próxima versão.
 
 ## Governos
 
-Abra Política → Governos. Organização tribal começa com uma vaga. Organização Cívica e tecnologias específicas desbloqueiam Monarquia, Oligarquia e República, cada qual com duas vagas e bônus próprio. Mudanças gratuitas com intervalo de 20 turnos; políticas continuam com intervalo de 10 turnos. Ao preencher vagas, escolha explicitamente a política substituída; ao reduzir vagas, escolha qual manter. Saves antigos começam no governo tribal.
+Abra Política → Governos. Organização tribal começa com uma vaga. Organização Cívica e tecnologias específicas desbloqueiam Monarquia, Oligarquia e República, cada qual com duas vagas e bônus próprio. Mudanças gratuitas com intervalo de 20 turnos; políticas continuam com intervalo de 10 turnos. Se todas as vagas estiverem preenchidas, escolha explicitamente a política substituída; ao reduzir vagas, escolha qual manter. Saves antigos começam no governo tribal.

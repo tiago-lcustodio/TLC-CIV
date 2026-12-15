@@ -78,7 +78,9 @@ def desenhar(jogo):
         jogo.tela.set_clip(clip)
         efeito=f"{dados['vagas']} vaga(s) | {dados['efeito']}" if governo else dados['efeito']
         texto(efeito,y+28,util-105)
-        texto('Ativo' if adotado else 'Disponível' if ok else motivo,y+49,util-105,(180,225,190) if adotado or ok else (230,190,150))
+        requisitos=', '.join(r['id'] for r in dados.get('requisitos',[])) if governo else dados['tecnologia']
+        detalhe='Ativo' if adotado else ('Requer: '+requisitos if requisitos else 'Disponível') if ok else motivo
+        texto(detalhe,y+49,util-105,(180,225,190) if adotado or ok else (230,190,150))
         botao(pygame.Rect(caixa.right-113,y+14,88,30),'Ativo' if adotado else 'Adotar','confirmar',(jogo.pol_aba,nome),ok)
         y+=80
     by=caixa.bottom-57

@@ -5,7 +5,6 @@ from events import ON_POLICY_CHANGED
 import government
 
 INTERVALO_TROCA = 10
-VAGAS_BASE = 1
 
 
 def validar_catalogo():
