@@ -1,0 +1,42 @@
+import unittest
+from types import SimpleNamespace
+from players import Jogador
+from entities import Cidade, Unidade
+import activities
+
+
+class TestActivities(unittest.TestCase):
+    def setUp(self):
+        self.j=Jogador(0,'A',(1,2,3),'Romanos')
+        self.c=Cidade('Roma',1,1,0,'C1')
+        self.u=Unidade('Colono',1,1,0,'U1')
+        self.j.unidades=[self.u]
+        self.g=SimpleNamespace(jogador_humano=self.j,turno=1,unidades=[self.u],resultado_partida=None)
+
+    def test_primeira_cidade(self):
+        self.assertEqual([a['tipo'] for a in activities.listar(self.g)],['unidade'])
+        self.j.cidades=[self.c]
+        self.assertEqual([a['tipo'] for a in activities.listar(self.g)],['tecnologia','cidade'])
+
+    def test_atividade_resolvida_e_nova_pendencia(self):
+        self.j.cidades=[self.c]
+        self.j.definir_pesquisa('Agricultura')
+        self.c.iniciar_producao('unidade','Guerreiro',self.j,2)
+        self.assertFalse(activities.listar(self.g))
+        self.c.avancar_producao(12)
+        self.assertEqual([a['tipo'] for a in activities.listar(self.g)],['cidade'])
+
+    def test_ferimento_e_fim_partida(self):
+        self.u.vida=50
+        self.assertTrue(any('ferido' in a['titulo'] for a in activities.listar(self.g)))
+        self.g.resultado_partida={}
+        self.assertFalse(activities.listar(self.g))
+
+    def test_politica_e_religiao(self):
+        self.j.cidades=[self.c]
+        self.j.tecnologias.add('Cerimonial')
+        self.j.fe=40
+        self.c.construcoes=['Templo']
+        tipos=[a['tipo'] for a in activities.listar(self.g)]
+        self.assertIn('politica',tipos)
+        self.assertIn('religiao',tipos)

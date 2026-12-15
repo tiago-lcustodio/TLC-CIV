@@ -1,7 +1,10 @@
 """Pendências derivadas do estado; não executa ações nem altera a partida."""
 import research
 import combat
-from data import UNIDADES, CONSTRUCOES, TECNOLOGIAS
+from data import TECNOLOGIAS, CRENCAS
+import policy
+import government
+import religion
 
 
 def listar(jogo):
@@ -17,7 +20,13 @@ def listar(jogo):
         opcoes=research.disponiveis(j,jogo)
         if not j.pesquisa_atual and opcoes:
             sugestao=min(opcoes,key=lambda n:(TECNOLOGIAS[n]['custo_ciencia'],n))
-            add('tecnologia','Escolher pesquisa',f'Sugestão: {sugestao}. Escolha livre.')
+            add('tecnologia','Escolher pesquisa',f'Sugestão: {sugestao}. Escolha livre.',sugestao)
+        if len(j.politicas)<policy.vagas(j) and any(policy.verificar(jogo,j,n)[0] for n in policy.disponiveis(j,jogo)):
+            add('politica','Adotar política','Há uma vaga disponível e políticas desbloqueadas.')
+        if j.governo==government.INICIAL and any(government.verificar(jogo,j,n)[0] for n in government.disponiveis(j,jogo)):
+            add('governo','Escolher governo','Há um governo avançado disponível.')
+        if not j.religiao_fundada and any(religion.verificar_fundacao(jogo,j,c,next(iter(CRENCAS)))[0] for c in j.cidades):
+            add('religiao','Fundar religião','Templo e Fé suficientes; escolha uma crença.')
     for c in j.cidades:
         if c.em_revolta: add('cidade',f'{c.nome}: revolta','Produção suspensa. Verifique felicidade.',c.id)
         elif c.ocupada(jogo.turno): add('cidade',f'{c.nome}: ocupação',f'Termina no turno {c.ocupacao_ate}.',c.id)
@@ -30,10 +39,11 @@ def listar(jogo):
             elif c.producao_investida>=c.custo_producao_atual:
                 add('cidade',f'{c.nome}: produção aguardando','Verifique espaço livre ou população.',c.id)
     if j.cidades and j.ouro<0: add('economia','Tesouro deficitário',f'Saldo: {j.ouro} ouro.')
+    hostis=[v for v in jogo.unidades if v.dono_id!=j.id and (v.x,v.y) in j.visivel and not v.esta_embarcada and combat.hostis(jogo,j.id,v.dono_id)]
     for u in j.unidades:
         if u.esta_embarcada: continue
         if u.vida<u.vida_max:
             add('unidade',f'{u.tipo}: ferido',f'{u.vida}/{u.vida_max} PV. Fortificar permite recuperar vida.',u.id)
-        if any(v.dono_id!=j.id and (v.x,v.y) in j.visivel and not v.esta_embarcada and combat.hostis(jogo,j.id,v.dono_id) and combat.distancia(u,v)<=2 for v in jogo.unidades):
+        if any(combat.distancia(u,v)<=2 for v in hostis):
             add('unidade',f'{u.tipo}: inimigo próximo','Unidade hostil visível a até dois tiles.',u.id)
     return itens

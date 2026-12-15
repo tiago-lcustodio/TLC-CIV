@@ -17,6 +17,13 @@ class TestResearch(unittest.TestCase):
         self.c = Cidade('Roma', 1, 1, 0, 'C1')
         self.j.cidades=[self.c]
 
+    def test_sem_cidade_nao_pesquisa(self):
+        self.j.cidades.clear()
+        self.assertFalse(research.selecionar(self.j,'Agricultura')[0])
+        self.assertFalse(research.disponiveis(self.j))
+        self.j.cidades=[self.c]
+        self.assertTrue(research.selecionar(self.j,'Agricultura')[0])
+
     def test_catalogo(self):
         research.validar_catalogo()
         ciclo = {'A': {'era': 'Antiga', 'custo_ciencia': 1, 'pre_requisitos': ['B']},

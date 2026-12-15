@@ -1069,7 +1069,7 @@ class Jogo:
         c=Cidade(nome,u.x,u.y,u.dono_id); self._adicionar_cidade(c); self._remover_unidade(u)
         self.modal=None; self.atualizar_visibilidade_todos(); self.verificar_primeiros_contatos(); self.mensagem=f'Cidade {nome} fundada.'
         if len(self.jogador_humano.cidades)==1:
-            self.adicionar_notificacao('Primeira cidade fundada! Escolha uma pesquisa e uma produção no painel Atividades.')
+            self.mensagem+=' Escolha uma pesquisa e uma produção no painel Atividades.'
             activities_ui.abrir(self)
 
     def fundar_cidade_cpu(self,jogador,unidade):
@@ -1180,7 +1180,7 @@ class Jogo:
                 self.eventos.emitir(ON_BUILDING_COMPLETED,self.turno,cidade_id=c.id,construcao=nome,dono_id=jogador.id)
                 texto=f'{c.nome} concluiu a construção {nome}.'
             mensagens.append(texto)
-            if notificar: self.adicionar_notificacao(texto)
+            if notificar: self.adicionar_notificacao(texto+' Escolha a próxima produção em Atividades.')
         elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
             texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço ou população suficiente.'
             mensagens.append(texto)
@@ -1258,8 +1258,9 @@ class Jogo:
             self._abrir_proxima_saudacao()
         if self.modal is None:
             self._abrir_proxima_notificacao()
-        if activities.listar(self):
-            self.mensagem+=f' | Atividades: {len(activities.listar(self))} pendência(s).'
+        qtd=len(activities.listar(self))
+        if qtd: self.mensagem+=f' | Atividades: {qtd} pendência(s).'
+        self._ativ_cache_ate=0
 
     def processar_turno_incremental(self):
         """Consome uma pequena quantidade de trabalho por frame.
@@ -1315,7 +1316,11 @@ class Jogo:
             surf=self.fonte_pequena.render(txt,True,(235,235,235)); self.tela.blit(surf,surf.get_rect(center=rect.center))
 
         if not self.processando_turno and self.resultado_partida is None:
-            qtd=len(activities.listar(self))
+            agora=pygame.time.get_ticks()
+            if agora>=getattr(self,'_ativ_cache_ate',0):
+                self._ativ_cache_qtd=len(activities.listar(self))
+                self._ativ_cache_ate=agora+350
+            qtd=self._ativ_cache_qtd
             self.botao(self.rect_atividades,f'Atividades ({qtd})',True,(94,77,48) if qtd else None)
         else: self.botao(self.rect_atividades,'Atividades',False)
 

@@ -3,6 +3,8 @@ import pygame
 import activities
 import tech_ui
 import trade_ui
+import policy_ui
+import religion_ui
 
 
 def abrir(jogo):
@@ -26,6 +28,9 @@ def desenhar(jogo):
     txt(f'Atividades pendentes ({len(linhas)})',r.y+12,jogo.fonte_grande,w-70)
     botao(pygame.Rect(r.right-45,r.y+12,30,30),'X','fechar')
     txt('Sugestões opcionais. Você pode avançar o turno sem resolvê-las.',r.y+55)
+    if h<240 or w<340:
+        txt('Amplie a janela para consultar as atividades.',r.y+100)
+        return
     n=max(1,(h-150)//62)
     ultima=max(0,(len(linhas)-1)//n)
     jogo.ativ_pagina=min(ultima,max(0,jogo.ativ_pagina))
@@ -57,6 +62,12 @@ def tratar_evento(jogo,e):
             j=jogo.jogador_humano
             if valor['tipo']=='tecnologia' and j.cidades:
                 jogo.modal='tecnologia'; tech_ui.abrir(jogo)
+                if valor['alvo']: jogo.tech_foco=valor['alvo']
+            elif valor['tipo'] in ('politica','governo') and j.cidades:
+                jogo.modal='politica'; policy_ui.abrir(jogo)
+                jogo.pol_aba=valor['tipo']
+            elif valor['tipo']=='religiao' and j.cidades:
+                jogo.modal='religiao'; religion_ui.abrir(jogo)
             elif valor['tipo']=='economia' and j.cidades:
                 jogo.modal='economia'; trade_ui.abrir(jogo)
             elif valor['tipo']=='cidade':

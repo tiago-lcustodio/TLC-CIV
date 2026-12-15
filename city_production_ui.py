@@ -26,7 +26,7 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
     # Espaço inferior reservado aos controles e ao motivo de bloqueio.
     if cidade.producao_nome:
         rect=pygame.Rect(x,y+32,largura,27)
-        jogo.botao(rect,'Pausar produção atual',True)
+        jogo.botao(rect,'Cancelar / pausar produção',True)
         jogo.producao_acoes.append((rect,'pausar',None))
         y+=34
     linhas=max(0,(caixa.bottom-y-100)//34)

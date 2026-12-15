@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.1, revisão de balanceamento após a primeira campanha.
+**Estado:** protótipo v0.39.2, gerenciamento e assistente de atividades após a primeira campanha.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -110,3 +110,7 @@ Relatórios em `auditorias/<data>/seed-<seed>/`: metricas.csv, eventos.json, res
 ## Revisão 0.39.1
 
 Produção-base 2, bônus populacional +1/+2/+3 aos níveis 3/6/9. Bárbaros têm atributos próprios por dificuldade, atacam qualquer povo e podem danificar (não conquistar) cidades. Combate entre unidades usa força ponderada pela vida e variação independente de ±20% no dano com RNG salvo. A previsão permanece estimativa central. Novas partidas usam limites de acampamentos revisados; saves antigos preservam os acampamentos já existentes.
+
+## Revisão 0.39.2
+
+Atividades no menu superior lista pendências acionáveis sem impedir avanço de turno. Ao fundar a primeira cidade abre automaticamente; pesquisa, política, religião e economia exigem cidade própria. Projetos urbanos podem ser pausados ou substituídos: os pontos investidos ficam associados ao item e retornam ao retomá-lo. Colono consome população na conclusão com espaço livre e população suficiente. Saves antigos preservam custos populacionais antecipados. Transferência de cidade descarta projetos ativos e pausados. Alertas e sugestões não escolhem ações pelo jogador.

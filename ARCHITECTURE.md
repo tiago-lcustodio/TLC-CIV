@@ -116,3 +116,7 @@ simular.py inicializa Jogo com SDL dummy e consome o gerador de turn_manager, se
 ### Revisão 0.39.1
 
 barbaros.py aplica limites e atributos por dificuldade na criação e leitura; catálogo inclui unidade exclusiva com alias visual. economy.bonus_producao_populacao compõe base antes dos modificadores. combat.prever não avança RNG; executar usa jogo.random persistido no save. Notificações de combate aceitam registro com texto e nomes de sprites; avisos normais permanecem strings. siege usa hostilidade compartilhada e impede captura bárbara.
+
+### Gerenciamento v0.39.2
+
+Cidade.verificar_producao valida antes de mutar; iniciar_producao pausa projeto anterior e retoma saldo em projetos_pausados (chave categoria:nome). Conclusão consome população uma vez; campo producao_populacao_paga trata saves legados. Transferência de propriedade descarta projetos ativos/pausados. activities.py calcula pendências sem mutação; activities_ui.py abre interfaces existentes. Contador atualizado a cada 350 ms. Save 4 mantém campos opcionais. research.verificar_pesquisa requer cidade própria.

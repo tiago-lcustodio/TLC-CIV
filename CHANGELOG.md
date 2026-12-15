@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.2 — gerenciamento e atividades
+
+- Produção pausável, substituição validada antes da mudança e retomada com investimento por item; população de colono consumida na conclusão. Saves legados preservam custo já pago; cancelamento devolve-o uma vez. Mudança de dono descarta projetos.
+- Painel Atividades com contador, atalhos para cidades, pesquisa, política, governo, religião, economia e unidades. Abre após fundar primeira cidade; sugestões não bloqueiam turno. Avisos de conclusão indicam próxima ação, e pendências sinalizam danos, revolta, ocupação, instabilidade, déficit e inimigos visíveis próximos.
+- Pesquisa requer cidade própria no motor; política, religião e economia também ficam bloqueadas na interface enquanto não houver cidades. Diplomacia e Militar permanecem acessíveis. Sem alteração intencional dos números de balanceamento da 0.39.1. Dez novos testes cadastrados; execução e homologação pendentes.
+
 ## 0.39.1 — revisão de balanceamento
 
 - Produção-base 2 por cidade; +1 por três níveis de população (máximo +3), para humanos e IA. Pesos de pontuação e custos de produção preservados.
