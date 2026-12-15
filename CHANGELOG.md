@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.9 — unidades e navegação no mapa
+
+- Marcadores de estado próprios, com glifos e cores; PV continua independente, sprite selecionado tem prioridade em pilhas. Trajetórias próprias sem seleção em tracejado azul, destaque amarelo da selecionada e contorno do destino explorado; filtro de Fog of War preservado.
+- Tab/Próxima unidade não altera a seleção/câmera se não houver outra unidade livre; seleção automática original preservada.
+- Ficha inferior compacta com sprite, estado, atributos, movimentos e comandos dependentes da unidade. Sem seleção, área retorna ao mapa. Barra superior volta aos dados gerais; mensagem e rolagem não ocultam tiles.
+- Save 4 preservado, sem mudanças de balanceamento. Doze testes novos (incluindo duas integrações Pygame); 220 cadastrados, 209 passaram, 11 pulados por ausência de Pygame. Homologação gráfica pendente.
+
 ## 0.39.8 — central de atividades, avisos e crônicas
 
 - Painel de três abas com ícones, contadores, abertura automática opcional (desativada por padrão), avisos não bloqueantes e leitura individual/coletiva. Atalho N para avisos e Diário na tela de resultado.

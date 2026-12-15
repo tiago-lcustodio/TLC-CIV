@@ -126,3 +126,7 @@ Estradas deixam de ser melhorias manuais de trabalhadores. Rotas locais surgem a
 ## Atividades e diário v0.39.8
 
 Pendências continuam derivadas do estado, nunca obrigatórias. A abertura automática é opcional e inicialmente desligada. Avisos pessoais ficam registrados com data e leitura, sem série de pop-ups; mensagens de primeiro contato mantêm as saudações. A aba Crônicas reúne a história observável dos povos conhecidos (inclui notícias de pesquisa, fundações, diplomacia, mudanças de governo, religião e acontecimentos humanos). O diário não retroage a acontecimentos de saves antigos nem mostra coordenadas ocultas. Limites: mil avisos (prioriza os não lidos) e três mil acontecimentos de crônica. A conclusão de pesquisa informa capacidades tecnológicas habilitadas, não uma garantia de que toda cidade ou tile possa utilizá-las imediatamente.
+
+## Interface de unidades v0.39.9
+
+A camada visual não altera movimentos ou ordens: cinco estados próprios indicados por glifos e cores, PV independente e prioridade visual em pilhas para a selecionada. Rotas próprias ativas permanecem visíveis mesmo sem seleção, desde que os tiles tenham sido explorados sem lacuna. Tab somente muda a seleção e a câmera para outra unidade livre. Ficha contextual inferior, central e compacta mostra atributos e ações permitidas; desaparece sem seleção e devolve espaço ao mapa. Ações estrangeiras não são oferecidas. Atalhos e save das ordens seguem as regras existentes.

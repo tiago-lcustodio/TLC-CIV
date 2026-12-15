@@ -2,6 +2,7 @@
 import pygame
 import panel_ui as ui
 import movement
+import unit_view
 import combat
 
 
@@ -20,12 +21,7 @@ def filtro_unidades(j,aba):
 
 
 def estado_unidade(u):
-    if u.esta_embarcada: return 'Embarcada'
-    if u.fortificada: return 'Fortificada'
-    if u.aguardando: return 'Aguardando'
-    if u.rota: return f'Em rota: {len(u.rota)} passo(s)'
-    if movement.disponivel(u): return 'Aguardando ordens'
-    return 'Movimento esgotado'
+    return unit_view.rotulo_estado(u)
 
 
 def desenhar(jogo,tema):

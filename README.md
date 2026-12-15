@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Antiguidade à Era da Informação.
 
-**Estado:** protótipo v0.39.8, central de atividades, avisos e crônicas.
+**Estado:** protótipo v0.39.9, indicadores e interface contextual das unidades.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -138,3 +138,9 @@ Cada habitante consome 2 alimentos/turno. Base urbana de alimento 3 mais terreno
 ## Revisão 0.39.8
 
 O botão Ativ. / Avisos reúne três abas. **Pendências** apresenta atalhos com ícones e contador. Ative “Autoabrir: Sim” para abrir o painel após fundar a primeira cidade e no início de turnos com pendências; por padrão, permanece desativado. **Avisos** (atalho N) guarda as mensagens da civilização sem interromper o jogo: abra para ler ou marque todos como lidos. A conclusão de pesquisa informa os novos desbloqueios tecnológicos (unidades, construções, melhorias, políticas, governos e pesquisas), sujeitos ainda às condições locais de uso. **Crônicas** registra acontecimentos próprios e de povos já conhecidos, sem revelar posições ou nomes de cidades estrangeiras ocultas. Consulte também pelo botão Diário na tela final. Avisos e crônicas persistem no save 4, inclusive estado de leitura e preferência de abertura; saves anteriores começam com diário vazio. Limites: 1.000 avisos e 3.000 crônicas por partida, priorizando avisos não lidos.
+
+## Revisão 0.39.9
+
+As unidades próprias exibem um marcador de estado com cor e símbolo: **!** (livre para ordens), **>** (em rota), **F** (fortificada), **Z** (espera voluntária) e **-** (movimento esgotado). Ferimentos mantêm sua barra de PV. Em pilhas o sprite selecionado tem prioridade. As trajetórias pendentes das unidades próprias permanecem no mapa, com tracejado azul discreto; a selecionada é desenhada em amarelo e o destino conhecido recebe contorno. Somente o trecho contíguo de terreno explorado aparece. Tab e Próxima unidade percorrem outras unidades livres; se não houver outra, seleção e câmera permanecem intactas.
+
+Ao selecionar uma unidade surge uma ficha compacta centralizada na parte inferior: sprite, civilização, estado, PV, movimento, força, defesa, alcance, experiência e capacidades relevantes (obras/carga). Os botões contextuais incluem Aguardar (G), Fortificar (F), Cancelar rota (X, quando aplicável), Fundar cidade ou Melhorias (B, conforme unidade) e Detalhes. Unidades estrangeiras não recebem ordens. Sem seleção (Esc), a ficha desaparece e sua área volta ao mapa. Barra superior dedicada aos dados gerais e ações de civilização; contador de outras unidades livres ao lado de Tab. Mensagem de estado e barras de rolagem em áreas próprias. Em janelas excepcionalmente pequenas, a ficha é omitida até ampliar a janela. Nenhuma alteração de custos, IA, balanceamento ou schema de save.

@@ -44,6 +44,8 @@ import activities
 import activities_ui
 import diario
 import movement
+import unit_view
+import unit_ui
 import dashboard_ui
 import leaders
 import leader_art
@@ -580,37 +582,37 @@ class Jogo:
     # ---------- layout ----------
     def _atualizar_layout(self):
         self.largura_tela, self.altura_tela = self.tela.get_size()
-        self.viewport = pygame.Rect(0, TOPO_MAPA, max(100, self.largura_tela - 14), max(100, self.altura_tela - TOPO_MAPA - 14))
+        self._ajustar_viewport_unidade()
         self.rect_menu_jogo = pygame.Rect(10, 1, 72, 26)
         self.rect_menu_ajuda = pygame.Rect(88, 1, 72, 26)
         self.rect_classificacao = pygame.Rect(166, 1, 124, 26)
         self.rect_atividades = pygame.Rect(296, 1, 164, 26)
         self.rect_proxima_unidade = pygame.Rect(466, 1, 158, 26)
-        self.rect_aguardar_unidade = pygame.Rect(630, 1, 104, 26)
-        self.rect_cancelar_rota = pygame.Rect(740, 1, 126, 26)
         self.rect_novo = pygame.Rect(10, ALTURA_BARRA_MENU, 155, 30)
         self.rect_salvar = pygame.Rect(10, ALTURA_BARRA_MENU + 30, 155, 30)
         self.rect_carregar = pygame.Rect(10, ALTURA_BARRA_MENU + 60, 155, 30)
         self.rect_sair = pygame.Rect(10, ALTURA_BARRA_MENU + 90, 155, 30)
         self.rect_sobre = pygame.Rect(88, ALTURA_BARRA_MENU, 135, 30)
         y = ALTURA_BARRA_MENU + ALTURA_BARRA_STATUS + 5
-        x = 8
-        self.rect_proximo_turno = pygame.Rect(x, y, 112, 32); x += 118
-        self.rect_status_geral = pygame.Rect(x, y, 94, 32); x += 100
-        self.rect_politica = pygame.Rect(x, y, 72, 32); x += 78
-        self.rect_tecnologia = pygame.Rect(x, y, 88, 32); x += 94
-        self.rect_religiao = pygame.Rect(x, y, 76, 32); x += 82
-        self.rect_economia = pygame.Rect(x, y, 78, 32); x += 84
-        self.rect_diplomacia = pygame.Rect(x, y, 88, 32); x += 94
-        self.rect_militar = pygame.Rect(x, y, 68, 32); x += 76
-        self.x_acoes = x
-        self.rect_fundar = pygame.Rect(x, y, 116, 32)
-        self.rect_obras = pygame.Rect(x, y, 116, 32)
+        botoes=(('proximo_turno',112),('status_geral',94),('politica',72),('tecnologia',88),
+                ('religiao',76),('economia',78),('diplomacia',88),('militar',68))
+        fator=min(1,max(0.35,(self.largura_tela-16-7*6)/sum(w for _,w in botoes)))
+        x=8
+        for nome,w in botoes:
+            largura=int(w*fator)
+            setattr(self,'rect_'+nome,pygame.Rect(x,y,largura,32))
+            x+=largura+6
+        self.limitar_camera()
+
+    def _ajustar_viewport_unidade(self):
+        self.unit_geometria=unit_view.geometria(self.largura_tela,self.altura_tela,TOPO_MAPA,
+                                               self.unidade_selecionada is not None)
+        self.viewport=pygame.Rect(self.unit_geometria['mapa'])
         self.limitar_camera()
 
     def centralizar_camera(self, x, y):
-        self.offset_x = x * TAMANHO_TILE - self.viewport.width // 2
-        self.offset_y = y * TAMANHO_TILE - self.viewport.height // 2
+        self.offset_x = x * TAMANHO_TILE + TAMANHO_TILE//2 - self.viewport.width // 2
+        self.offset_y = y * TAMANHO_TILE + TAMANHO_TILE//2 - self.viewport.height // 2
         self.limitar_camera()
 
     def limitar_camera(self):
@@ -676,15 +678,24 @@ class Jogo:
 
     def selecionar_unidade(self, unidade):
         for u in self.unidades: u.selecionada = False
+        mudou_area=(self.unidade_selecionada is None) != (unidade is None)
         self.unidade_selecionada = unidade
+        if mudou_area and hasattr(self,'unit_geometria'):
+            self._ajustar_viewport_unidade()
+            if unidade and unidade.y*TAMANHO_TILE-self.offset_y+TAMANHO_TILE>self.viewport.height:
+                self.offset_y=unidade.y*TAMANHO_TILE+TAMANHO_TILE-self.viewport.height
+                self.limitar_camera()
         if unidade:
             unidade.selecionada = True
             carga = f' | Carga {len(unidade.carga)}/{unidade.capacidade_transporte}' if unidade.capacidade_transporte else ''
             self.mensagem = f'{unidade.tipo} selecionado.{carga}'
 
-    def selecionar_proxima_unidade(self,atual=None,preservar_mensagem=False):
+    def selecionar_proxima_unidade(self,atual=None,preservar_mensagem=False,manual=False):
         mensagem=self.mensagem
-        u=movement.proxima(self.jogador_humano,atual)
+        u=(movement.proxima_manual if manual else movement.proxima)(self.jogador_humano,atual)
+        if manual and u is None:
+            if not preservar_mensagem: self.mensagem='Nenhuma outra unidade aguardando ordens neste turno.'
+            return None
         self.selecionar_unidade(u)
         if u: self.centralizar_camera(u.x,u.y)
         else: self.mensagem='Nenhuma unidade aguardando ordens neste turno.'
@@ -702,6 +713,13 @@ class Jogo:
         u=self.unidade_selecionada
         if u and u.dono_id==self.jogador_humano.id and u.movimento>0 and u.aguardar():
             self.mensagem=f'{u.tipo}: aguardando até o próximo turno.'
+            self.apos_acao_unidade(u)
+
+    def fortificar_unidade_selecionada(self):
+        u=self.unidade_selecionada
+        if u and u.dono_id==self.jogador_humano.id and not u.esta_embarcada and u.movimento>0:
+            u.fortificar()
+            self.mensagem=f'{u.tipo} fortificado. Repouso completo recupera PV.'
             self.apos_acao_unidade(u)
 
     def cancelar_rota_selecionada(self):
@@ -1385,32 +1403,25 @@ class Jogo:
             self.botao(self.rect_atividades,rotulo,True,(94,77,48) if qtd or avisos else None)
         else: self.botao(self.rect_atividades,'Atividades',False)
         livre=not self.processando_turno and self.resultado_partida is None
-        u=self.unidade_selecionada
-        proprio=u is not None and u.dono_id==self.jogador_humano.id and not u.esta_embarcada
-        self.botao(self.rect_proxima_unidade,'Próxima unidade (Tab)',livre and any(movement.disponivel(v) for v in self.jogador_humano.unidades))
-        self.botao(self.rect_aguardar_unidade,'Aguardar (G)',livre and proprio and u.movimento>0)
-        self.botao(self.rect_cancelar_rota,'Cancelar rota (X)',livre and proprio and bool(u.rota))
+        livres=sum(movement.disponivel(u) and u is not self.unidade_selecionada for u in self.jogador_humano.unidades)
+        outra=movement.proxima_manual(self.jogador_humano,self.unidade_selecionada)
+        self.botao(self.rect_proxima_unidade,f'Próxima (Tab) · {livres}',livre and outra is not None)
+        legenda='! Ordens   > Rota   F Defesa   Z Espera   - Sem mov.'
+        if self.largura_tela >= 1000:
+            surf=self.fonte_pequena.render(legenda,True,(195,205,215))
+            if 635+surf.get_width()<self.largura_tela:
+                self.tela.blit(surf,(635,7))
 
-        # Linha 2: status, turno/ano e recursos gerais.
+        # Linha 2: apenas informações gerais; atributos da unidade na ficha inferior.
         pygame.draw.rect(self.tela,(39,43,49),(0,ALTURA_BARRA_MENU,self.largura_tela,ALTURA_BARRA_STATUS))
-        if self.unidade_selecionada:
-            u=self.unidade_selecionada
-            mov=f'{u.movimento:.1f}'.rstrip('0').rstrip('.')
-            status=f'{u.tipo} | Mov {mov}/{u.movimento_max} | PV {u.vida}/{u.vida_max}'
-            if u.fortificada: status+=' | Defesa'
-            elif u.aguardando: status+=' | Aguardando'
-            elif u.rota: status+=f' | Rota: {len(u.rota)}'
-            if u.capacidade_transporte: status+=f' | Carga {len(u.carga)}/{u.capacidade_transporte}'
-        else:
-            status=f'{self.jogador_humano.civilizacao}'
-        # Status/turno usam tamanho 14 e posições calculadas pela largura real,
-        # evitando sobreposição quando uma unidade possui descrição maior.
+        status=self.jogador_humano.civilizacao
+        # Civilização e calendário usam a largura real do texto.
         fonte_barra = self.fonte_negrito
         surf_status = fonte_barra.render(status,True,(230,230,230))
         self.tela.blit(surf_status,(10,ALTURA_BARRA_MENU+7))
         tempo=f'T{self.turno} | {self.calendario.texto}'
         surf_tempo = fonte_barra.render(tempo,True,(245,225,180))
-        x_tempo=max(250, 10 + surf_status.get_width() + 28)
+        x_tempo=10 + surf_status.get_width() + 20
         self.tela.blit(surf_tempo,(x_tempo,ALTURA_BARRA_MENU+7))
         estoque=self.totais_civilizacao(self.jogador_humano)
         taxa=self.taxas_civilizacao(self.jogador_humano)
@@ -1449,13 +1460,12 @@ class Jogo:
         # os controles permanecem visíveis, mas ficam desabilitados.
         pygame.draw.rect(self.tela,(48,53,60),(0,ALTURA_BARRA_MENU+ALTURA_BARRA_STATUS,self.largura_tela,ALTURA_BARRA_FERRAMENTAS))
         controles_ativos=not self.processando_turno and self.resultado_partida is None
-        self.botao(self.rect_proximo_turno,'Próximo Turno',controles_ativos,(57,102,69) if controles_ativos else None)
-        self.botao(self.rect_status_geral,'Status Geral',controles_ativos,(61,70,82) if controles_ativos else None)
+        self.botao(self.rect_proximo_turno,'Próximo Turno' if self.rect_proximo_turno.width>=94 else 'Turno',controles_ativos,(57,102,69) if controles_ativos else None)
+        self.botao(self.rect_status_geral,'Status Geral' if self.rect_status_geral.width>=84 else 'Status',controles_ativos,(61,70,82) if controles_ativos else None)
         for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
-            self.botao(rect,txt,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)))
-        if controles_ativos and self.pode_fundar(): self.botao(self.rect_fundar,'Fundar Cidade',True,(128,88,48))
-        elif controles_ativos and self.unidade_selecionada and self.unidade_selecionada.tipo in ('Trabalhador','Galé'):
-            self.botao(self.rect_obras,'Melhorias',True)
+            rotulo=txt if self.fonte_pequena.size(txt)[0]<=rect.width-4 else {'Tecnologia':'Tecnol.','Diplomacia':'Diplom.','Religião':'Relig.','Economia':'Econ.'}.get(txt,txt)
+            self.botao(rect,rotulo,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)))
+        unit_ui.desenhar(self)
 
         if self.menu_aberto=='Jogo' and not self.processando_turno:
             pygame.draw.rect(self.tela,(49,53,60),(10,ALTURA_BARRA_MENU,155,120)); self._item_menu(self.rect_novo,'Novo'); self._item_menu(self.rect_salvar,'Salvar'); self._item_menu(self.rect_carregar,'Carregar'); self._item_menu(self.rect_sair,'Sair')
@@ -1578,16 +1588,8 @@ class Jogo:
                             mi=MELHORIAS.get(mel,{}).get('icone','•')
                             ms=self.fonte_icone.render(mi,True,(35,25,15)); self.tela.blit(ms,(sx+2,sy+TAMANHO_TILE-ms.get_height()+2))
         self.desenhar_infraestrutura()
+        unit_ui.desenhar_trajetorias(self,TAMANHO_TILE)
         self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades()
-        u=self.unidade_selecionada
-        if u and u.dono_id==j.id and u.rota:
-            origem=(u.x,u.y)
-            for p in u.rota:
-                if p not in j.explorado: break
-                ax,ay=self.tile_para_tela(*origem); bx,by=self.tile_para_tela(*p)
-                pygame.draw.line(self.tela,(255,221,95),(ax+TAMANHO_TILE//2,ay+TAMANHO_TILE//2),(bx+TAMANHO_TILE//2,by+TAMANHO_TILE//2),2)
-                pygame.draw.circle(self.tela,(255,221,95),(bx+TAMANHO_TILE//2,by+TAMANHO_TILE//2),3)
-                origem=p
         self.tela.set_clip(None)
 
     def desenhar_acampamentos_barbaros(self):
@@ -1627,8 +1629,7 @@ class Jogo:
     def desenhar_unidades(self):
         vis=self.jogador_humano.visivel
         cidades_visiveis={(c.x,c.y) for c in self.cidades if (c.x,c.y) in vis}
-        for u in self.unidades:
-            if u.esta_embarcada or (u.x,u.y) not in vis: continue
+        for u in unit_view.sprites_visiveis(self.unidades,vis,self.unidade_selecionada):
             dono=self.jogador_por_id(u.dono_id); sx,sy=self.tile_para_tela(u.x,u.y)
             sobre_cidade=(u.x,u.y) in cidades_visiveis
             centro=(sx+25,sy+9) if sobre_cidade else (sx+17,sy+17)
@@ -1645,16 +1646,18 @@ class Jogo:
                 fracao=max(0,min(1,u.vida/max(1,u.vida_max)))
                 cor=(82,205,105) if fracao>0.5 else (236,180,65) if fracao>0.25 else (230,75,65)
                 pygame.draw.rect(self.tela,cor,(barra.x,barra.y,int(barra.width*fracao),barra.height))
-            if u.fortificada: self.tela.blit(self.fonte_mini.render('DF',True,(255,245,160)),(sx+1,sy+1))
+            if u.dono_id==self.jogador_humano.id:
+                unit_ui.desenhar_indicador(self,u,sx,sy)
+            elif u.fortificada: self.tela.blit(self.fonte_mini.render('DF',True,(255,245,160)),(sx+1,sy+1))
             if u.capacidade_transporte and u.carga:
                 self.tela.blit(self.fonte_mini.render(f'+{len(u.carga)}',True,(255,245,160)),(sx+1,sy+TAMANHO_TILE-11))
 
     def desenhar_barras_rolagem(self):
         lw,lh=self.mundo.largura*TAMANHO_TILE,self.mundo.altura*TAMANHO_TILE
         if lw>self.viewport.width:
-            trilho=pygame.Rect(0,self.altura_tela-14,self.largura_tela-14,14); pygame.draw.rect(self.tela,(45,45,45),trilho); tam=max(30,int(trilho.width*self.viewport.width/lw)); maxo=lw-self.viewport.width; x=int(self.offset_x/maxo*(trilho.width-tam)) if maxo else 0; pygame.draw.rect(self.tela,(135,135,135),(x,trilho.y+2,tam,10),border_radius=3)
+            trilho=pygame.Rect(self.unit_geometria['horizontal']); pygame.draw.rect(self.tela,(45,45,45),trilho); tam=min(trilho.width,max(30,int(trilho.width*self.viewport.width/lw))); maxo=lw-self.viewport.width; x=int(self.offset_x/maxo*(trilho.width-tam)) if maxo else 0; pygame.draw.rect(self.tela,(135,135,135),(x,trilho.y+2,tam,10),border_radius=3)
         if lh>self.viewport.height:
-            trilho=pygame.Rect(self.largura_tela-14,TOPO_MAPA,14,self.altura_tela-TOPO_MAPA-14); pygame.draw.rect(self.tela,(45,45,45),trilho); tam=max(30,int(trilho.height*self.viewport.height/lh)); maxo=lh-self.viewport.height; y=trilho.y+(int(self.offset_y/maxo*(trilho.height-tam)) if maxo else 0); pygame.draw.rect(self.tela,(135,135,135),(trilho.x+2,y,10,tam),border_radius=3)
+            trilho=pygame.Rect(self.unit_geometria['vertical']); pygame.draw.rect(self.tela,(45,45,45),trilho); tam=min(trilho.height,max(30,int(trilho.height*self.viewport.height/lh))); maxo=lh-self.viewport.height; y=trilho.y+(int(self.offset_y/maxo*(trilho.height-tam)) if maxo else 0); pygame.draw.rect(self.tela,(135,135,135),(trilho.x+2,y,10,tam),border_radius=3)
 
     # ---------- modais ----------
     def abrir_cidade(self,cidade):
@@ -2124,7 +2127,7 @@ class Jogo:
                     elif e.key==pygame.K_n:
                         activities_ui.abrir(self,'avisos')
                     elif e.key==pygame.K_TAB:
-                        self.selecionar_proxima_unidade(self.unidade_selecionada)
+                        self.selecionar_proxima_unidade(self.unidade_selecionada,manual=True)
                     elif e.key==pygame.K_g:
                         self.aguardar_unidade()
                     elif e.key==pygame.K_x:
@@ -2135,21 +2138,13 @@ class Jogo:
                         elif u and u.dono_id==self.jogador_humano.id and u.tipo in ('Trabalhador','Galé') and not u.esta_embarcada:
                             territory_ui.abrir(self)
                     elif e.key==pygame.K_f:
-                        u=self.unidade_selecionada
-                        if u and u.dono_id==self.jogador_humano.id and not u.esta_embarcada and u.movimento>0:
-                            u.fortificar()
-                            self.mensagem=f'{u.tipo} fortificado. Repouso completo recupera PV.'
-                            self.apos_acao_unidade(u)
+                        self.fortificar_unidade_selecionada()
                 elif e.type==pygame.MOUSEBUTTONDOWN:
                     pos=e.pos
                     if e.button==1 and self.rect_menu_jogo.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Jogo' else 'Jogo'; continue
                     if e.button==1 and self.rect_menu_ajuda.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Ajuda' else 'Ajuda'; continue
                     if e.button==1 and self.rect_proxima_unidade.collidepoint(pos):
-                        self.selecionar_proxima_unidade(self.unidade_selecionada); continue
-                    if e.button==1 and self.rect_aguardar_unidade.collidepoint(pos):
-                        self.aguardar_unidade(); continue
-                    if e.button==1 and self.rect_cancelar_rota.collidepoint(pos):
-                        self.cancelar_rota_selecionada(); continue
+                        self.selecionar_proxima_unidade(self.unidade_selecionada,manual=True); continue
                     if e.button==1 and self.rect_atividades.collidepoint(pos):
                         activities_ui.abrir(self); continue
                     if e.button==1 and self.rect_classificacao.collidepoint(pos):
@@ -2186,9 +2181,7 @@ class Jogo:
                                 if nome=='militar': dashboard_ui.abrir(self,'militar')
                                 break
                     if abriu: continue
-                    if e.button==1 and self.pode_fundar() and self.rect_fundar.collidepoint(pos): self.fundar_cidade(); continue
-                    if e.button==1 and self.unidade_selecionada and self.unidade_selecionada.tipo in ('Trabalhador','Galé'):
-                        if self.rect_obras.collidepoint(pos): territory_ui.abrir(self); continue
+                    if e.button==1 and unit_ui.tratar_clique(self,pos): continue
 
                     duplo=False
                     if e.button==1 and self.viewport.collidepoint(pos):
@@ -2212,7 +2205,10 @@ class Jogo:
             # renderizar imediatamente.
             self.processar_turno_incremental()
             self.mover_camera_teclado(); self.tela.fill((22,24,27)); self.desenhar_mapa(); self.desenhar_barras_rolagem(); self.desenhar_interface()
-            msg=self.fonte_pequena.render(self.mensagem,True,(235,235,235)); fundo=pygame.Rect(8,self.altura_tela-38,min(msg.get_width()+16,self.largura_tela-30),24); pygame.draw.rect(self.tela,(35,38,43),fundo,border_radius=4); self.tela.blit(msg,(fundo.x+8,fundo.y+4))
+            fundo=pygame.Rect(self.unit_geometria['mensagem'])
+            pygame.draw.rect(self.tela,(35,38,43),fundo)
+            self.desenhar_texto_quebrado(self.mensagem,self.fonte_pequena,(235,235,235),
+                                        fundo.x+8,fundo.y+2,max(1,fundo.width-16),0,fundo.bottom)
 
             if self.processando_turno:
                 self.desenhar_processamento_turno()
@@ -2225,7 +2221,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.8',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.9',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

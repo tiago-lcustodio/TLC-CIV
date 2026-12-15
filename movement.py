@@ -15,6 +15,12 @@ def proxima(jogador,atual=None):
     return next((u for u in unidades[inicio:]+unidades[:inicio] if disponivel(u)),None)
 
 
+def proxima_manual(jogador, atual=None):
+    """Tab só avança se houver outra unidade livre; não repete a atual."""
+    candidata=proxima(jogador,atual)
+    return candidata if candidata is not atual else None
+
+
 def bloqueios(jogo,u):
     origem=(u.x,u.y)
     bloqueados={(v.x,v.y) for v in jogo.unidades if v.dono_id!=u.dono_id and not v.esta_embarcada}
