@@ -28,9 +28,11 @@ def listar(jogo):
         if not j.religiao_fundada and any(religion.verificar_fundacao(jogo,j,c,next(iter(CRENCAS)))[0] for c in j.cidades):
             add('religiao','Fundar religião','Templo e Fé suficientes; escolha uma crença.')
     for c in j.cidades:
-        if c.em_revolta: add('cidade',f'{c.nome}: revolta','Produção suspensa. Verifique felicidade.',c.id)
+        if c.em_revolta: add('cidade',f'{c.nome}: revolta','Abra Administração: festival, felicidade e crescimento.',c.id)
         elif c.ocupada(jogo.turno): add('cidade',f'{c.nome}: ocupação',f'Termina no turno {c.ocupacao_ate}.',c.id)
         elif c.felicidade<0 or c.lealdade<0: add('cidade',f'{c.nome}: instabilidade','Verifique felicidade e lealdade.',c.id)
+        if c.turnos_fome:
+            add('cidade',f'{c.nome}: escassez alimentar','Reservas esgotadas; priorize fazendas, celeiro e Agrarismo.',c.id)
         if c.resistencia<c.resistencia_max:
             add('cidade',f'{c.nome}: danos urbanos',f'Resistência {c.resistencia}/{c.resistencia_max}.',c.id)
         if not c.em_revolta and not c.ocupada(jogo.turno):

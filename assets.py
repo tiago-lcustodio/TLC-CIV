@@ -33,9 +33,9 @@ class GerenciadorAssets:
         return self.atlas is not None
 
     def obter(self, categoria, nome, tamanho=24, escuro=False):
-        if categoria=='unidade':
-            from data import UNIDADES
-            nome=UNIDADES.get(nome,{}).get('sprite',nome)
+        if categoria in ('unidade','construcao'):
+            from data import UNIDADES, CONSTRUCOES
+            nome=(UNIDADES if categoria=='unidade' else CONSTRUCOES).get(nome,{}).get('sprite',nome)
         chave = f'{categoria}/{nome}'
         if not self.disponivel or chave not in self.items:
             return None

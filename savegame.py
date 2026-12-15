@@ -74,6 +74,8 @@ def serializar_jogo(jogo):
             'turnos_producao_total': c.turnos_producao_total,
             'turnos_producao_restantes': c.turnos_producao_restantes,
             'populacao': c.populacao, 'alimento': c.alimento, 'producao': c.producao,
+            'turnos_fome': c.turnos_fome, 'conter_crescimento': c.conter_crescimento,
+            'festival_ate': c.festival_ate, 'festival_disponivel': c.festival_disponivel,
             'lealdade': c.lealdade, 'felicidade': c.felicidade, 'em_revolta': c.em_revolta,
             'capital': c.capital,
             'dano_cerco': c.dano_cerco, 'ultimo_ataque': c.ultimo_ataque, 'ocupacao_ate': c.ocupacao_ate,
@@ -125,7 +127,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.39.6',
+        'game_version': '0.39.7',
         'configuracao': jogo.configuracao,
         'resultado_partida': getattr(jogo,'resultado_partida',None),
         'turno': jogo.turno,

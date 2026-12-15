@@ -17,6 +17,8 @@ from savegame import salvar_jogo, ler_save, ARQUIVO_SAVE_PADRAO
 from catalog import manutencao_ouro
 from ui_text import quebrar_texto
 import economy
+import urban
+import urban_ui
 import turn_manager
 import research
 import tech_ui
@@ -513,7 +515,8 @@ class Jogo:
             legado=UNIDADES.get(c.producao_nome,{}).get('consome_populacao',0) if c.producao_tipo=='unidade' else 0
             c.producao_populacao_paga=int(cd.get('producao_populacao_paga',legado))
             c.populacao=cd.get('populacao',1); c.alimento=cd.get('alimento',0); c.producao=cd.get('producao',0)
-            c.lealdade=cd.get('lealdade',0); c.felicidade=cd.get('felicidade',1); c.em_revolta=cd.get('em_revolta',c.felicidade<=-5); c.capital=cd.get('capital',False)
+            c.lealdade=cd.get('lealdade',0); c.felicidade=cd.get('felicidade',3); c.em_revolta=cd.get('em_revolta',c.felicidade<=-5); c.capital=cd.get('capital',False)
+            urban.carregar(c,cd,legado='turnos_fome' not in cd and not self.resultado_partida)
             c.melhorias=[tuple(m) for m in cd.get('melhorias',[])]; c.raio_territorio=cd.get('raio_territorio',1)
             c.tiles_territorio={self._tupla_ponto(p) for p in cd.get('tiles_territorio',[])}
             c.limites_lealdade_atingidos=set(cd.get('limites_lealdade_atingidos',[])); c.modificadores_temporarios=list(cd.get('modificadores_temporarios',[]))
@@ -552,6 +555,10 @@ class Jogo:
             self.acampamentos_barbaros.append(a)
 
         city_states.normalizar(self)
+        if self.resultado_partida is None:
+            for c in self.cidades:
+                c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
+                c.em_revolta=c.felicidade<=-5
         self._sincronizar_capitais(); self.unidade_selecionada=None; self.cidade_modal=None; self.modal=None; self.menu_aberto=None
         self.notificacoes=[]; self.notificacao_atual=None; self.ajuda_contexto=None
         self.processando_turno=False; self.status_processamento_turno=''; self._gerador_processamento_turno=None; self._mensagens_processamento_turno=[]
@@ -1178,20 +1185,23 @@ class Jogo:
         jogador.adicionar_recursos_globais(ouro=r.get('ouro',0), ciencia=r.get('ciencia',0), fe=r.get('fe',0))
         locais={
             'alimento':r.get('alimento',0), 'producao':0,
-            'lealdade':r.get('lealdade',0), 'felicidade':r.get('felicidade',0),
+            'lealdade':r.get('lealdade',0),
             'ouro':0, 'ciencia':0, 'fe':0,
         }
         pop_anterior=c.populacao
-        felicidade_anterior=c.felicidade
-        cresceu, expansoes=c.adicionar_recursos(**locais)
+        c.felicidade=r['felicidade']
+        cresceu, expansoes=c.adicionar_recursos(**locais,permitir_crescimento=not c.ocupada(self.turno) and c.felicidade>=0)
+        c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
+        if c.populacao<pop_anterior:
+            texto=f'{c.nome} perdeu população por escassez de alimentos.'
+            mensagens.append(texto)
+            if notificar: self.adicionar_notificacao(texto)
+        elif c.turnos_fome==1 and notificar:
+            self.adicionar_notificacao(f'{c.nome}: reservas esgotadas. Déficit alimentar pode reduzir a população.')
         if cresceu:
             mensagens.append(f'{c.nome} cresceu para {c.populacao}')
             self.eventos.emitir(ON_CITY_GROWTH,self.turno,cidade_id=c.id,populacao_anterior=pop_anterior,populacao=c.populacao)
-            if c.felicidade < felicidade_anterior and notificar:
-                self.adicionar_notificacao(
-                    f'{c.nome} cresceu para População {c.populacao}. A pressão urbana reduziu a Felicidade local '
-                    f'de {felicidade_anterior} para {c.felicidade}.'
-                )
+            if notificar: self.adicionar_notificacao(f'{c.nome} cresceu para População {c.populacao}.')
         if expansoes:
             novos=self._expandir_territorio_cidade(c)
             texto_exp=f'{c.nome} expandiu suas fronteiras para raio {c.raio_territorio} (+{novos} tiles).'
@@ -1217,6 +1227,8 @@ class Jogo:
             else:
                 self.eventos.emitir(ON_BUILDING_COMPLETED,self.turno,cidade_id=c.id,construcao=nome,dono_id=jogador.id)
                 texto=f'{c.nome} concluiu a construção {nome}.'
+            c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
+            self.verificar_estabilidade_cidade(c,notificar=notificar)
             mensagens.append(texto)
             if notificar: self.adicionar_notificacao(texto+' Escolha a próxima produção em Atividades.')
         elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
@@ -1399,7 +1411,7 @@ class Jogo:
         if not visual.barra_recursos(self,inicio_minimo_recursos,ALTURA_BARRA_MENU+5,
                                      largura_disponivel,estoque,taxa,felicidade_media):
             recursos=(
-                f'{ICONES_RECURSOS["alimento"]} Alimento total {estoque["alimento"]} (+{taxa["alimento"]}) | '
+                f'{ICONES_RECURSOS["alimento"]} Alimento total {estoque["alimento"]} ({taxa["alimento"]:+d}) | '
                 f'{ICONES_RECURSOS["producao"]} Produção total +{taxa["producao"]}/t | '
                 f'{ICONES_RECURSOS["ouro"]} Ouro {estoque["ouro"]} ({taxa["ouro"]:+d}) | '
                 f'{ICONES_RECURSOS["ciencia"]} Ciência {estoque["ciencia"]} (+{taxa["ciencia"]}) | '
@@ -1655,8 +1667,10 @@ class Jogo:
         pygame.draw.rect(self.tela,(48,52,59),caixa,border_radius=10)
         self.rect_fechar_cidade=pygame.Rect(caixa.right-45,caixa.y+15,30,30); self.botao(self.rect_fechar_cidade,'X')
 
+        self.rect_administracao_cidade=pygame.Rect(caixa.right-210,caixa.y+15,155,30)
+        self.botao(self.rect_administracao_cidade,'Administração')
         titulo_cidade = f'{c.nome}' + (' — Capital' if c.capital else '') + f' — {self.jogador_humano.civilizacao}'
-        self.desenhar_texto_quebrado(titulo_cidade,self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+18,caixa.width-90,2,caixa.y+54)
+        self.desenhar_texto_quebrado(titulo_cidade,self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+18,caixa.width-240,2,caixa.y+54)
         r, detalhes=self.detalhamento_rendimentos_cidade(c)
         limite=c.limite_proxima_populacao(); prox_leal=c.proximo_limite_lealdade()
 
@@ -1679,6 +1693,7 @@ class Jogo:
             rotulo=nomes_recursos[chave]
             if chave=='producao':
                 txt=f'{rotulo}: {ganho:+d}/t'
+            elif chave=='felicidade': txt=f'{rotulo}: {estoque} (prev. {ganho})'
             else:
                 txt=f'{rotulo}: {estoque}' + (f' ({ganho:+d}/t)' if ganho or escopo=='global' else '')
             px=caixa.x+25+(i%4)*colw; py=caixa.y+88+(i//4)*24
@@ -1687,7 +1702,7 @@ class Jogo:
 
         yinfo=caixa.y+140
         leal_txt=(f'Próxima expansão por Lealdade: {prox_leal if prox_leal is not None else "máximo provisório"} | '
-                  f'Felicidade é LOCAL; População 7+ reduz 1 por novo nível; -5 = EM REVOLTA; Lealdade -5 = secessão.')
+                  f'Alimento: {r["alimento_bruto"]} bruto − {r["consumo_alimento"]} consumo | Melhorias ativas: {r["melhorias_ativas"]} | Administração: felicidade e crescimento.')
         yinfo=self.desenhar_texto_quebrado(leal_txt,self.fonte_pequena,(205,190,225),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+190)
         _, efeitos = self.modificadores_entorno_cidade(c)
         entorno='Entorno: '+(', '.join(efeitos) if efeitos else 'sem bônus/multas gerais')
@@ -2027,7 +2042,13 @@ class Jogo:
         if self.modal=='obras':
             territory_ui.tratar_evento(self,e)
             return
+        if self.modal=='administracao':
+            urban_ui.tratar_evento(self,e)
+            return
         if self.modal=='cidade':
+            if e.type==pygame.MOUSEBUTTONDOWN and e.button==1 and getattr(self,'rect_administracao_cidade',pygame.Rect(0,0,0,0)).collidepoint(e.pos):
+                urban_ui.abrir(self)
+                return
             city_production_ui.tratar_evento(self,e)
             return
         if self.modal=='ajuda':
@@ -2205,6 +2226,7 @@ class Jogo:
                 self.desenhar_processamento_turno()
 
             if self.modal=='nome_cidade': self.desenhar_modal_nome()
+            elif self.modal=='administracao': urban_ui.desenhar(self)
             elif self.modal=='cidade': self.desenhar_modal_cidade()
             elif self.modal=='aviso': self.desenhar_modal_aviso()
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
@@ -2212,7 +2234,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.6',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.7',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)

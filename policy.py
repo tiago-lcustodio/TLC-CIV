@@ -90,6 +90,7 @@ def pontuacoes(jogo,jogador):
         'Mercantilismo': 7+(5 if jogador.ouro<10 else 0),
         'Tradição marcial': 14 if em_guerra and militares else 3,
         'Cultos comunitários': 2,
+        'Bem-estar cívico': 3+15*sum(c.felicidade<0 for c in jogador.cidades)/max(1,nc),
     }
     # Pequena preferência pela estratégia em curso, evitando trocas marginais.
     return {n:pontos.get(n,0)+(2 if n in jogador.politicas else 0)

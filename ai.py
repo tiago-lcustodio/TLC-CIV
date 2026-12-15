@@ -3,6 +3,7 @@ from data import DIFICULDADES
 import ai_strategy as estrategia
 import combat
 import siege
+import urban
 
 
 class ControladorIA:
@@ -38,6 +39,8 @@ class ControladorIA:
             yield f'unidade {indice}/{len(unidades)}: {detalhe}'
         cidades=list(jogador.cidades)
         for indice,c in enumerate(cidades,1):
+            if not jogador.humano and c.felicidade<=-3 and c.turnos_fome==0:
+                urban.celebrar(jogo,jogador,c)
             escolha=estrategia.escolher_producao(jogo,jogador,c)
             if escolha:
                 c.iniciar_producao(*escolha,jogador,jogo.rendimentos_cidade(c)['producao'],jogo)

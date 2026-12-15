@@ -253,6 +253,7 @@ def escolher_producao(jogo,jogador,cidade):
         if cidade.populacao<dados.get('populacao_min',0): return
         if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
             opcoes.append((score+leaders.bonus_prioridade(jogador,nome),-dados['custo_producao'],cat,nome))
+    oferecer('construcao','Praça Pública',135 if cidade.felicidade<=0 else 60)
     if not jogador.guerras and nc+cont['Colono']<META_CIDADES and cont['Colono']==0 and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
         oferecer('unidade','Colono',100)
     if terrestres and cont['Trabalhador']<max(1,min(nc,(terrestres+2)//3)):

@@ -165,7 +165,8 @@ CONSTRUCOES = {
         'tags': ['religiao', 'cidade', 'antiga'], 'manutencao_ouro': 0,
         'obsolescencia': {'substituido_por': None, 'tecnologia': None},
         'modificadores': [
-            {'atributo': 'fe_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'cidade', 'duracao': None}
+            {'atributo': 'fe_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'cidade', 'duracao': None},
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':1,'escopo':'cidade'}
         ],
     },
     'Muralha': {
@@ -177,6 +178,7 @@ CONSTRUCOES = {
     "Celeiro": {"nome":"Celeiro","sigla":"CE","custo_producao":16,"tecnologia":"Cerâmica","era":"Antiga","requisitos":[],"tags":["cidade","antiga","alimento"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"alimento_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
     "Oficina": {"nome":"Oficina","sigla":"OF","custo_producao":20,"tecnologia":"Metalurgia","era":"Antiga","requisitos":[],"tags":["cidade","antiga","producao"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"producao_por_turno","operacao":"somar","valor":1,"escopo":"cidade","duracao":None}]},
     "Biblioteca": {"nome":"Biblioteca","sigla":"BI","custo_producao":24,"tecnologia":"Escrita","era":"Antiga","requisitos":[],"tags":["cidade","antiga","ciencia"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"ciencia_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
+    "Praça Pública": {"nome":"Praça Pública","sigla":"PP","sprite":"Mercado","custo_producao":18,"tecnologia":"Cerâmica","era":"Antiga","requisitos":[],"tags":["cidade","antiga","felicidade"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"felicidade_por_turno","operacao":"somar","valor":3,"escopo":"cidade"}]},
     "Mercado": {"nome":"Mercado","sigla":"ME","custo_producao":22,"tecnologia":"Comércio","era":"Antiga","requisitos":[],"tags":["cidade","antiga","ouro"],"manutencao_ouro":0,"obsolescencia":{"substituido_por":None,"tecnologia":None},"modificadores":[{"atributo":"ouro_por_turno","operacao":"somar","valor":2,"escopo":"cidade","duracao":None}]},
 }
 
@@ -213,13 +215,14 @@ TECNOLOGIAS = {
         'modificadores': [{'atributo': 'ouro_por_turno', 'operacao': 'somar', 'valor': 1, 'escopo': 'jogador'}],
     },
     "Reconhecimento": {"nome":"Reconhecimento","era":"Antiga","pre_requisitos":["Conhecimento Inicial"],"custo_ciencia":6,"desbloqueia_unidades":["Batedor"],"tags":["antiga"]},
-    "Cerâmica": {"nome":"Cerâmica","era":"Antiga","pre_requisitos":["Agricultura"],"custo_ciencia":10,"desbloqueia_construcoes":["Celeiro"],"tags":["antiga"]},
+    "Cerâmica": {"nome":"Cerâmica","era":"Antiga","pre_requisitos":["Agricultura"],"custo_ciencia":10,"desbloqueia_construcoes":["Celeiro","Praça Pública"],"tags":["antiga"]},
     "Arco e Flecha": {"nome":"Arco e Flecha","era":"Antiga","pre_requisitos":["Reconhecimento"],"custo_ciencia":10,"desbloqueia_unidades":["Arqueiro"],"tags":["antiga"]},
     "Metalurgia": {"nome":"Metalurgia","era":"Antiga","pre_requisitos":["Cerâmica"],"custo_ciencia":14,"desbloqueios":[{"tipo":"unidade","id":"Lanceiro"},{"tipo":"construcao","id":"Oficina"},{"tipo":"melhoria","id":"Mina"}],"tags":["antiga"]},
     "Comércio": {"nome":"Comércio","era":"Antiga","pre_requisitos":["Escrita"],"custo_ciencia":14,"desbloqueia_construcoes":["Mercado"],"tags":["antiga"]},
 }
 
 POLITICAS = {
+    "Bem-estar cívico": {"nome":"Bem-estar cívico","tecnologia":"Cerâmica","icone":"felicidade","efeito":"+2 felicidade por cidade","descricao":"Reduz a instabilidade urbana.","modificadores":[{"atributo":"felicidade_por_turno","operacao":"somar","valor":2,"escopo":"jogador"}]},
     "Agrarismo": {"nome":"Agrarismo","tecnologia":"Agricultura","icone":"alimento","efeito":"+1 alimento por cidade/turno","descricao":"Favorece crescimento populacional.","modificadores":[{"atributo":"alimento_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
     "Artesanato": {"nome":"Artesanato","tecnologia":"Metalurgia","icone":"producao","efeito":"+1 produção por cidade/turno","descricao":"Acelera obras e formação de unidades.","modificadores":[{"atributo":"producao_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
     "Patrocínio do saber": {"nome":"Patrocínio do saber","tecnologia":"Escrita","icone":"ciencia","efeito":"+1 ciência por cidade/turno","descricao":"Favorece descobertas tecnológicas.","modificadores":[{"atributo":"ciencia_por_turno","operacao":"somar","valor":1,"escopo":"jogador"}]},
@@ -249,7 +252,7 @@ RECURSOS_LOCAIS_CIDADE = ('alimento', 'producao', 'lealdade', 'felicidade')
 
 # Economia deliberadamente baixa no começo. Tecnologias e melhorias escalam depois.
 RENDIMENTOS_BASE_CIDADE = {
-    'alimento': 1,
+    'alimento': 3,
     'producao': 2,
     'fe': 1,
     'ciencia': 1,

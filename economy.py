@@ -3,6 +3,7 @@ import math
 from catalog import manutencao_ouro
 from data import CONSTRUCOES, RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE
 from modifiers import MotorModificadores
+import urban
 
 
 def estimar_turnos(custo, investido, taxa):
@@ -78,11 +79,15 @@ def detalhamento_rendimentos_cidade(self, cidade):
 
     territorio = self.territorio_cidade(cidade)
     contabilizados = set()
+    candidatos=[]
     for tipo, x, y in cidade.melhorias:
         if (x,y) not in territorio or (x,y) in contabilizados or self.mundo.melhoria_em(x,y)!=tipo:
             continue
         contabilizados.add((x,y))
         bonus, fontes = self.mundo.bonus_melhoria_tile(x, y)
+        candidatos.append((tipo,x,y,bonus))
+    ativos,inativos=urban.selecionar_melhorias(candidatos,cidade.populacao,valores['alimento'])
+    for tipo,x,y,bonus in ativos:
         for recurso, q in bonus.items():
             valores[recurso] = valores.get(recurso, 0) + q
         variante = self.mundo.variante_em(x, y)
@@ -92,6 +97,8 @@ def detalhamento_rendimentos_cidade(self, cidade):
             rotulo += f' | {variante["nome"]}: ' + ('ATIVO' if ativada else 'não explorado')
         detalhes.append((rotulo, bonus))
 
+    if inativos:
+        detalhes.append((f'{len(inativos)} melhoria(s) sem população para explorar',{}))
     if self.cidade_conectada_capital(cidade):
         valores['ouro'] += 1
         valores['lealdade'] += 1
@@ -110,7 +117,7 @@ def detalhamento_rendimentos_cidade(self, cidade):
         'ciencia': MotorModificadores.aplicar(valores['ciencia'], 'ciencia_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
         'ouro': MotorModificadores.aplicar(valores['ouro'], 'ouro_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),
         'lealdade': valores.get('lealdade', 1),
-        'felicidade': valores.get('felicidade', 0),
+        'felicidade': urban.felicidade(cidade,mods,getattr(self,'turno',0)),
     }
     if getattr(cidade,'ocupacao_ate',0)>getattr(self,'turno',0):
         anteriores=dict(finais)
@@ -121,6 +128,12 @@ def detalhamento_rendimentos_cidade(self, cidade):
         detalhes.append(('Ocupação militar',{k:finais[k]-v for k,v in anteriores.items() if finais[k]!=v}))
     if cidade.em_revolta:
         finais['producao'] = 0
+    finais['alimento_bruto']=finais['alimento']
+    finais['consumo_alimento']=urban.consumo(cidade)
+    finais['alimento']-=finais['consumo_alimento']
+    finais['melhorias_ativas']=len(ativos)
+    finais['melhorias_inativas']=len(inativos)
+    detalhes.append(('Consumo da população',{'alimento':-finais['consumo_alimento']}))
     return finais, detalhes
 
 def rendimentos_cidade(self, cidade):

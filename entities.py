@@ -4,6 +4,7 @@ from data import UNIDADES, CONSTRUCOES, LIMITES_LEALDADE
 from requirements import MotorRequisitos
 from catalog import esta_obsoleto
 from economy import estimar_turnos
+import urban
 
 
 class Unidade:
@@ -202,8 +203,7 @@ class AcampamentoBarbaro:
 
 
 class Cidade:
-    # Crescimento linear e bem mais lento: Pop 2=90, Pop 3=180, Pop 4=270...
-    LIMITES_POPULACAO = [90 * i for i in range(1, 51)]
+    LIMITES_POPULACAO = [urban.custo_crescimento(i) for i in range(1,51)]
 
     def __init__(self, nome, x, y, dono_id, entidade_id=None):
         self.id = entidade_id
@@ -228,7 +228,11 @@ class Cidade:
         self.ciencia = 0
         self.ouro = 0
         self.lealdade = 0
-        self.felicidade = 1
+        self.felicidade = 3
+        self.turnos_fome = 0
+        self.conter_crescimento = False
+        self.festival_ate = 0
+        self.festival_disponivel = 0
         self.em_revolta = False
         self.capital = False
         self.melhorias = []
@@ -262,25 +266,14 @@ class Cidade:
                 return limite
         return None
 
-    def adicionar_recursos(self, alimento=0, producao=0, fe=0, ciencia=0, ouro=0, lealdade=0, felicidade=0):
-        self.alimento += alimento
+    def adicionar_recursos(self, alimento=0, producao=0, fe=0, ciencia=0, ouro=0, lealdade=0, felicidade=None, permitir_crescimento=True):
         self.producao += producao
         self.fe += fe
         self.ciencia += ciencia
         self.ouro += ouro
         self.lealdade += lealdade
-        self.felicidade += felicidade
-
-        cresceu = False
-        while True:
-            limite = self.limite_proxima_populacao()
-            if limite is None or self.alimento < limite:
-                break
-            self.populacao += 1
-            # Pressão urbana: a partir da População 7, cada novo nível custa 1 Felicidade.
-            if self.populacao >= 7:
-                self.felicidade -= 1
-            cresceu = True
+        if felicidade is not None: self.felicidade=felicidade
+        cresceu=urban.avancar_demografia(self,alimento,permitir_crescimento)
 
         expansoes = 0
         for limite in LIMITES_LEALDADE:
