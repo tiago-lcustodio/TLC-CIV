@@ -5,6 +5,8 @@ import policy
 import religion
 import trade
 import victory
+import city_states
+from diplomacy import fronteiras_abertas as diplomacy_fronteiras
 
 
 def verificar(jogo):
@@ -72,6 +74,12 @@ def verificar(jogo):
                 if outro and campo in ('guerras','treguas') and j.uid in getattr(outro,campo):
                     exigir(colecao[uid]==getattr(outro,campo)[j.uid],f'{j.uid}: prazo divergente {campo} {uid}')
         exigir(not(set(j.guerras)&j.fronteiras_abertas),f'{j.uid}: guerra e fronteira aberta simultâneas')
+        if j.tipo=='cidade_estado':
+            exigir(all(uid in uids and uids[uid].tipo=='civilizacao' and type(v) is int and 0<=v<=100 for uid,v in j.influencia.items()),f'{j.uid}: influência inválida')
+            if j.pacto_estado:
+                a=city_states.patrono(jogo,j)
+                exigir(bool(a and a.tipo=='civilizacao' and a.cidades and j.cidades and not j.integrada_a and diplomacy_fronteiras(a,j)),f'{j.uid}: vínculo inválido')
+            if j.integrada_a: exigir(not j.cidades and not j.unidades and not j.pacto_estado,f'{j.uid}: integração incompleta')
         origens=[r['origem'] for r in j.rotas_comerciais if trade.estado(jogo,j,r)[0]!='encerrada']
         exigir(len(origens)==len(set(origens)),f'{j.uid}: rotas duplicadas na origem')
     return sorted(set(erros))
@@ -95,6 +103,9 @@ def medir(jogo,turno_concluido,segundos=0.0):
             receita_comercial=receitas.get(j.id,0),governo=j.governo,
             politicas='; '.join(sorted(j.politicas)),religiao=(j.religiao_fundada or {}).get('nome',''),
             cidades_seguidoras=sum(religion.predominante(c)==j.uid for c in jogo.cidades),
+            protegidas=sum(b.pacto_estado is not None and b.pacto_estado['patrono']==j.uid and b.pacto_estado['tipo']=='protecao' for b in jogo.jogadores),
+            vassalas=sum(b.pacto_estado is not None and b.pacto_estado['patrono']==j.uid and b.pacto_estado['tipo']=='vassalagem' for b in jogo.jogadores),
+            integradas=sum(b.integrada_a==j.uid for b in jogo.jogadores),
             revoltas=sum(c.em_revolta for c in j.cidades),
             ocupadas=sum(c.ocupada(jogo.turno) for c in j.cidades),segundos_turno=round(segundos,6)))
     return linhas

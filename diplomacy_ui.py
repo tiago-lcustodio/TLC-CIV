@@ -4,6 +4,7 @@ import panel_ui as ui
 import leaders
 import leader_art
 import diplomacy
+import city_states
 from players import Jogador
 
 
@@ -12,6 +13,8 @@ def abrir(jogo):
     jogo.dip_foco=None
     jogo.dip_msg=''
     jogo.dip_confirmar=False
+    jogo.dip_estado=False
+    jogo.dip_integrar=False
     jogo.dip_acoes=[]
 
 
@@ -36,6 +39,13 @@ def desenhar(jogo):
         if altura<480 or largura<340:
             txt('Amplie a janela para negociar.',caixa.y+70)
             botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
+            return
+        if jogo.dip_estado and outro.tipo=='cidade_estado':
+            if altura<505 or largura<420:
+                txt('Amplie a janela para consultar os vínculos.',caixa.y+70)
+                botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar_estado')
+                return
+            desenhar_estado(jogo,caixa,j,outro,botao)
             return
         ui.cartao(jogo,pygame.Rect(x-4,caixa.y+55,util+8,148),outro.cor)
         txt(outro.nome if outro.tipo=='cidade_estado' else outro.civilizacao,caixa.y+62,jogo.fonte_grande)
@@ -71,6 +81,8 @@ def desenhar(jogo):
             botao(pygame.Rect(x,y+91,util,30),'Declarar guerra','confirmar',outro.uid,pode)
         txt(jogo.dip_msg,y+126,cor=(245,210,150))
         botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
+        if outro.tipo=='cidade_estado' and outro.cidades:
+            botao(pygame.Rect(x+128,caixa.bottom-47,util-128,30),'Influência e vínculos','estado',outro.uid)
         return
     txt('Povos encontrados | Fronteiras fechadas por padrão.',caixa.y+57)
     contatos=jogo.contatos_diplomacia_humano()
@@ -84,7 +96,8 @@ def desenhar(jogo):
         ui.cartao(jogo,pygame.Rect(x-4,y-3,util+8,55),outro.cor)
         jogo.tela.blit(leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(34,43)),(x,y+1))
         ui.texto(jogo,nome,x+43,y,util-178,jogo.fonte_negrito)
-        tipo='Cidade-estado' if outro.tipo=='cidade_estado' else 'Civilização'
+        tipo=city_states.situacao(jogo,outro) if outro.tipo=='cidade_estado' else 'Civilização'
+        if outro.tipo=='cidade_estado': tipo='Estado: '+tipo
         ui.texto(jogo,f'{tipo} | {Jogador.texto_humor(humor)} ({humor:+d}) | {diplomacy.estado(j,outro)}',x+43,y+23,util-178,cor=ui.ALERTA if diplomacy.em_guerra(j,outro) else ui.SUAVE)
         botao(pygame.Rect(caixa.right-132,y+5,110,30),'Conversar','foco',outro.uid)
         y+=61
@@ -98,7 +111,9 @@ def desenhar(jogo):
 
 def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
-        if jogo.dip_confirmar: jogo.dip_confirmar=False
+        if jogo.dip_integrar: jogo.dip_integrar=False
+        elif jogo.dip_estado: jogo.dip_estado=False; jogo.dip_msg=''
+        elif jogo.dip_confirmar: jogo.dip_confirmar=False
         elif jogo.dip_foco: jogo.dip_foco=None; jogo.dip_msg=''
         else: jogo.modal=None
         return
@@ -109,9 +124,20 @@ def tratar_evento(jogo,e):
     for rect,acao,valor in jogo.dip_acoes:
         if not rect.collidepoint(e.pos): continue
         if acao=='fechar': jogo.modal=None
-        elif acao=='voltar': jogo.dip_foco=None; jogo.dip_msg=''; jogo.dip_confirmar=False
+        elif acao=='voltar': jogo.dip_foco=None; jogo.dip_msg=''; jogo.dip_confirmar=False; jogo.dip_estado=False; jogo.dip_integrar=False
         elif acao=='pagina': jogo.dip_pagina=max(0,jogo.dip_pagina+valor)
-        elif acao=='foco': jogo.dip_foco=valor; jogo.dip_msg=''; jogo.dip_confirmar=False
+        elif acao=='foco': jogo.dip_foco=valor; jogo.dip_msg=''; jogo.dip_confirmar=False; jogo.dip_estado=False; jogo.dip_integrar=False
+        elif acao=='estado': jogo.dip_estado=True; jogo.dip_msg=''; jogo.dip_integrar=False
+        elif acao=='voltar_estado': jogo.dip_estado=False; jogo.dip_msg=''; jogo.dip_integrar=False
+        elif acao=='confirmar_integracao': jogo.dip_integrar=True
+        elif acao=='cancelar_integracao': jogo.dip_integrar=False
+        elif acao in ('protecao','vassalagem','integracao','renunciar'):
+            outro=jogo.jogador_por_uid(valor)
+            if outro:
+                if acao=='renunciar': ok,jogo.dip_msg=city_states.renunciar(jogo,jogo.jogador_humano,outro)
+                else: ok,jogo.dip_msg=city_states.firmar(jogo,jogo.jogador_humano,outro,acao)
+                if ok and acao=='integracao': jogo.dip_foco=None; jogo.dip_estado=False
+            jogo.dip_integrar=False
         elif acao=='confirmar': jogo.dip_confirmar=True; jogo.dip_msg=''
         elif acao=='cancelar': jogo.dip_confirmar=False
         else:
@@ -120,3 +146,41 @@ def tratar_evento(jogo,e):
             _,jogo.dip_msg=fn(jogo,jogo.jogador_humano,outro)
             jogo.dip_confirmar=False
         return
+
+
+def desenhar_estado(jogo,caixa,j,b,botao):
+    x=caixa.x+20; util=caixa.width-40
+    cor=ui.TEMAS['diplomacia']
+    def txt(t,y,fonte=None,cor=ui.TEXTO):
+        ui.texto(jogo,t,x,y,util,fonte,cor)
+    txt(f'{b.nome} — {city_states.situacao(jogo,b)}',caixa.y+62,jogo.fonte_negrito)
+    inf=city_states.influencia(j,b)
+    txt(f'Influência: {inf}/100 | Relação: {b.humor_com(j.uid):+d}',caixa.y+86)
+    ui.barra(jogo,pygame.Rect(x,caixa.y+109,util,8),inf,100,cor)
+    txt('Fronteiras abertas e relação +10: +1/t; rota ativa: +1 adicional.',caixa.y+124,cor=ui.SUAVE)
+    txt('Sem condições: -2/t; guerra zera. Vínculo exclusivo.',caixa.y+143,cor=ui.SUAVE)
+    if b.pacto_estado:
+        txt(f'Vínculo desde T{b.pacto_estado["desde"]} | {jogo.turno-b.pacto_estado["desde"]} turno(s)',caixa.y+163)
+    y=caixa.y+188
+    if jogo.dip_integrar:
+        txt('Confirmar integração definitiva da cidade-estado?',y,jogo.fonte_negrito)
+        txt('Cidades, território e unidades passam à civilização; sem saque.',y+24)
+        ok,motivo=city_states.verificar(jogo,j,b,'integracao')
+        botao(pygame.Rect(x,y+50,util,30),'Confirmar integração','integracao',b.uid,ok)
+        botao(pygame.Rect(x,y+87,util,30),'Cancelar','cancelar_integracao')
+        if motivo: txt(motivo,y+125,cor=ui.ALERTA)
+    else:
+        for tipo,rotulo,efeito in [('protecao','Oferecer proteção','Compromisso: entrar em guerra defensiva, respeitando tréguas.'),
+                                   ('vassalagem','Propor vassalagem','Autonomia preservada; tributo de até 2 ouro/turno.'),
+                                   ('integracao','Propor integração','Requer Organização Cívica, adjacência e estabilidade.')]:
+            ok,motivo=city_states.verificar(jogo,j,b,tipo)
+            ui.cartao(jogo,pygame.Rect(x-4,y-2,util+8,61),cor if ok else None)
+            botao(pygame.Rect(x+4,y+3,util-8,26),rotulo,'confirmar_integracao' if tipo=='integracao' else tipo,b.uid,ok)
+            ui.texto(jogo,efeito if ok else motivo,x+5,y+34,util-10,cor=ui.SUAVE if ok else ui.ALERTA)
+            y+=65
+        if b.pacto_estado and b.pacto_estado['patrono']==j.uid:
+            botao(pygame.Rect(x,y,util,27),'Renunciar ao vínculo (-20 influência)','renunciar',b.uid)
+            y+=30
+    if jogo.dip_msg:
+        txt(jogo.dip_msg,caixa.bottom-74,cor=ui.OURO)
+    botao(pygame.Rect(x,caixa.bottom-42,140,28),'Voltar','voltar_estado')

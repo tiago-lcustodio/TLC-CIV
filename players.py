@@ -51,6 +51,10 @@ class Jogador:
         self.guerras = {}  # UID adversário -> turno da declaração
         self.treguas = {}  # UID adversário -> primeiro turno permitido para nova guerra
         self.rotas_comerciais = []
+        # Dados assimétricos, usados apenas por cidades-estado.
+        self.influencia = {}
+        self.pacto_estado = None
+        self.integrada_a = None
 
 
     @property

@@ -57,6 +57,8 @@ def transferir_propriedade(jogo,c,novo):
     if c not in novo.cidades: novo.cidades.append(c)
     if novo.capital_id is None: novo.capital_id=c.id
     jogo._sincronizar_capitais()
+    import city_states
+    city_states.reconciliar(jogo)
     return antigo
 
 

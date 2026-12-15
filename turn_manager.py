@@ -11,6 +11,7 @@ import government
 import religion
 import victory
 import movement
+import city_states
 
 
 def sequencia_proximo_turno(self):
@@ -114,6 +115,9 @@ def sequencia_proximo_turno(self):
     siege.reparar_cidades(self)
     self.status_processamento_turno='Difundindo religiões...'
     religion.processar(self)
+    yield
+    self.status_processamento_turno='Processando influência e vínculos de cidades-estado...'
+    city_states.processar(self)
     yield
 
     # Não iniciar o turno seguinte nem conceder ações extras após o resultado.

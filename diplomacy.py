@@ -10,7 +10,7 @@ GUERRA_MINIMA=5
 
 
 def elegivel(a,b):
-    return a is not None and b is not None and a.uid!=b.uid and a.tipo!='barbaro' and b.tipo!='barbaro'
+    return a is not None and b is not None and a.uid!=b.uid and a.tipo!='barbaro' and b.tipo!='barbaro' and not getattr(a,'integrada_a',None) and not getattr(b,'integrada_a',None)
 
 
 def conhecidos(a,b):
@@ -94,6 +94,8 @@ def tropas_em(jogo,a,b):
 
 def encerrar_fronteiras(jogo,a,b):
     if not fronteiras_abertas(a,b): return False,'Não há acordo ativo.'
+    if any(p.tipo=='cidade_estado' and p.pacto_estado and p.pacto_estado['patrono']==q.uid for p,q in ((a,b),(b,a))):
+        return False,'Renuncie ao vínculo antes de fechar fronteiras.'
     if tropas_em(jogo,a,b) or tropas_em(jogo,b,a):
         return False,'Retire as unidades de ambos os territórios antes de encerrar.'
     a.fronteiras_abertas.discard(b.uid)
@@ -166,9 +168,11 @@ def _avisar(jogo,a,b,texto):
         jogo.adicionar_notificacao(texto)
 
 
-def declarar_guerra(jogo,a,b):
+def declarar_guerra(jogo,a,b,defesa_estado=False):
     ok,motivo=pode_declarar(jogo,a,b)
     if not ok: return False,motivo
+    import city_states
+    city_states.antes_guerra(jogo,a,b)
     a.fronteiras_abertas.discard(b.uid)
     b.fronteiras_abertas.discard(a.uid)
     a.guerras[b.uid]=b.guerras[a.uid]=jogo.turno
@@ -179,6 +183,7 @@ def declarar_guerra(jogo,a,b):
     jogo.eventos.emitir(ON_DIPLOMACY,jogo.turno,acao='guerra',origem=a.uid,destino=b.uid)
     texto=f'{_nome(a)} declarou guerra a {_nome(b)}.'
     _avisar(jogo,a,b,texto)
+    if not defesa_estado: city_states.defender(jogo,a,b)
     return True,texto
 
 

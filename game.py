@@ -44,6 +44,7 @@ import movement
 import dashboard_ui
 import leaders
 import leader_art
+import city_states
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -470,6 +471,7 @@ class Jogo:
         for jd in dados.get('jogadores',[]):
             j=Jogador(jd['id'],jd['nome'],jd['cor'],jd['civilizacao'],jd.get('humano',False),jd.get('dificuldade','Padrão'),jd.get('uid'),
                       tipo=jd.get('tipo','civilizacao'),lider_nome=jd.get('lider_nome'),lider_genero=jd.get('lider_genero'),lider_id=jd.get('lider_id'))
+            city_states.carregar(j,jd)
             self.gerador_ids.observar(j.uid)
             j.tecnologias=set(jd.get('tecnologias',['Conhecimento Inicial']))
             j.politicas=set(jd.get('politicas',[])); j.era=jd.get('era','Antiga')
@@ -836,7 +838,7 @@ class Jogo:
 
     # ---------- diplomacia / estabilidade urbana ----------
     def jogadores_diplomaticos(self):
-        return [j for j in self.jogadores if j.tipo in ('civilizacao','cidade_estado') and not j.humano]
+        return [j for j in self.jogadores if j.tipo in ('civilizacao','cidade_estado') and not j.humano and not j.integrada_a]
 
     def _jogador_detectado_pelo_humano(self, outro):
         vis=self.jogador_humano.visivel
@@ -877,7 +879,7 @@ class Jogo:
         saida=[]
         for uid in self.jogador_humano.contatos_diplomaticos:
             j=self.jogador_por_uid(uid)
-            if j and j.tipo in ('civilizacao','cidade_estado'):
+            if j and j.tipo in ('civilizacao','cidade_estado') and not j.integrada_a:
                 saida.append(j)
         return sorted(saida,key=lambda j:(j.tipo,j.civilizacao,j.nome))
 
@@ -2209,7 +2211,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.5',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.6',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
