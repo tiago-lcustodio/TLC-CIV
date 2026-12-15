@@ -228,6 +228,14 @@ GOVERNOS = {
     "República": {"nome":"República","vagas":2,"efeito":"+1 ouro por cidade/turno","icone":"ouro","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Comércio"}],"modificadores":[{"atributo":"ouro_por_turno","valor":1,"escopo":"jogador","operacao":"somar"}]},
 }
 
+CRENCAS = {
+    'Colheitas sagradas': {'recurso': 'alimento', 'bonus': 1, 'efeito': '+1 alimento/cidade'},
+    'Ofícios devocionais': {'recurso': 'producao', 'bonus': 1, 'efeito': '+1 produção/cidade'},
+    'Tradição do conhecimento': {'recurso': 'ciencia', 'bonus': 1, 'efeito': '+1 ciência/cidade'},
+    'Oferendas comunitárias': {'recurso': 'fe', 'bonus': 1, 'efeito': '+1 fé/cidade'},
+    'Hospitalidade': {'recurso': 'ouro', 'bonus': 1, 'efeito': '+1 ouro/cidade'},
+}
+
 # Recursos que pertencem à civilização inteira, e não a uma cidade específica.
 RECURSOS_GLOBAIS = ('ouro', 'ciencia', 'fe')
 RECURSOS_LOCAIS_CIDADE = ('alimento', 'producao', 'lealdade', 'felicidade')

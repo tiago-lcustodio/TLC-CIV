@@ -42,6 +42,8 @@ def serializar_jogo(jogo):
             'politica_ultima_troca': j.politica_ultima_troca,
             'governo': j.governo,
             'governo_ultima_troca': j.governo_ultima_troca,
+            'religiao_fundada': j.religiao_fundada,
+            'religiao_ultima_difusao': j.religiao_ultima_difusao,
             'era': j.era,
             'pesquisa_atual': j.pesquisa_atual,
             'progresso_pesquisa': j.progresso_pesquisa,
@@ -71,6 +73,7 @@ def serializar_jogo(jogo):
             'lealdade': c.lealdade, 'felicidade': c.felicidade, 'em_revolta': c.em_revolta,
             'capital': c.capital,
             'dano_cerco': c.dano_cerco, 'ultimo_ataque': c.ultimo_ataque, 'ocupacao_ate': c.ocupacao_ate,
+            'pressao_religiosa': dict(c.pressao_religiosa),
             'melhorias': [list(m) for m in c.melhorias],
             'raio_territorio': c.raio_territorio,
             'tiles_territorio': _set_points(c.tiles_territorio),
@@ -115,7 +118,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.36',
+        'game_version': '0.37',
         'configuracao': jogo.configuracao,
         'turno': jogo.turno,
         'rng_state': jogo.random.getstate(),

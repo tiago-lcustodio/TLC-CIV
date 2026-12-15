@@ -22,6 +22,8 @@ class Jogador:
         self.politica_ultima_troca = None
         self.governo = 'Organização tribal'
         self.governo_ultima_troca = None
+        self.religiao_fundada = None
+        self.religiao_ultima_difusao = None
         self.era = 'Antiga'
         self.pesquisa_atual = None
         self.progresso_pesquisa = 0

@@ -88,6 +88,11 @@ def detalhamento_rendimentos_cidade(self, cidade):
         valores['lealdade'] += 1
         detalhes.append(('Estrada até a Capital', {'ouro': 1, 'lealdade': 1}))
 
+    import religion
+    bonus=religion.bonus_cidade(self,cidade) if getattr(cidade,'pressao_religiosa',{}) else {}
+    if bonus:
+        for recurso,q in bonus.items(): valores[recurso]+=q
+        detalhes.append((religion.nome_religiao(self,religion.predominante(cidade)),bonus))
     mods = self.modificadores_cidade(cidade)
     finais = {
         'alimento': MotorModificadores.aplicar(valores['alimento'], 'alimento_por_turno', mods, 'cidade', {'jogo':self,'cidade':cidade,'jogador':jogador}),

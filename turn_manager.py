@@ -8,6 +8,7 @@ import siege
 import trade
 import policy
 import government
+import religion
 
 
 def sequencia_proximo_turno(self):
@@ -108,6 +109,8 @@ def sequencia_proximo_turno(self):
     self.status_processamento_turno='Atualizando efeitos temporários...'
     self._avancar_efeitos_temporarios()
     siege.reparar_cidades(self)
+    self.status_processamento_turno='Difundindo religiões...'
+    religion.processar(self)
     yield
 
     self.status_processamento_turno='Avançando calendário e preparando o novo turno...'
@@ -132,6 +135,7 @@ def sequencia_proximo_turno(self):
     trade.processar_cpu(self)
     government.processar_cpu(self)
     policy.processar_cpu(self)
+    religion.processar_cpu(self)
     yield
 
     self.status_processamento_turno='Turno concluído.'

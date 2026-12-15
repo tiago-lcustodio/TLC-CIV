@@ -221,6 +221,7 @@ class Cidade:
         self.dano_cerco = 0
         self.ultimo_ataque = -1
         self.ocupacao_ate = 0
+        self.pressao_religiosa = {}
 
     @property
     def resistencia_max(self):

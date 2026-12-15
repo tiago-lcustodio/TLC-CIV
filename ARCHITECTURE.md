@@ -100,3 +100,7 @@ POLITICAS em data.py descreve pré-requisitos e modificadores; policy.py valida,
 ### Governos v0.36
 
 GOVERNOS no catálogo e government.py definem pré-requisitos, capacidade, transições e decisão CPU. Jogador.modificadores agrega efeitos de governo apenas para civilizações. policy.vagas consulta government; adotar adiciona a vaga livre ou substitui política explicitamente (compatibilidade com vaga única). Redução de vagas exige seleção explícita e emite eventos de governo e política. Carregamento normaliza governo antes de políticas. Save 4 permanece retrocompatível. UI de política passa a ter duas abas; motor CPU é chamado antes da escolha de políticas.
+
+### Religião v0.37
+
+religion.py usa UID do fundador como chave, registro em Jogador.religiao_fundada e pressão em Cidade.pressao_religiosa. Economia agrega bônus declarativo à base. Processamento passivo usa snapshot e CPU age no fechamento. religion_ui.py chama as mesmas regras. Save 4 carrega fundações antes das pressões. Eventos registram fundação, difusão e predominância.

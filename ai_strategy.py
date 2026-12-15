@@ -266,6 +266,8 @@ def escolher_producao(jogo,jogador,cidade):
         oferecer('unidade','Batedor',65)
     if pesca and cont['Galé']<max(1,min(nc,2)):
         oferecer('unidade','Galé',64)
+    if not jogador.religiao_fundada and not any('Templo' in c.construcoes or c.producao_nome=='Templo' for c in jogador.cidades):
+        oferecer('construcao','Templo',79)
     for nome,score in [('Oficina',85),('Biblioteca',80),('Celeiro',73),('Mercado',62),('Templo',40),('Muralha',30)]:
         oferecer('construcao',nome,score)
     if militares<2*nc:

@@ -33,6 +33,8 @@ import trade_ui
 import policy
 import policy_ui
 import government
+import religion
+import religion_ui
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
@@ -63,6 +65,7 @@ class Jogo:
         research.validar_catalogo()
         policy.validar_catalogo()
         government.validar_catalogo()
+        religion.validar_catalogo()
         self.tela = tela
         self.assets = GerenciadorAssets()
         self.configuracao = configuracao
@@ -457,6 +460,9 @@ class Jogo:
             j.governo=jd.get('governo',government.INICIAL)
             j.governo_ultima_troca=jd.get('governo_ultima_troca')
             if j.governo_ultima_troca is not None: j.governo_ultima_troca=int(j.governo_ultima_troca)
+            j.religiao_fundada=religion.carregar_fundacao(jd.get('religiao_fundada'))
+            j.religiao_ultima_difusao=jd.get('religiao_ultima_difusao')
+            if j.religiao_ultima_difusao is not None: j.religiao_ultima_difusao=int(j.religiao_ultima_difusao)
             government.normalizar(j)
             policy.normalizar(j)
             j.pesquisa_atual=jd.get('tecnologia_em_pesquisa',jd.get('pesquisa_atual')); j.progresso_pesquisa=jd.get('ciencia_investida',jd.get('progresso_pesquisa',0))
@@ -490,6 +496,7 @@ class Jogo:
             c.limites_lealdade_atingidos=set(cd.get('limites_lealdade_atingidos',[])); c.modificadores_temporarios=list(cd.get('modificadores_temporarios',[]))
             c.dano_cerco=max(0,min(c.resistencia_max-1,int(cd.get('dano_cerco',0))))
             c.ultimo_ataque=int(cd.get('ultimo_ataque',-1)); c.ocupacao_ate=int(cd.get('ocupacao_ate',0))
+            c.pressao_religiosa=religion.carregar_pressao(self,cd.get('pressao_religiosa',{}))
             self._adicionar_cidade(c,emitir_evento=False)
 
         unidades_por_id={}
@@ -1587,6 +1594,7 @@ class Jogo:
         yinfo=self.desenhar_texto_quebrado(leal_txt,self.fonte_pequena,(205,190,225),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+190)
         _, efeitos = self.modificadores_entorno_cidade(c)
         entorno='Entorno: '+(', '.join(efeitos) if efeitos else 'sem bônus/multas gerais')
+        if religion.predominante(c): entorno+=' | '+religion.nome_religiao(self,religion.predominante(c))
         yinfo=self.desenhar_texto_quebrado(entorno,self.fonte_pequena,(190,210,230),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+205)
         if c.producao_nome:
             eta=economy.estimar_turnos(c.custo_producao_atual,c.producao_investida,r['producao'])
@@ -2016,6 +2024,9 @@ class Jogo:
                 self._abrir_proxima_saudacao()
                 if self.modal is None: self._abrir_proxima_notificacao()
             return
+        if self.modal=='religiao':
+            religion_ui.tratar_evento(self,e)
+            return
         if self.modal=='politica':
             policy_ui.tratar_evento(self,e)
             return
@@ -2095,6 +2106,7 @@ class Jogo:
                                 if nome=='diplomacia': diplomacy_ui.abrir(self)
                                 if nome=='economia': trade_ui.abrir(self)
                                 if nome=='politica': policy_ui.abrir(self)
+                                if nome=='religiao': religion_ui.abrir(self)
                                 break
                     if abriu: continue
                     if e.button==1 and self.pode_fundar() and self.rect_fundar.collidepoint(pos): self.fundar_cidade(); continue
@@ -2130,11 +2142,11 @@ class Jogo:
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.36',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.37',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='tecnologia': tech_ui.desenhar(self)
-            elif self.modal=='religiao': self.desenhar_modal_generico('Religião',['Menu reservado para crenças, religiões e efeitos de Fé.'])
+            elif self.modal=='religiao': religion_ui.desenhar(self)
             elif self.modal=='economia': trade_ui.desenhar(self)
             elif self.modal=='diplomacia': self.desenhar_modal_diplomacia()
             elif self.modal=='militar': self.desenhar_modal_generico('Militar',[f'Unidades aptas a atacar: {sum(combat.pode_atacar(u) for u in self.jogador_humano.unidades)}',f'Unidades feridas: {sum(u.vida<u.vida_max for u in self.jogador_humano.unidades)}','Selecione sua unidade e clique com o botão direito no inimigo visível.','Corpo a corpo: alcance 1, contra-ataque simultâneo. Arqueiro: alcance 2, sem retaliação.','F: fortificar. Repouso completo fortificado recupera 15 PV por turno.','Declare guerra no menu Diplomacia. Derrote a guarnição, ataque a cidade e conquiste-a com unidade terrestre corpo a corpo.'])

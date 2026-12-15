@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.36 — governos (em homologação)
+## 0.37 — religião básica (em homologação)
+
+- Fundação com Cerimonial, Templo estável, 40 Fé e uma de cinco crenças. Uma religião por civilização, nome derivado da cidade sagrada e UID estável.
+- Influência local 0–100; predominância única a partir de 10. Difusão passiva simultânea em raio 5 e ativa por 20 Fé, raio 8, uma ação por turno. Destino estrangeiro requer fronteiras abertas.
+- Crenças concedem bônus econômicos locais mesmo após conquista. IA funda e difunde; prioriza primeiro Templo. Painel de religião e save 4 retrocompatível. Nove testes novos; execução e homologação pendentes.
+
+## 0.36 — governos (homologada em main)
 
 - Organização tribal inicial (uma vaga), Monarquia (+1 produção/cidade), Oligarquia (+2 defesa militar), República (+1 ouro/cidade); governos avançados têm duas vagas e requisitos tecnológicos. Mudança gratuita a cada 20 turnos.
 - Políticas em múltiplas vagas, intervalo de 10 turnos preservado; substituição explícita e escolha da política mantida quando reduzir capacidade. Mudanças de governo preservam políticas compatíveis.
