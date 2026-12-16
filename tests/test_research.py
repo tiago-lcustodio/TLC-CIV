@@ -110,7 +110,7 @@ class TestResearch(unittest.TestCase):
             self.assertIsNotNone(research.escolher_ia(self.j))
             concluidas.append(research.processar(self.j, turno))
         self.assertEqual(len(set(concluidas)), quantidade)
-        self.assertEqual(self.j.era, 'Medieval')
+        self.assertEqual(self.j.era, 'Renascentista')
         self.assertEqual(self.j.ciencia, 48)
         self.assertIsNone(research.escolher_ia(self.j))
 

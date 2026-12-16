@@ -1,7 +1,7 @@
 """Projeção urbana somente de leitura; nenhum estado novo no save."""
 from collections import Counter
 from dataclasses import dataclass
-from data import ERAS
+from data import ERAS, CONSTRUCOES
 
 PORTES=('Povoado','Vila','Cidade','Metrópole')
 MURALHAS=('Sem muralha','Muralha baixa','Muralha com torres','Muralha monumental')
@@ -52,8 +52,8 @@ def estilo(era):
 def miniatura(c,dono):
     p=porte(c.populacao)
     e=estilo(dono.era)
-    defesas=[n for n in c.construcoes if n in ('Muralha','Castelo')]
-    m=3 if 'Castelo' in defesas else min(3,1+max(p-1,0,e)) if defesas else 0
+    defesas=[n for n in c.construcoes if CONSTRUCOES.get(n,{}).get('resistencia_bonus',0)>0]
+    m=3 if any(n in ('Castelo','Fortaleza') for n in defesas) else min(3,1+max(p-1,0,e)) if defesas else 0
     return Miniatura(p,e,m,bool(c.capital),tuple(dono.cor),ROOFS.get(dono.civilizacao,(137,104,72)))
 
 def descrever(jogo,c):

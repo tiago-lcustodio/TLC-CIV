@@ -98,6 +98,11 @@ def pontuacoes(jogo,jogador):
         'Escolástica monástica':11 if pesquisando else 6,
         'Privilégios das guildas':10+(5 if jogador.ouro<20 else 0),
         'Código de cavalaria':13 if em_guerra and militares else 5,
+        'Mecenato':9+4*sum(c.felicidade<=0 for c in jogador.cidades)/max(1,nc),
+        'Livre investigação':13 if pesquisando else 5,
+        'Companhias mercantis':11+(5 if jogador.ouro<30 else 0),
+        'Exército permanente':15 if em_guerra and militares else 8,
+        'Doutrina oceânica':10+3*sum(1 for u in jogador.unidades if u.dominio=='mar'),
     }
     # Pequena preferência pela estratégia em curso, evitando trocas marginais.
     return {n:pontos.get(n,0)+(2 if n in jogador.politicas else 0)

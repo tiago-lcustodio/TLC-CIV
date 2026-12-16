@@ -17,6 +17,7 @@ class TestMedievalContent(unittest.TestCase):
         self.j=Jogador(0,'Teste',(1,2,3),'Romanos')
         self.c=Cidade('Roma',1,1,0,'C1')
         self.j.cidades=[self.c]
+        self.techs_ate_medieval={n for n,d in TECNOLOGIAS.items() if ERAS.index(d['era'])<=ERAS.index('Medieval')}
 
     def test_catalogo_medieval_coerente(self):
         research.validar_catalogo(); policy.validar_catalogo(); government.validar_catalogo()
@@ -34,7 +35,7 @@ class TestMedievalContent(unittest.TestCase):
         self.assertEqual(self.j.era,'Medieval')
 
     def test_cadeias_de_unidades_e_obsolescencia(self):
-        self.j.tecnologias.update(TECNOLOGIAS)
+        self.j.tecnologias.update(self.techs_ate_medieval)
         for antigo,novo in [('Espadachim','Homem de Armas'),('Arqueiro','Besteiro'),
                             ('Cavalaria','Cavaleiro'),('Catapulta','Trabuco')]:
             self.assertFalse(MotorRequisitos.verificar_item('unidade',antigo,self.j)[0])
@@ -44,7 +45,7 @@ class TestMedievalContent(unittest.TestCase):
         self.assertTrue(MotorRequisitos.verificar_item('unidade','Coca',self.j,costa,self.c)[0])
 
     def test_cadeias_urbanas_e_defesa(self):
-        self.j.tecnologias.update(TECNOLOGIAS)
+        self.j.tecnologias.update(self.techs_ate_medieval)
         self.c.construcoes=['Muralha','Academia','Templo','Oficina','Mercado']
         for nome in ('Castelo','Universidade','Catedral','Salão das Guildas'):
             self.assertTrue(MotorRequisitos.verificar_item('construcao',nome,self.j,cidade=self.c)[0],nome)
@@ -54,14 +55,14 @@ class TestMedievalContent(unittest.TestCase):
         self.assertEqual(siege.defesa_cidade(self.c),20)
 
     def test_modernizacao_salta_intermediarios_obsoletos(self):
-        self.j.tecnologias.update(TECNOLOGIAS)
+        self.j.tecnologias.update(self.techs_ate_medieval)
         r=modernization.regra(Unidade('Guerreiro',1,1,0),self.j)
         self.assertEqual((r['destino'],r['custo_ouro']),('Homem de Armas',65))
         r=modernization.regra(Unidade('Galé',1,1,0),self.j)
         self.assertEqual((r['destino'],r['custo_ouro']),('Coca',50))
 
     def test_politicas_e_governos_medievais(self):
-        self.j.tecnologias.update(TECNOLOGIAS)
+        self.j.tecnologias.update(self.techs_ate_medieval)
         self.assertTrue({'Vassalagem','Escolástica monástica','Privilégios das guildas','Código de cavalaria'}
                         .issubset(policy.disponiveis(self.j)))
         self.assertTrue({'Monarquia feudal','Teocracia','República mercantil'}

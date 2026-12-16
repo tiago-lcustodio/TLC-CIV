@@ -610,3 +610,132 @@ for _origem,_destino,_tecnologia,_custo in (
     ('Trirreme','Coca','Navegação Medieval',30)):
     UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
     UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}
+
+# Conteúdo Renascentista v0.42: pólvora, oceano, imprensa e centralização.
+UNIDADES.update({
+    'Mosqueteiro': {'nome':'Mosqueteiro','sigla':'MO','letra':'M','marcador':'M!','icone':'M','movimento':1,'dominio':'terra',
+        'custo_producao':68,'tecnologia':'Exércitos Permanentes','era':'Renascentista','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':36,'defesa':30,'vida_max':100,
+        'alcance':1,'classe':'corpo_a_corpo','tags':['militar','terrestre','corpo_a_corpo','polvora','renascentista'],
+        'manutencao_ouro':3,'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Arcabuzeiro': {'nome':'Arcabuzeiro','sigla':'AB','letra':'A','marcador':'A>','icone':'A','movimento':1,'dominio':'terra',
+        'custo_producao':62,'tecnologia':'Pólvora','era':'Renascentista','requisitos':[],'populacao_min':0,'consome_populacao':0,
+        'melhorias_max':0,'capacidade_transporte':0,'forca':32,'defesa':16,'vida_max':100,'alcance':2,'classe':'distancia',
+        'tags':['militar','terrestre','distancia','polvora','renascentista'],'manutencao_ouro':3,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Couraceiro': {'nome':'Couraceiro','sigla':'CU','letra':'C','marcador':'C!','icone':'C','movimento':2,'dominio':'terra',
+        'custo_producao':72,'tecnologia':'Exércitos Permanentes','era':'Renascentista','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':39,'defesa':28,'vida_max':100,
+        'alcance':1,'classe':'cavalaria','tags':['militar','terrestre','cavalaria','mobilidade','polvora','renascentista'],
+        'manutencao_ouro':3,'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Canhão': {'nome':'Canhão','sigla':'CN','letra':'C','marcador':'C=','icone':'C','movimento':1,'dominio':'terra',
+        'custo_producao':76,'tecnologia':'Balística','era':'Renascentista','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':37,'defesa':13,'vida_max':100,
+        'alcance':3,'classe':'cerco','tags':['militar','terrestre','distancia','cerco','polvora','renascentista'],
+        'manutencao_ouro':3,'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Caravela': {'nome':'Caravela','sigla':'CR','letra':'C','marcador':'C≈','icone':'C','movimento':5,'dominio':'mar',
+        'custo_producao':70,'tecnologia':'Cartografia','era':'Renascentista','requisitos':[{'tipo':'costeira'}],
+        'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':2,'forca':29,'defesa':25,
+        'vida_max':100,'alcance':1,'classe':'naval','tags':['militar','naval','transporte','trabalho_naval','oceanico','renascentista'],
+        'manutencao_ouro':3,'obsolescencia':{'substituido_por':None,'tecnologia':None},
+        'transporta_dominios':['terra'],'arte_procedural':True},
+})
+
+CONSTRUCOES.update({
+    'Teatro': {'nome':'Teatro','sigla':'TE','custo_producao':66,'tecnologia':'Humanismo','era':'Renascentista',
+        'requisitos':[{'tipo':'construcao','id':'Arena'}],'tags':['cidade','renascentista','cultura','felicidade'],'manutencao_ouro':3,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':3,'escopo':'cidade'}],'arte_procedural':True},
+    'Tipografia': {'nome':'Tipografia','sigla':'TI','custo_producao':70,'tecnologia':'Imprensa','era':'Renascentista',
+        'requisitos':[{'tipo':'construcao','id':'Universidade'}],'tags':['cidade','renascentista','ciencia','cultura'],'manutencao_ouro':3,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':3,'escopo':'cidade'}],'arte_procedural':True},
+    'Banco': {'nome':'Banco','sigla':'BA','custo_producao':72,'tecnologia':'Bancos','era':'Renascentista',
+        'requisitos':[{'tipo':'construcao','id':'Casa da Moeda'}],'tags':['cidade','renascentista','ouro'],'manutencao_ouro':3,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':5,'escopo':'cidade'}],'arte_procedural':True},
+    'Observatório': {'nome':'Observatório','sigla':'OB','custo_producao':74,'tecnologia':'Astronomia','era':'Renascentista',
+        'requisitos':[{'tipo':'construcao','id':'Universidade'}],'tags':['cidade','renascentista','ciencia'],'manutencao_ouro':3,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':5,'escopo':'cidade'}],'arte_procedural':True},
+    'Fortaleza': {'nome':'Fortaleza','sigla':'FO','custo_producao':78,'tecnologia':'Pólvora','era':'Renascentista',
+        'requisitos':[{'tipo':'construcao','id':'Castelo'}],'tags':['cidade','renascentista','defesa'],'manutencao_ouro':3,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[],
+        'resistencia_bonus':60,'defesa_urbana':8,'arte_procedural':True},
+    'Doca': {'nome':'Doca','sigla':'DO','custo_producao':74,'tecnologia':'Engenharia Naval','era':'Renascentista',
+        'requisitos':[{'tipo':'costeira'},{'tipo':'construcao','id':'Porto'}],'tags':['cidade','renascentista','ouro','producao','naval'],'manutencao_ouro':3,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':3,'escopo':'cidade'},
+            {'atributo':'producao_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}],'arte_procedural':True},
+})
+
+TECNOLOGIAS.update({
+    'Humanismo': {'nome':'Humanismo','era':'Renascentista','pre_requisitos':['Escolástica','Administração Real'],
+        'custo_ciencia':44,'desbloqueia_construcoes':['Teatro'],'tags':['cultura','sociedade'],'arte_procedural':True},
+    'Imprensa': {'nome':'Imprensa','era':'Renascentista','pre_requisitos':['Humanismo','Escolástica'],
+        'custo_ciencia':48,'desbloqueia_construcoes':['Tipografia'],'tags':['ciencia','cultura'],'arte_procedural':True},
+    'Bancos': {'nome':'Bancos','era':'Renascentista','pre_requisitos':['Guildas','Administração Real'],
+        'custo_ciencia':46,'desbloqueia_construcoes':['Banco'],'tags':['economia','ouro'],'arte_procedural':True},
+    'Cartografia': {'nome':'Cartografia','era':'Renascentista','pre_requisitos':['Navegação Medieval','Escolástica'],
+        'custo_ciencia':44,'desbloqueia_unidades':['Caravela'],'tags':['naval','ciencia'],'arte_procedural':True},
+    'Astronomia': {'nome':'Astronomia','era':'Renascentista','pre_requisitos':['Cartografia','Humanismo'],
+        'custo_ciencia':50,'desbloqueia_construcoes':['Observatório'],'tags':['ciencia','naval'],'arte_procedural':True},
+    'Pólvora': {'nome':'Pólvora','era':'Renascentista','pre_requisitos':['Fortificações','Bestas'],
+        'custo_ciencia':48,'desbloqueia_unidades':['Arcabuzeiro'],'desbloqueia_construcoes':['Fortaleza'],
+        'tags':['militar','polvora','defesa'],'arte_procedural':True},
+    'Balística': {'nome':'Balística','era':'Renascentista','pre_requisitos':['Pólvora','Fortificações'],
+        'custo_ciencia':52,'desbloqueia_unidades':['Canhão'],'tags':['militar','cerco','polvora'],'arte_procedural':True},
+    'Engenharia Naval': {'nome':'Engenharia Naval','era':'Renascentista','pre_requisitos':['Cartografia','Guildas'],
+        'custo_ciencia':52,'desbloqueia_construcoes':['Doca'],'tags':['naval','producao'],'arte_procedural':True},
+    'Exércitos Permanentes': {'nome':'Exércitos Permanentes','era':'Renascentista','pre_requisitos':['Pólvora','Feudalismo'],
+        'custo_ciencia':56,'desbloqueia_unidades':['Mosqueteiro','Couraceiro'],'tags':['militar','sociedade'],'arte_procedural':True},
+    'Estado Centralizado': {'nome':'Estado Centralizado','era':'Renascentista',
+        'pre_requisitos':['Imprensa','Bancos','Exércitos Permanentes'],'custo_ciencia':58,
+        'tags':['governo','sociedade'],'modificadores':[{'atributo':'lealdade_por_turno','operacao':'somar','valor':1,'escopo':'jogador'}],
+        'arte_procedural':True},
+})
+
+POLITICAS.update({
+    'Mecenato': {'nome':'Mecenato','tecnologia':'Humanismo','icone':'felicidade','efeito':'+2 felicidade e +1 cultura por cidade',
+        'descricao':'Financia artistas e instituições cívicas.','modificadores':[
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':2,'escopo':'jogador'},
+            {'atributo':'cultura_por_turno','operacao':'somar','valor':1,'escopo':'jogador'}]},
+    'Livre investigação': {'nome':'Livre investigação','tecnologia':'Astronomia','icone':'ciencia','efeito':'+3 ciência por cidade',
+        'descricao':'Protege observação, cálculo e debate científico.','modificadores':[
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':3,'escopo':'jogador'}]},
+    'Companhias mercantis': {'nome':'Companhias mercantis','tecnologia':'Bancos','icone':'ouro','efeito':'+3 ouro por cidade',
+        'descricao':'Organiza capital e comércio de longa distância.','modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':3,'escopo':'jogador'}]},
+    'Exército permanente': {'nome':'Exército permanente','tecnologia':'Exércitos Permanentes','icone':'producao',
+        'efeito':'+3 produção por cidade e −1 manutenção militar','descricao':'Mantém tropas profissionais e arsenais regulares.',
+        'modificadores':[{'atributo':'producao_por_turno','operacao':'somar','valor':3,'escopo':'jogador'},
+                         {'atributo':'manutencao_militar','operacao':'somar','valor':-1,'escopo':'jogador'}]},
+    'Doutrina oceânica': {'nome':'Doutrina oceânica','tecnologia':'Engenharia Naval','icone':'ouro',
+        'efeito':'+2 força e defesa naval','descricao':'Profissionaliza frotas de águas profundas.',
+        'modificadores':[{'atributo':'forca','operacao':'somar','valor':2,'escopo':'unidade','tags_alvo':['naval']},
+                         {'atributo':'defesa','operacao':'somar','valor':2,'escopo':'unidade','tags_alvo':['naval']}]},
+})
+
+GOVERNOS.update({
+    'Monarquia absoluta': {'nome':'Monarquia absoluta','vagas':4,'efeito':'+3 produção e +2 lealdade por cidade','icone':'producao',
+        'requisitos':[{'tipo':'tecnologia','id':'Estado Centralizado'},{'tipo':'tecnologia','id':'Exércitos Permanentes'}],
+        'modificadores':[{'atributo':'producao_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'lealdade_por_turno','valor':2,'escopo':'jogador','operacao':'somar'}]},
+    'República cívica': {'nome':'República cívica','vagas':4,'efeito':'+2 ciência, +1 cultura e +1 felicidade por cidade','icone':'ciencia',
+        'requisitos':[{'tipo':'tecnologia','id':'Estado Centralizado'},{'tipo':'tecnologia','id':'Humanismo'}],
+        'modificadores':[{'atributo':'ciencia_por_turno','valor':2,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'cultura_por_turno','valor':1,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'felicidade_por_turno','valor':1,'escopo':'jogador','operacao':'somar'}]},
+    'Império mercantil': {'nome':'Império mercantil','vagas':4,'efeito':'+3 ouro e +1 produção por cidade','icone':'ouro',
+        'requisitos':[{'tipo':'tecnologia','id':'Estado Centralizado'},{'tipo':'tecnologia','id':'Bancos'},
+                     {'tipo':'tecnologia','id':'Cartografia'}],
+        'modificadores':[{'atributo':'ouro_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'producao_por_turno','valor':1,'escopo':'jogador','operacao':'somar'}]},
+})
+
+for _origem,_destino,_tecnologia,_custo in (
+    ('Homem de Armas','Mosqueteiro','Exércitos Permanentes',45),('Besteiro','Arcabuzeiro','Pólvora',42),
+    ('Cavaleiro','Couraceiro','Exércitos Permanentes',48),('Trabuco','Canhão','Balística',46),
+    ('Coca','Caravela','Cartografia',44)):
+    UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
+    UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}

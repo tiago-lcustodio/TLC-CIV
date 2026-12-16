@@ -20,7 +20,7 @@ class TestAncientContent(unittest.TestCase):
         for nome,dados in UNIDADES.items():
             self.assertGreater(dados['custo_producao'],0)
             self.assertGreater(dados['movimento'],0)
-            self.assertIn(dados['dominio'],('terra','mar_raso'))
+            self.assertIn(dados['dominio'],('terra','mar_raso','mar'))
             if dados.get('tecnologia'):
                 self.assertIn(dados['tecnologia'],TECNOLOGIAS)
             u=Unidade(nome,1,1,0)

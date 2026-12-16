@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.42.0 — Era Renascentista
+
+- Dez tecnologias renascentistas conectam Humanismo, Imprensa, Bancos, Cartografia, Astronomia, Pólvora, Balística, Engenharia Naval, Exércitos Permanentes e Estado Centralizado; custo científico acumulado da era: 498.
+- Mosqueteiro, Arcabuzeiro, Couraceiro, Canhão e Caravela continuam as cinco linhas medievais. A modernização resolve toda a cadeia e soma custos; unidades anteriores ficam obsoletas quando sua substituta é conhecida.
+- A Caravela inaugura o domínio oceânico, atravessa Água Rasa e Água Profunda, preserva pesca e transporta duas unidades terrestres.
+- Teatro, Tipografia, Banco, Observatório, Fortaleza e Doca prolongam cadeias urbanas existentes. Fortaleza concede +60 resistência e +8 defesa; Doca exige Porto e cidade costeira.
+- Mecenato, Livre investigação, Companhias mercantis, Exército permanente e Doutrina oceânica; Monarquia absoluta, República cívica e Império mercantil com quatro vagas.
+- IA reconhece o novo conteúdo por função, políticas e governos. Cultura, descrições de produção e miniaturas fortificadas incorporam os novos edifícios.
+- `assets.py` consolidado com fallback procedural corrigido e desenhos próprios para o conteúdo renascentista, mantendo cache e atlas quando disponíveis.
+- Suíte: 304 testes, 290 passaram, 14 pulados por ausência de Pygame.
+
 ## 0.41.0 — Era Medieval
 
 - Nove tecnologias medievais em três linhas conectadas: sociedade/economia, conhecimento/religião e guerra/navegação; custo científico acumulado da era: 298.

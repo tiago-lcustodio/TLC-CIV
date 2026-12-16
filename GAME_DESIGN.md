@@ -164,3 +164,7 @@ CPU pode iniciar propostas ao humano conhecido e ativo no preparo do turno. Paz 
 ### Era Medieval v0.41
 
 Feudalismo, Teologia, Escolástica, Guildas, Bestas, Fortificações, Cavalaria Pesada, Navegação Medieval e Administração Real formam a segunda era. Cinco linhas de unidades recebem continuidade e obsolescência explícita; a Coca permanece costeira, reservando navegação oceânica à Era Renascentista. Edifícios medievais exigem seus predecessores Antigos. Muralha e Castelo somam bônus declarativos de resistência/defesa. Três governos medievais abrem três vagas de política. Os valores permanecem experimentais até a integração das cinco eras.
+
+### Era Renascentista v0.42
+
+Humanismo, Imprensa, Bancos, Cartografia, Astronomia, Pólvora, Balística, Engenharia Naval, Exércitos Permanentes e Estado Centralizado formam a terceira era. Cinco linhas militares e navais continuam as unidades medievais; conhecer a tecnologia da sucessora torna a anterior obsoleta, e a modernização direta soma os custos das etapas puladas. A Caravela é o primeiro navio oceânico e atravessa Água Profunda, mantendo pesca e transporte de duas unidades terrestres. Teatro, Tipografia, Banco, Observatório, Fortaleza e Doca exigem infraestrutura anterior; Fortaleza soma 60 de resistência e 8 de defesa urbana. Cinco políticas cobrem cultura, ciência, economia, exército e marinha. Monarquia absoluta, República cívica e Império mercantil abrem quatro vagas de política. Custos e bônus permanecem experimentais até a integração das eras Industrial e Contemporânea.

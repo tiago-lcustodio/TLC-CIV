@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** protótipo v0.41.0, Era Medieval completa sobre a progressão compacta de cinco eras.
+**Estado:** protótipo v0.42.0, Era Renascentista completa sobre a progressão compacta de cinco eras.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -47,6 +47,12 @@ Abra Tecnologia. Clique em um cartão para inspecionar e em Pesquisar para inici
 ## Arte e identidade visual
 
 A v0.26 adiciona arte vetorial original de inspiração cartográfica e de jogos de tabuleiro. O atlas PNG é carregado localmente, sem dependência nova em execução; o SVG permanece como fonte editável. Consulte [art/README.md](art/README.md). Se a arte estiver ausente, o jogo usa seus marcadores anteriores.
+
+As eras expandidas também usam arte procedural vetorial, gerada em execução e mantida em cache. Se o atlas estiver ausente ou não contiver um item marcado para arte procedural, unidades, tecnologias e edifícios continuam visíveis sem depender de arquivos PNG adicionais.
+
+## Conteúdo histórico expandido
+
+A Era Medieval continua as cadeias Antigas com Homem de Armas, Besteiro, Cavaleiro, Trabuco e Coca, novos edifícios urbanos e governos de três políticas. A Era Renascentista introduz pólvora, navegação oceânica, imprensa, bancos e centralização estatal. Mosqueteiro, Arcabuzeiro, Couraceiro, Canhão e Caravela tornam suas linhas anteriores obsoletas; Fortaleza, Teatro, Tipografia, Banco, Observatório e Doca continuam cadeias reais de edifícios. Governos renascentistas possuem quatro vagas de política.
 
 ## Conteúdo da Era Antiga
 

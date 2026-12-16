@@ -50,24 +50,24 @@ class GerenciadorAssets:
                 pygame.draw.polygon(s,claro,[(2,21),(29,21),(24,28),(7,28)])
                 pygame.draw.line(s,metal,(15,21),(15,3),3); pygame.draw.polygon(s,ouro,[(16,5),(28,14),(16,14)])
             else:
-                pygame.draw.circle(s,claro,(12,2,9,9)); pygame.draw.rect(s,metal,(11,11,11,16))
+                pygame.draw.ellipse(s,claro,(12,2,9,9)); pygame.draw.rect(s,metal,(11,11,11,16))
                 pygame.draw.line(s,ouro,(22,7),(27,29),3); pygame.draw.line(s,esc,(10,27),(6,31),3)
         elif categoria=='tecnologia':
-            pygame.draw.circle(s,claro,(4,4,24,24),3)
+            pygame.draw.ellipse(s,claro,(4,4,24,24),3)
             pygame.draw.line(s,ouro,(16,5),(16,27),3); pygame.draw.line(s,ouro,(5,16),(27,16),3)
-            pygame.draw.circle(s,metal,(11,11,10,10))
+            pygame.draw.ellipse(s,metal,(11,11,10,10))
         else:
             if nome=='Aqueduto':
                 pygame.draw.rect(s,claro,(2,8,28,7))
                 for x in (3,12,21):
-                    pygame.draw.rect(s,claro,(x,14,8,16)); pygame.draw.circle(s,esc,(x+1,18,6,10))
+                    pygame.draw.rect(s,claro,(x,14,8,16)); pygame.draw.ellipse(s,esc,(x+1,18,6,10))
             elif nome=='Academia':
                 pygame.draw.polygon(s,ouro,[(2,11),(16,3),(30,11)])
                 for x in (6,13,20): pygame.draw.rect(s,claro,(x,11,5,17))
                 pygame.draw.rect(s,metal,(3,27,26,4))
             elif nome=='Casa da Moeda':
                 pygame.draw.rect(s,claro,(3,13,26,16)); pygame.draw.polygon(s,metal,[(2,13),(16,4),(30,13)])
-                pygame.draw.circle(s,ouro,(10,15,12,12)); pygame.draw.circle(s,esc,(14,17,4,8),1)
+                pygame.draw.ellipse(s,ouro,(10,15,12,12)); pygame.draw.ellipse(s,esc,(14,17,4,8),1)
             elif nome=='Arena':
                 pygame.draw.ellipse(s,claro,(2,7,28,23)); pygame.draw.ellipse(s,esc,(7,11,18,13))
                 for x in (5,12,19,26): pygame.draw.line(s,metal,(x,11),(x-2,26),2)
@@ -84,11 +84,35 @@ class GerenciadorAssets:
                 pygame.draw.rect(s,metal,(14,7,4,23)); pygame.draw.line(s,ouro,(16,1),(16,8),2); pygame.draw.line(s,ouro,(12,4),(20,4),2)
             elif nome=='Salão das Guildas':
                 pygame.draw.rect(s,claro,(3,13,26,17)); pygame.draw.polygon(s,metal,[(2,13),(9,5),(23,5),(30,13)])
-                pygame.draw.circle(s,ouro,(11,15,10,10)); pygame.draw.line(s,esc,(16,16),(16,24),2)
+                pygame.draw.ellipse(s,ouro,(11,15,10,10)); pygame.draw.line(s,esc,(16,16),(16,24),2)
             elif nome=='Porto':
                 pygame.draw.polygon(s,claro,[(2,20),(30,20),(25,27),(7,27)])
                 pygame.draw.line(s,metal,(15,20),(15,3),3); pygame.draw.polygon(s,ouro,[(16,5),(27,13),(16,13)])
                 pygame.draw.line(s,esc,(2,29),(30,29),3)
+            elif nome=='Teatro':
+                pygame.draw.ellipse(s,claro,(2,7,28,23)); pygame.draw.ellipse(s,esc,(6,11,20,15))
+                pygame.draw.polygon(s,ouro,[(9,25),(16,14),(23,25)])
+                pygame.draw.line(s,metal,(5,27),(27,27),2)
+            elif nome=='Tipografia':
+                pygame.draw.rect(s,metal,(5,6,22,22)); pygame.draw.rect(s,esc,(8,10,16,10))
+                pygame.draw.rect(s,claro,(9,12,14,15)); pygame.draw.line(s,ouro,(11,16),(21,16),2)
+                pygame.draw.line(s,ouro,(11,21),(21,21),2)
+            elif nome=='Banco':
+                pygame.draw.polygon(s,ouro,[(2,11),(16,3),(30,11)])
+                for x in (6,13,20): pygame.draw.rect(s,claro,(x,11,5,17))
+                pygame.draw.ellipse(s,ouro,(11,16,10,10)); pygame.draw.rect(s,metal,(3,27,26,4))
+            elif nome=='Observatório':
+                pygame.draw.rect(s,claro,(5,18,22,12)); pygame.draw.ellipse(s,metal,(6,5,20,22))
+                pygame.draw.line(s,esc,(16,7),(25,2),4); pygame.draw.line(s,ouro,(23,2),(29,8),3)
+            elif nome=='Fortaleza':
+                pygame.draw.rect(s,metal,(3,11,26,19))
+                for x in (3,9,20,26): pygame.draw.rect(s,claro,(x,6,4,8))
+                pygame.draw.rect(s,esc,(13,20,6,10)); pygame.draw.line(s,ouro,(5,17),(27,17),2)
+            elif nome=='Doca':
+                pygame.draw.line(s,claro,(4,8),(4,30),4); pygame.draw.line(s,claro,(27,8),(27,30),4)
+                pygame.draw.line(s,metal,(3,19),(29,19),4)
+                pygame.draw.polygon(s,ouro,[(7,22),(25,22),(21,28),(11,28)])
+                pygame.draw.line(s,esc,(1,30),(31,30),2)
             else:
                 pygame.draw.rect(s,claro,(4,13,24,16)); pygame.draw.polygon(s,ouro,[(2,13),(16,3),(30,13)])
                 for x in (8,15,22): pygame.draw.rect(s,esc,(x,17,4,12))
