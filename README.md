@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** protótipo v0.46.0 em homologação, com agendas civilizacionais e IA calibrada pela qualidade das decisões.
+**Estado:** protótipo v0.47.0 em homologação, com minimapa individual, mapa vetorial refinado e leitura contextual das camadas.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 

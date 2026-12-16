@@ -60,6 +60,8 @@ import modernization_ui
 import unit_view
 import unit_ui
 import dashboard_ui
+import panel_ui
+import map_ui
 import leaders
 import agendas
 import leader_art
@@ -152,6 +154,7 @@ class Jogo:
         self.campo_nome = ''
         self.mapa_religiao = False
         self.mapa_cultura = False
+        self.rect_minimapa = None
         self.mensagem = (
             f'Mapa seed {self.mundo.seed}: {self.mundo.rios_criados} bacia(s) e {self.mundo.afluentes_criados} afluente(s) — densidade {self.mundo.densidade_rios}. '
             f'Dica: valor = estoque; (+X/t) = ganho por turno; Produção = +X/t.'
@@ -1514,13 +1517,15 @@ class Jogo:
         pygame.draw.rect(self.tela,(48,53,60),(0,ALTURA_BARRA_MENU+ALTURA_BARRA_STATUS,self.largura_tela,ALTURA_BARRA_FERRAMENTAS))
         controles_ativos=not self.processando_turno and self.resultado_partida is None
         self.botao(self.rect_proximo_turno,'Próximo Turno' if self.rect_proximo_turno.width>=94 else 'Turno',controles_ativos,(57,102,69) if controles_ativos else None)
-        self.botao(self.rect_status_geral,'Status Geral' if self.rect_status_geral.width>=84 else 'Status',controles_ativos,(61,70,82) if controles_ativos else None)
+        panel_ui.botao(self,self.rect_status_geral,'Status Geral' if self.rect_status_geral.width>=84 else 'Status',controles_ativos,True,'status')
+        temas={'Política':'politica','Tecnologia':'status','Religião':'religiao','Cultura':'cultura',
+               'Economia':'economia','Diplomacia':'diplomacia','Militar':'militar'}
         for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_cultura,'Cultura'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
             rotulo=txt if self.fonte_pequena.size(txt)[0]<=rect.width-4 else {'Tecnologia':'Tecnol.','Diplomacia':'Diplom.','Religião':'Relig.','Economia':'Econ.'}.get(txt,txt)
             if txt=='Diplomacia' and diplomatic_offers.pendentes(self):
                 n=len(diplomatic_offers.pendentes(self))
                 rotulo=f'Diplom. ({n})' if self.fonte_pequena.size(f'Diplom. ({n})')[0]<=rect.width-4 else 'Diplom.*'
-            self.botao(rect,rotulo,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)))
+            panel_ui.botao(self,rect,rotulo,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)),False,temas[txt])
         unit_ui.desenhar(self)
 
         if self.menu_aberto=='Jogo' and not self.processando_turno:
@@ -1611,8 +1616,7 @@ class Jogo:
         y1=min(self.mundo.altura,(self.offset_y+self.viewport.height)//TAMANHO_TILE+2)
         territorios={}
         for c in self.cidades:
-            dono=self.jogador_por_id(c.dono_id)
-            for tile in self.territorio_cidade(c): territorios[tile]=dono.cor
+            for tile in self.territorio_cidade(c): territorios[tile]=c.dono_id
         for y in range(y0,y1):
             for x in range(x0,x1):
                 sx,sy=self.tile_para_tela(x,y); r=pygame.Rect(sx,sy,TAMANHO_TILE,TAMANHO_TILE)
@@ -1626,7 +1630,7 @@ class Jogo:
                 if not tem_arte:
                     pygame.draw.rect(self.tela,cor,r)
                 pygame.draw.rect(self.tela,COR_GRADE,r,1)
-                if (x,y) in territorios: pygame.draw.rect(self.tela,territorios[(x,y)],r,2)
+                map_ui.detalhe_terreno(self,terreno,r,visivel)
                 if visivel:
                     if not tem_arte:
                         simbolo_terreno=ICONES_TERRENO.get(terreno,'')
@@ -1646,6 +1650,7 @@ class Jogo:
                         if not self.assets.desenhar(self.tela,'melhoria',mel,(sx+1,sy+TAMANHO_TILE-19),18):
                             mi=MELHORIAS.get(mel,{}).get('icone','•')
                             ms=self.fonte_icone.render(mi,True,(35,25,15)); self.tela.blit(ms,(sx+2,sy+TAMANHO_TILE-ms.get_height()+2))
+        map_ui.fronteiras(self,territorios)
         self.desenhar_infraestrutura()
         trade_map_ui.desenhar(self,TAMANHO_TILE)
         religion_map_ui.desenhar_fluxos(self,TAMANHO_TILE)
@@ -1657,6 +1662,8 @@ class Jogo:
             pos=(self.viewport.x+8,self.viewport.y+8)
             pygame.draw.rect(self.tela,(35,30,43),(*pos,legenda.get_width()+12,legenda.get_height()+8),border_radius=4)
             self.tela.blit(legenda,(pos[0]+6,pos[1]+4))
+        map_ui.desenhar_minimapa(self)
+        map_ui.tooltip(self)
         self.tela.set_clip(None)
 
     def desenhar_acampamentos_barbaros(self):
@@ -2268,6 +2275,7 @@ class Jogo:
                         self.fortificar_unidade_selecionada()
                 elif e.type==pygame.MOUSEBUTTONDOWN:
                     pos=e.pos
+                    if e.button==1 and map_ui.clicar_minimapa(self,pos): continue
                     if e.button==1 and self.rect_menu_jogo.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Jogo' else 'Jogo'; continue
                     if e.button==1 and self.rect_menu_ajuda.collidepoint(pos): self.menu_aberto=None if self.menu_aberto=='Ajuda' else 'Ajuda'; continue
                     if e.button==1 and self.rect_proxima_unidade.collidepoint(pos):
@@ -2351,7 +2359,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.46.0',['Cinco eras completas, recursos estratégicos, agendas civilizacionais e IA calibrada pela qualidade das decisões.','Combate terrestre/naval, guerra, paz, comércio, governos, religião, cultura, cidades-estado e bárbaros disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.47.0',['Cinco eras completas, minimapa individual, fronteiras legíveis e identificação contextual das linhas do mapa.','Recursos estratégicos, agendas, IA por qualidade de decisão, guerra, comércio, governos, religião e cultura disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

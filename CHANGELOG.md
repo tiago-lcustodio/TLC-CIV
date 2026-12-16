@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.47.0 — minimapa e leitura visual do mundo
+
+- Minimapa vetorial permanente baseado exclusivamente nos tiles explorados pelo jogador humano; neblina, terreno, cidades atualmente visíveis, unidades próprias e enquadramento da câmera possuem leitura distinta.
+- Clique no minimapa centraliza a câmera sem revelar terreno. Mapas recebidos diplomaticamente aparecem naturalmente porque ampliam o mesmo conjunto de conhecimento explorado.
+- Fronteiras territoriais passam de molduras repetidas em todos os tiles para contornos externos espessos, com sombra e cores paralelas nas divisas rivais.
+- Tooltip sob o mouse identifica terreno, povo da fronteira, rio azul, estrada marrom, comércio local verde, caravana laranja, rota suspensa cinza e trajetos de unidade amarelo/ciano.
+- Textura vetorial leve acrescenta ondas, dunas, vegetação, relevo e cristais aos terrenos sem substituir o atlas existente. Painéis comuns ganham profundidade e barra temática; ferramentas superiores passam a usar a identidade cromática de cada área.
+- Nenhuma camada revela tiles desconhecidos, rotas estrangeiras fora da visão ou recursos estratégicos antes da tecnologia exigida.
+- Suíte: 331 testes, 317 passaram, 14 pulados por ausência de Pygame; homologação gráfica pendente.
+
 ## 0.46.0 — agendas e qualidade de decisão da IA
 
 - Cada povo recebe uma agenda civilizacional e cada perfil de líder uma agenda pessoal. As duas aparecem na preparação da partida, na diplomacia e no detalhamento de status, inclusive para o jogador humano.

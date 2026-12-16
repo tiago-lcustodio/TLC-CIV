@@ -15,9 +15,12 @@ TEMAS={'status':(119,174,200),'politica':(211,177,108),'religiao':(184,150,219),
 
 def painel(jogo,caixa,tema):
     cor=TEMAS[tema]
+    sombra=caixa.move(4,5)
+    pygame.draw.rect(jogo.tela,(13,17,21),sombra,border_radius=11)
     pygame.draw.rect(jogo.tela,FUNDO,caixa,border_radius=10)
     pygame.draw.rect(jogo.tela,BORDA,caixa,1,border_radius=10)
     pygame.draw.rect(jogo.tela,CARTAO,(caixa.x+1,caixa.y+1,caixa.width-2,48),border_top_left_radius=9,border_top_right_radius=9)
+    pygame.draw.rect(jogo.tela,cor,(caixa.x+1,caixa.y+1,5,46),border_top_left_radius=9)
     pygame.draw.line(jogo.tela,cor,(caixa.x+15,caixa.y+47),(caixa.right-15,caixa.y+47),2)
     return cor
 
