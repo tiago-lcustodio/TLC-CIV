@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** protótipo v0.43.0, Era Industrial completa sobre a progressão compacta de cinco eras.
+**Estado:** protótipo v0.44.0, progressão histórica completa em cinco eras, da Antiga à Contemporânea.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -52,7 +52,7 @@ As eras expandidas também usam arte procedural vetorial, gerada em execução e
 
 ## Conteúdo histórico expandido
 
-A Era Medieval continua as cadeias Antigas com Homem de Armas, Besteiro, Cavaleiro, Trabuco e Coca, novos edifícios urbanos e governos de três políticas. A Era Renascentista introduz pólvora, navegação oceânica, imprensa, bancos e centralização estatal. A Era Industrial acrescenta vapor, ferrovias abstratas, eletricidade, medicina, nacionalismo e produção em massa; Fuzileiro, Metralhadora, Cavalaria Moderna, Artilharia e Encouraçado continuam as linhas anteriores. Fábrica, Usina Elétrica, Hospital, Bolsa de Valores, Ópera e Estaleiro exigem infraestrutura urbana precedente. Governos industriais possuem cinco vagas de política.
+A Era Medieval continua as cadeias Antigas com Homem de Armas, Besteiro, Cavaleiro, Trabuco e Coca. A Era Renascentista introduz pólvora, navegação oceânica, imprensa, bancos e centralização estatal. A Era Industrial acrescenta vapor, ferrovias abstratas, eletricidade, medicina, nacionalismo e produção em massa. A Era Contemporânea conclui as cinco linhas em Infantaria Mecanizada, Forças Especiais, Tanque, Artilharia de Foguetes e Cruzador, além de computação, aviação, comunicações, energia nuclear e globalização. Edifícios exigem infraestrutura urbana precedente, e cada era amplia gradualmente as vagas de políticas dos governos.
 
 ## Conteúdo da Era Antiga
 

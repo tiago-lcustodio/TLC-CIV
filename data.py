@@ -611,6 +611,134 @@ for _origem,_destino,_tecnologia,_custo in (
     UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
     UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}
 
+# Conteúdo Contemporâneo v0.44: mecanização, computação, energia e redes globais.
+UNIDADES.update({
+    'Infantaria Mecanizada': {'nome':'Infantaria Mecanizada','sigla':'IM','letra':'I','marcador':'I!','icone':'I',
+        'movimento':2,'dominio':'terra','custo_producao':148,'tecnologia':'Guerra Moderna','era':'Contemporânea',
+        'requisitos':[],'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,
+        'forca':66,'defesa':58,'vida_max':100,'alcance':1,'classe':'corpo_a_corpo',
+        'tags':['militar','terrestre','corpo_a_corpo','mecanizada','contemporanea'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Forças Especiais': {'nome':'Forças Especiais','sigla':'FE','letra':'F','marcador':'F>','icone':'F',
+        'movimento':2,'dominio':'terra','custo_producao':144,'tecnologia':'Operações Especiais','era':'Contemporânea',
+        'requisitos':[],'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,
+        'forca':62,'defesa':44,'vida_max':100,'alcance':2,'classe':'distancia',
+        'tags':['militar','terrestre','distancia','mobilidade','contemporanea'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Tanque': {'nome':'Tanque','sigla':'TQ','letra':'T','marcador':'T!','icone':'T','movimento':3,'dominio':'terra',
+        'custo_producao':156,'tecnologia':'Combustão','era':'Contemporânea','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':70,'defesa':60,'vida_max':100,
+        'alcance':1,'classe':'blindado','tags':['militar','terrestre','cavalaria','mobilidade','blindado','contemporanea'],
+        'manutencao_ouro':5,'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Artilharia de Foguetes': {'nome':'Artilharia de Foguetes','sigla':'AF','letra':'A','marcador':'A=','icone':'A',
+        'movimento':2,'dominio':'terra','custo_producao':160,'tecnologia':'Foguetes','era':'Contemporânea',
+        'requisitos':[],'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,
+        'forca':68,'defesa':25,'vida_max':100,'alcance':4,'classe':'cerco',
+        'tags':['militar','terrestre','distancia','cerco','contemporanea'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Cruzador': {'nome':'Cruzador','sigla':'CZ','letra':'C','marcador':'C≈','icone':'C','movimento':6,'dominio':'mar',
+        'custo_producao':164,'tecnologia':'Globalização','era':'Contemporânea','requisitos':[{'tipo':'costeira'}],
+        'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':2,'forca':62,'defesa':56,
+        'vida_max':100,'alcance':3,'classe':'naval','tags':['militar','naval','transporte','trabalho_naval','oceanico','contemporanea'],
+        'manutencao_ouro':5,'obsolescencia':{'substituido_por':None,'tecnologia':None},
+        'transporta_dominios':['terra'],'arte_procedural':True},
+})
+
+CONSTRUCOES.update({
+    'Aeroporto': {'nome':'Aeroporto','sigla':'AE','custo_producao':142,'tecnologia':'Aviação','era':'Contemporânea',
+        'requisitos':[{'tipo':'construcao','id':'Fábrica'}],'tags':['cidade','contemporanea','producao','ouro'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'producao_por_turno','operacao':'somar','valor':3,'escopo':'cidade'},
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':4,'escopo':'cidade'}],'arte_procedural':True},
+    'Centro de Mídia': {'nome':'Centro de Mídia','sigla':'CM','custo_producao':136,'tecnologia':'Comunicações de Massa','era':'Contemporânea',
+        'requisitos':[{'tipo':'construcao','id':'Tipografia'}],'tags':['cidade','contemporanea','cultura','felicidade'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}],'arte_procedural':True},
+    'Centro de Pesquisa': {'nome':'Centro de Pesquisa','sigla':'CP','custo_producao':146,'tecnologia':'Computação','era':'Contemporânea',
+        'requisitos':[{'tipo':'construcao','id':'Observatório'}],'tags':['cidade','contemporanea','ciencia'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':9,'escopo':'cidade'}],'arte_procedural':True},
+    'Hospital Moderno': {'nome':'Hospital Moderno','sigla':'HM','custo_producao':140,'tecnologia':'Medicina Avançada','era':'Contemporânea',
+        'requisitos':[{'tipo':'construcao','id':'Hospital'}],'tags':['cidade','contemporanea','alimento','felicidade'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'alimento_por_turno','operacao':'somar','valor':5,'escopo':'cidade'},
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':4,'escopo':'cidade'}],'arte_procedural':True},
+    'Usina Nuclear': {'nome':'Usina Nuclear','sigla':'UN','custo_producao':168,'tecnologia':'Energia Nuclear','era':'Contemporânea',
+        'requisitos':[{'tipo':'construcao','id':'Usina Elétrica'}],'tags':['cidade','contemporanea','producao','ciencia'],'manutencao_ouro':6,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'producao_por_turno','operacao':'somar','valor':8,'escopo':'cidade'},
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':3,'escopo':'cidade'}],'arte_procedural':True},
+    'Centro Financeiro': {'nome':'Centro Financeiro','sigla':'CF','custo_producao':150,'tecnologia':'Globalização','era':'Contemporânea',
+        'requisitos':[{'tipo':'construcao','id':'Bolsa de Valores'}],'tags':['cidade','contemporanea','ouro'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':10,'escopo':'cidade'}],'arte_procedural':True},
+})
+
+TECNOLOGIAS.update({
+    'Combustão': {'nome':'Combustão','era':'Contemporânea','pre_requisitos':['Industrialização','Ferrovias'],
+        'custo_ciencia':112,'desbloqueia_unidades':['Tanque'],'tags':['producao','militar','mobilidade'],'arte_procedural':True},
+    'Aviação': {'nome':'Aviação','era':'Contemporânea','pre_requisitos':['Combustão','Eletricidade'],
+        'custo_ciencia':116,'desbloqueia_construcoes':['Aeroporto'],'tags':['mobilidade','producao','ouro'],'arte_procedural':True},
+    'Comunicações de Massa': {'nome':'Comunicações de Massa','era':'Contemporânea','pre_requisitos':['Eletricidade','Iluminismo'],
+        'custo_ciencia':108,'desbloqueia_construcoes':['Centro de Mídia'],'tags':['cultura','sociedade'],'arte_procedural':True},
+    'Computação': {'nome':'Computação','era':'Contemporânea','pre_requisitos':['Eletricidade','Produção em Massa'],
+        'custo_ciencia':122,'desbloqueia_construcoes':['Centro de Pesquisa'],'tags':['ciencia','producao'],'arte_procedural':True},
+    'Medicina Avançada': {'nome':'Medicina Avançada','era':'Contemporânea','pre_requisitos':['Medicina Moderna','Eletricidade'],
+        'custo_ciencia':112,'desbloqueia_construcoes':['Hospital Moderno'],'tags':['alimento','sociedade','ciencia'],'arte_procedural':True},
+    'Energia Nuclear': {'nome':'Energia Nuclear','era':'Contemporânea','pre_requisitos':['Computação','Artilharia Industrial'],
+        'custo_ciencia':130,'desbloqueia_construcoes':['Usina Nuclear'],'tags':['producao','ciencia'],'arte_procedural':True},
+    'Guerra Moderna': {'nome':'Guerra Moderna','era':'Contemporânea','pre_requisitos':['Nacionalismo','Combustão'],
+        'custo_ciencia':118,'desbloqueia_unidades':['Infantaria Mecanizada'],'tags':['militar','mobilidade'],'arte_procedural':True},
+    'Operações Especiais': {'nome':'Operações Especiais','era':'Contemporânea',
+        'pre_requisitos':['Guerra Moderna','Comunicações de Massa'],'custo_ciencia':124,
+        'desbloqueia_unidades':['Forças Especiais'],'tags':['militar','mobilidade'],'arte_procedural':True},
+    'Foguetes': {'nome':'Foguetes','era':'Contemporânea','pre_requisitos':['Artilharia Industrial','Computação'],
+        'custo_ciencia':128,'desbloqueia_unidades':['Artilharia de Foguetes'],'tags':['militar','cerco','ciencia'],'arte_procedural':True},
+    'Globalização': {'nome':'Globalização','era':'Contemporânea',
+        'pre_requisitos':['Computação','Comunicações de Massa','Blindagem Naval'],'custo_ciencia':126,
+        'desbloqueia_unidades':['Cruzador'],'desbloqueia_construcoes':['Centro Financeiro'],
+        'tags':['economia','naval','sociedade'],'arte_procedural':True},
+})
+
+POLITICAS.update({
+    'Estado de bem-estar': {'nome':'Estado de bem-estar','tecnologia':'Medicina Avançada','icone':'felicidade',
+        'efeito':'+3 felicidade e +2 alimento por cidade','descricao':'Universaliza serviços e proteção social.',
+        'modificadores':[{'atributo':'felicidade_por_turno','operacao':'somar','valor':3,'escopo':'jogador'},
+                         {'atributo':'alimento_por_turno','operacao':'somar','valor':2,'escopo':'jogador'}]},
+    'Economia global': {'nome':'Economia global','tecnologia':'Globalização','icone':'ouro','efeito':'+6 ouro por cidade',
+        'descricao':'Integra mercados e cadeias de produção mundiais.','modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':6,'escopo':'jogador'}]},
+    'Revolução digital': {'nome':'Revolução digital','tecnologia':'Computação','icone':'ciencia','efeito':'+5 ciência por cidade',
+        'descricao':'Difunde cálculo eletrônico e redes de informação.','modificadores':[
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':5,'escopo':'jogador'}]},
+    'Complexo industrial-militar': {'nome':'Complexo industrial-militar','tecnologia':'Guerra Moderna','icone':'producao',
+        'efeito':'+5 produção por cidade e −2 manutenção militar','descricao':'Integra indústria, pesquisa e defesa.',
+        'modificadores':[{'atributo':'producao_por_turno','operacao':'somar','valor':5,'escopo':'jogador'},
+                         {'atributo':'manutencao_militar','operacao':'somar','valor':-2,'escopo':'jogador'}]},
+    'Defesa integrada': {'nome':'Defesa integrada','tecnologia':'Operações Especiais','icone':'lealdade',
+        'efeito':'+4 força e defesa militar','descricao':'Coordena inteligência, comunicações e forças combinadas.',
+        'modificadores':[{'atributo':'forca','operacao':'somar','valor':4,'escopo':'unidade','tags_alvo':['militar']},
+                         {'atributo':'defesa','operacao':'somar','valor':4,'escopo':'unidade','tags_alvo':['militar']}]},
+})
+
+GOVERNOS.update({
+    'Democracia liberal': {'nome':'Democracia liberal','vagas':6,
+        'efeito':'+3 ciência, +3 cultura e +2 felicidade por cidade','icone':'ciencia',
+        'requisitos':[{'tipo':'tecnologia','id':'Comunicações de Massa'},{'tipo':'tecnologia','id':'Globalização'}],
+        'modificadores':[{'atributo':'ciencia_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'cultura_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'felicidade_por_turno','valor':2,'escopo':'jogador','operacao':'somar'}]},
+    'Estado social': {'nome':'Estado social','vagas':6,'efeito':'+3 alimento, +3 felicidade e +2 lealdade por cidade','icone':'felicidade',
+        'requisitos':[{'tipo':'tecnologia','id':'Medicina Avançada'},{'tipo':'tecnologia','id':'Comunicações de Massa'}],
+        'modificadores':[{'atributo':'alimento_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'felicidade_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'lealdade_por_turno','valor':2,'escopo':'jogador','operacao':'somar'}]},
+    'Tecnocracia': {'nome':'Tecnocracia','vagas':6,'efeito':'+5 ciência e +3 produção por cidade','icone':'producao',
+        'requisitos':[{'tipo':'tecnologia','id':'Computação'},{'tipo':'tecnologia','id':'Energia Nuclear'}],
+        'modificadores':[{'atributo':'ciencia_por_turno','valor':5,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'producao_por_turno','valor':3,'escopo':'jogador','operacao':'somar'}]},
+})
+
 # Conteúdo Industrial v0.43: vapor, eletricidade, ferrovias e produção em massa.
 UNIDADES.update({
     'Fuzileiro': {'nome':'Fuzileiro','sigla':'FZ','letra':'F','marcador':'F!','icone':'F','movimento':1,'dominio':'terra',
@@ -870,5 +998,15 @@ for _origem,_destino,_tecnologia,_custo in (
     ('Mosqueteiro','Fuzileiro','Nacionalismo',58),('Arcabuzeiro','Metralhadora','Produção em Massa',62),
     ('Couraceiro','Cavalaria Moderna','Nacionalismo',60),('Canhão','Artilharia','Artilharia Industrial',64),
     ('Caravela','Encouraçado','Blindagem Naval',66)):
+    UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
+    UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}
+
+# Cadeias finais de obsolescência e modernização contemporâneas.
+for _origem,_destino,_tecnologia,_custo in (
+    ('Fuzileiro','Infantaria Mecanizada','Guerra Moderna',78),
+    ('Metralhadora','Forças Especiais','Operações Especiais',76),
+    ('Cavalaria Moderna','Tanque','Combustão',82),
+    ('Artilharia','Artilharia de Foguetes','Foguetes',84),
+    ('Encouraçado','Cruzador','Globalização',86)):
     UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
     UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}

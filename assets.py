@@ -39,7 +39,12 @@ class GerenciadorAssets:
         claro=(235,218,170); metal=(137,151,160); esc=(52,58,64); ouro=(225,178,72)
         if categoria=='unidade':
             classe=dados.get('classe')
-            if classe=='cavalaria':
+            if classe=='blindado':
+                pygame.draw.rect(s,metal,(4,14,24,11)); pygame.draw.ellipse(s,esc,(3,20,26,10))
+                pygame.draw.rect(s,claro,(10,9,13,8)); pygame.draw.line(s,ouro,(21,11),(31,8),4)
+                for x in (8,15,22): pygame.draw.ellipse(s,claro,(x-3,23,6,6))
+
+            elif classe=='cavalaria':
                 pygame.draw.ellipse(s,claro,(3,15,24,10)); pygame.draw.circle(s,claro,(24,12),6)
                 pygame.draw.line(s,esc,(8,23),(5,31),3); pygame.draw.line(s,esc,(20,23),(24,31),3)
                 pygame.draw.circle(s,ouro,(13,10),5); pygame.draw.line(s,metal,(13,14),(17,23),3)
@@ -137,6 +142,29 @@ class GerenciadorAssets:
                 pygame.draw.line(s,claro,(5,4),(5,25),4); pygame.draw.line(s,claro,(27,4),(27,25),4)
                 pygame.draw.line(s,ouro,(5,7),(27,7),3); pygame.draw.line(s,ouro,(16,7),(16,20),2)
                 pygame.draw.polygon(s,esc,[(10,18),(23,18),(20,23),(12,23)])
+            elif nome=='Aeroporto':
+                pygame.draw.line(s,metal,(3,27),(29,27),5); pygame.draw.line(s,claro,(7,22),(25,6),3)
+                pygame.draw.polygon(s,ouro,[(8,17),(28,4),(23,15),(29,19),(26,22),(19,17)])
+            elif nome=='Centro de Mídia':
+                pygame.draw.rect(s,metal,(5,10,22,18)); pygame.draw.rect(s,esc,(8,13,16,11))
+                pygame.draw.line(s,ouro,(16,10),(10,3),2); pygame.draw.line(s,ouro,(16,10),(22,3),2)
+                pygame.draw.ellipse(s,claro,(12,16,8,6))
+            elif nome=='Centro de Pesquisa':
+                pygame.draw.rect(s,claro,(5,8,22,22)); pygame.draw.ellipse(s,metal,(9,11,14,14),2)
+                pygame.draw.line(s,ouro,(16,4),(16,28),2); pygame.draw.line(s,ouro,(5,18),(27,18),2)
+                pygame.draw.ellipse(s,esc,(13,15,6,6))
+            elif nome=='Hospital Moderno':
+                pygame.draw.rect(s,claro,(3,8,26,22)); pygame.draw.rect(s,metal,(13,11,6,15))
+                pygame.draw.rect(s,metal,(8,16,16,6)); pygame.draw.ellipse(s,ouro,(22,3,8,8))
+            elif nome=='Usina Nuclear':
+                pygame.draw.rect(s,metal,(4,17,24,13)); pygame.draw.polygon(s,claro,[(7,17),(10,5),(15,5),(17,17)])
+                pygame.draw.polygon(s,claro,[(17,17),(19,5),(24,5),(27,17)])
+                pygame.draw.ellipse(s,ouro,(11,18,10,10)); pygame.draw.ellipse(s,esc,(14,21,4,4))
+            elif nome=='Centro Financeiro':
+                pygame.draw.rect(s,metal,(5,4,22,26)); pygame.draw.rect(s,claro,(9,8,14,22))
+                for y in (10,15,20):
+                    pygame.draw.line(s,ouro,(11,y),(23,y),2)
+                pygame.draw.line(s,esc,(8,27),(24,11),2)
             else:
                 pygame.draw.rect(s,claro,(4,13,24,16)); pygame.draw.polygon(s,ouro,[(2,13),(16,3),(30,13)])
                 for x in (8,15,22): pygame.draw.rect(s,esc,(x,17,4,12))

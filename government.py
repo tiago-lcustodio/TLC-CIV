@@ -86,6 +86,8 @@ def escolher_ia(jogo,jogador,automatizado=False):
         elif icone=='producao': pontos+=6+(2 if jogador.guerras else 0)
         elif icone=='fe': pontos+=6 if jogador.religiao_fundada else 3
         elif icone=='ciencia': pontos+=5
+        elif icone=='felicidade':
+            pontos+=5+4*sum(c.felicidade<=0 for c in jogador.cidades)/max(1,len(jogador.cidades))
         if jogador.guerras and any('militar' in m.get('tags_alvo',[]) for m in d.get('modificadores',[])):
             pontos+=5
         return pontos

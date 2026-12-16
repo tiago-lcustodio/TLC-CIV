@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.44.0 — Era Contemporânea
+
+- Dez tecnologias contemporâneas conectam Combustão, Aviação, Comunicações de Massa, Computação, Medicina Avançada, Energia Nuclear, Guerra Moderna, Operações Especiais, Foguetes e Globalização; custo científico acumulado da era: 1.196.
+- Infantaria Mecanizada, Forças Especiais, Tanque, Artilharia de Foguetes e Cruzador concluem as cinco linhas de unidades. Modernizações diretas desde a Era Antiga preservam a soma dos custos intermediários.
+- Tanque recebe classe visual blindada própria; Cruzador mantém navegação oceânica, pesca, transporte de duas unidades e alcance naval 3.
+- Aeroporto, Centro de Mídia, Centro de Pesquisa, Hospital Moderno, Usina Nuclear e Centro Financeiro prolongam cadeias urbanas existentes.
+- Estado de bem-estar, Economia global, Revolução digital, Complexo industrial-militar e Defesa integrada; Democracia liberal, Estado social e Tecnocracia com seis vagas.
+- IA, catálogo de produção, cultura urbana, árvore tecnológica, save e arte procedural incorporam a era final. A progressão completa soma 57 tecnologias e 2.998 pontos de ciência.
+- Suíte: 316 testes, 302 passaram, 14 pulados por ausência de Pygame.
+
 ## 0.43.0 — Era Industrial
 
 - Dez tecnologias industriais conectam Iluminismo, Máquina a Vapor, Industrialização, Ferrovias, Eletricidade, Medicina Moderna, Nacionalismo, Artilharia Industrial, Produção em Massa e Blindagem Naval; custo científico acumulado da era: 764.
