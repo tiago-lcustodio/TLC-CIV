@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** protótipo v0.47.0 em homologação, com minimapa individual, mapa vetorial refinado e leitura contextual das camadas.
+**Estado:** protótipo v0.48.0 em homologação, com conselheiros contextuais por área e dicas configuráveis.
 
 <img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
@@ -188,6 +188,8 @@ A IA envia propostas à civilização humana durante a preparação do turno. Ab
 ## Revisão 0.39.17
 
 A fundação sugere nomes próprios de cada civilização, sem impedir nomes personalizados. Produções exibem custos, atributos, efeitos e requisitos; a aba Caravanas esclarece que elas são despachadas em **Economia → Despachar**, após Comércio e Mercado. A visão urbana representa os tiles territoriais reais, suas posições, terrenos, melhorias, estradas, rendimentos e espaços vazios. No Status Geral, passe o mouse pelos recursos para decompor a geração por cidade e, no Ouro, também a manutenção. Atividades agora nasce com Autoabrir ligado e reaparece enquanto restar uma pendência no turno. Avisos de pesquisa concluída detalham os itens desbloqueados. O equilíbrio não foi alterado nesta versão: ele será revisto depois que o conteúdo mínimo da partida estiver completo.
+
+O botão **Conselho** reúne Administração, Economia, Ciência, Militar, Diplomacia e Cultura e Fé. Cada conselheiro interpreta o estado real conhecido pelo jogador e ordena orientações por prioridade, sem conceder bônus nem executar decisões. Na criação da partida, **Dicas dos conselheiros** define se os alertas prioritários abrem automaticamente no início dos turnos; a preferência também pode ser alterada dentro do Conselho. Mesmo desligadas as aparições automáticas, todas as áreas permanecem disponíveis para consulta manual.
 
 ## Revisão 0.40.0
 

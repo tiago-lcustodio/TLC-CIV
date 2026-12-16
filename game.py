@@ -62,6 +62,8 @@ import unit_ui
 import dashboard_ui
 import panel_ui
 import map_ui
+import advisors
+import advisors_ui
 import leaders
 import agendas
 import leader_art
@@ -176,6 +178,7 @@ class Jogo:
         self._criar_jogadores()
         self.jogador_humano = self.jogadores[0]
         diario.inicializar(self)
+        advisors.inicializar(self)
         self._criar_posicoes_iniciais()
         self._criar_cidades_estado_iniciais()
         self._criar_barbaros_iniciais()
@@ -592,6 +595,7 @@ class Jogo:
                     c.em_revolta=c.felicidade<=-5
         self._sincronizar_capitais(); self.unidade_selecionada=None; self.cidade_modal=None; self.modal=None; self.menu_aberto=None
         diario.inicializar(self,dados)
+        advisors.inicializar(self,dados)
         self.ajuda_contexto=None
         self.processando_turno=False; self.status_processamento_turno=''; self._gerador_processamento_turno=None; self._mensagens_processamento_turno=[]
         self.offset_x=self.offset_y=0; self._atualizar_layout()
@@ -624,7 +628,7 @@ class Jogo:
         self.rect_sobre = pygame.Rect(88, ALTURA_BARRA_MENU, 135, 30)
         y = ALTURA_BARRA_MENU + ALTURA_BARRA_STATUS + 5
         botoes=(('proximo_turno',112),('status_geral',94),('politica',72),('tecnologia',88),
-                ('religiao',76),('cultura',72),('economia',78),('diplomacia',88),('militar',68))
+                ('religiao',76),('cultura',72),('economia',78),('diplomacia',88),('conselho',76),('militar',68))
         fator=min(1,max(0.35,(self.largura_tela-16-(len(botoes)-1)*6)/sum(w for _,w in botoes)))
         x=8
         for nome,w in botoes:
@@ -1257,6 +1261,12 @@ class Jogo:
             self.ativ_detalhe=aviso
             aviso['lido']=True
             return
+        if getattr(self,'_conselho_auto_pendente',False):
+            self._conselho_auto_pendente=False
+            resumo=advisors.resumo_turno(self)
+            if resumo:
+                advisors_ui.abrir(self,resumo[0][1],automatico=True)
+                return
         if self._ativ_auto_pendente:
             self._ativ_auto_pendente=False
             if self.ativ_auto and activities.listar(self): activities_ui.abrir(self)
@@ -1390,6 +1400,7 @@ class Jogo:
         self.selecionar_proxima_unidade(preservar_mensagem=True)
         if self.modal is None:
             self._abrir_proxima_saudacao()
+        advisors.preparar_turno(self)
         self._solicitar_atividades_auto()
         qtd=len(activities.listar(self))
         if qtd: self.mensagem+=f' | Atividades: {qtd} pendência(s).'
@@ -1519,13 +1530,13 @@ class Jogo:
         self.botao(self.rect_proximo_turno,'Próximo Turno' if self.rect_proximo_turno.width>=94 else 'Turno',controles_ativos,(57,102,69) if controles_ativos else None)
         panel_ui.botao(self,self.rect_status_geral,'Status Geral' if self.rect_status_geral.width>=84 else 'Status',controles_ativos,True,'status')
         temas={'Política':'politica','Tecnologia':'status','Religião':'religiao','Cultura':'cultura',
-               'Economia':'economia','Diplomacia':'diplomacia','Militar':'militar'}
-        for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_cultura,'Cultura'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_militar,'Militar')):
+               'Economia':'economia','Diplomacia':'diplomacia','Conselho':'status','Militar':'militar'}
+        for rect,txt in ((self.rect_politica,'Política'),(self.rect_tecnologia,'Tecnologia'),(self.rect_religiao,'Religião'),(self.rect_cultura,'Cultura'),(self.rect_economia,'Economia'),(self.rect_diplomacia,'Diplomacia'),(self.rect_conselho,'Conselho'),(self.rect_militar,'Militar')):
             rotulo=txt if self.fonte_pequena.size(txt)[0]<=rect.width-4 else {'Tecnologia':'Tecnol.','Diplomacia':'Diplom.','Religião':'Relig.','Economia':'Econ.'}.get(txt,txt)
             if txt=='Diplomacia' and diplomatic_offers.pendentes(self):
                 n=len(diplomatic_offers.pendentes(self))
                 rotulo=f'Diplom. ({n})' if self.fonte_pequena.size(f'Diplom. ({n})')[0]<=rect.width-4 else 'Diplom.*'
-            panel_ui.botao(self,rect,rotulo,controles_ativos and (txt in ('Diplomacia','Militar') or bool(self.jogador_humano.cidades)),False,temas[txt])
+            panel_ui.botao(self,rect,rotulo,controles_ativos and (txt in ('Diplomacia','Conselho','Militar') or bool(self.jogador_humano.cidades)),False,temas[txt])
         unit_ui.desenhar(self)
 
         if self.menu_aberto=='Jogo' and not self.processando_turno:
@@ -2173,6 +2184,9 @@ class Jogo:
         if self.modal=='atividades':
             activities_ui.tratar_evento(self,e)
             return
+        if self.modal=='conselheiros':
+            advisors_ui.tratar_evento(self,e)
+            return
         if self.modal in ('status_geral','militar'):
             dashboard_ui.tratar_evento(self,e)
             return
@@ -2299,7 +2313,7 @@ class Jogo:
                     if e.button==1 and self.rect_proximo_turno.collidepoint(pos): self.proximo_turno(); continue
                     modal_botoes=[
                         (self.rect_politica,'politica'),(self.rect_tecnologia,'tecnologia'),(self.rect_religiao,'religiao'),(self.rect_cultura,'cultura'),
-                        (self.rect_economia,'economia'),(self.rect_diplomacia,'diplomacia'),(self.rect_militar,'militar')]
+                        (self.rect_economia,'economia'),(self.rect_diplomacia,'diplomacia'),(self.rect_conselho,'conselheiros'),(self.rect_militar,'militar')]
                     abriu=False
                     if e.button==1:
                         for rect,nome in modal_botoes:
@@ -2315,6 +2329,7 @@ class Jogo:
                                 if nome=='religiao': religion_ui.abrir(self)
                                 if nome=='cultura': culture_ui.abrir(self)
                                 if nome=='militar': dashboard_ui.abrir(self,'militar')
+                                if nome=='conselheiros': advisors_ui.abrir(self)
                                 break
                     if abriu: continue
                     if e.button==1 and unit_ui.tratar_clique(self,pos): continue
@@ -2356,10 +2371,11 @@ class Jogo:
             elif self.modal=='vista_cidade': city_view_ui.desenhar(self)
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='atividades': activities_ui.desenhar(self)
+            elif self.modal=='conselheiros': advisors_ui.desenhar(self)
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.47.0',['Cinco eras completas, minimapa individual, fronteiras legíveis e identificação contextual das linhas do mapa.','Recursos estratégicos, agendas, IA por qualidade de decisão, guerra, comércio, governos, religião e cultura disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.48.0',['Conselheiros contextuais por área, com retratos vetoriais e dicas configuráveis no início do turno.','Cinco eras completas, minimapa individual, recursos estratégicos, agendas, diplomacia, guerra, comércio, religião e cultura.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

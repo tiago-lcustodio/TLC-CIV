@@ -24,6 +24,7 @@ class MenuConfiguracao:
         self.aba='civ'
         self.dificuldades = list(DIFICULDADES); self.indice_dif = self.dificuldades.index('Padrão') if 'Padrão' in self.dificuldades else 0
         self.numero_cpus = 3
+        self.conselheiros_auto = True
         self.limites_turnos=[50,LIMITE_PADRAO,150,200,0]
         self.indice_limite=1
         self.densidades_rios = ['Poucos', 'Médio', 'Alto']
@@ -79,7 +80,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.47.0', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.48.0', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
@@ -106,8 +107,9 @@ class MenuConfiguracao:
                 ('Acampamentos bárbaros',self.densidades_barbaros[self.indice_barbaros],'barbaros'),
                 ('Seed do mapa',str(self.seed),'seed'),
                 ('Limite de turnos',str(self.limites_turnos[self.indice_limite]) if self.limites_turnos[self.indice_limite] else 'Sem limite','limite'),
+                ('Dicas dos conselheiros','Sim' if self.conselheiros_auto else 'Não','conselheiros'),
             ]
-            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite'},'mapa':{'tam','rios','cidades_estado','barbaros'},'terrenos':set()}
+            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite','conselheiros'},'mapa':{'tam','rios','cidades_estado','barbaros'},'terrenos':set()}
             for rotulo,valor,chave in linhas:
                 if chave not in grupos[self.aba]: continue
                 self.tela.blit(self.fonte_pequena.render(f'{rotulo}: {valor}',True,(230,230,230)),(x,y+8))
@@ -169,6 +171,7 @@ class MenuConfiguracao:
                         elif chave=='barbaros': self.indice_barbaros=(self.indice_barbaros+d)%len(self.densidades_barbaros)
                         elif chave=='seed': self.seed=max(1,min(2_147_483_646,self.seed+d))
                         elif chave=='limite': self.indice_limite=(self.indice_limite+d)%len(self.limites_turnos)
+                        elif chave=='conselheiros': self.conselheiros_auto=not self.conselheiros_auto
                     if iniciar.collidepoint(pos):
                         tam=self.tamanhos[self.indice_tamanho]; nome_cor=self.cores[self.indice_cor]
                         return {'percentuais':self.percentuais.copy(),'largura_mapa':tam,'altura_mapa':tam,
@@ -177,6 +180,7 @@ class MenuConfiguracao:
                                 'cor_jogador':CORES_JOGADOR[nome_cor],'numero_cpus':self.numero_cpus,
                                 'dificuldade':self.dificuldades[self.indice_dif],
                                 'limite_turnos':self.limites_turnos[self.indice_limite],
+                                'conselheiros_auto':self.conselheiros_auto,
                                 'densidade_rios':self.densidades_rios[self.indice_rios],
                                 'densidade_cidades_estado':self.densidades_cidades_estado[self.indice_cidades_estado],
                                 'densidade_barbaros':self.densidades_barbaros[self.indice_barbaros], 'seed':self.seed}

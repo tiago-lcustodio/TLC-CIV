@@ -46,8 +46,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.44.0 (homologada) | Era Contemporânea: mecanização, computação, energia, redes globais e conclusão das cinco linhas históricas |
 | 0.45.0 (homologada) | Recursos estratégicos, trocas diplomáticas de bens e ressurgimento Antigo de acampamentos bárbaros |
 | 0.46.0 (homologada) | Agendas por civilização/líder e IA por qualidade de decisão, sem bônus artificiais |
-| 0.47.0 (em homologação) | Organização visual, mapa, minimapa individual, fronteiras e identificação de linhas |
-| 0.48 | Conselheiros por área e dicas configuráveis |
+| 0.47.0 (homologada) | Organização visual, mapa, minimapa individual, fronteiras e identificação de linhas |
+| 0.48.0 (em homologação) | Conselheiros por área, retratos vetoriais e dicas contextuais configuráveis |
 | 0.49 | Integração, desempenho, auditoria, testes e correções finais |
 | 0.50 | Alpha jogável do início ao fim |
 

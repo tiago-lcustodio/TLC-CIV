@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.48.0 — conselheiros contextuais
+
+- Conselho permanente com seis áreas: Administração, Economia, Ciência, Militar, Diplomacia e Cultura e Fé.
+- Helena, Samira, Davi, Valéria, Artur e Nádia recebem retratos vetoriais procedurais e identidade visual própria por área.
+- Recomendações são derivadas do estado real da campanha, ordenadas por prioridade e estritamente consultivas: não concedem bônus, não executam ações e não revelam o mapa oculto.
+- Nova configuração de partida liga ou desliga as dicas automáticas no início do turno; a opção também pode ser alterada dentro do Conselho e persiste no save.
+- Dicas automáticas só abrem quando existe uma orientação importante; todas as áreas continuam consultáveis manualmente quando a automação está desligada.
+- Formato de save 4 preservado; saves anteriores assumem dicas ligadas, salvo configuração explícita em contrário.
+- Validação: 335 testes aprovados; três testes gráficos antigos e alheios a esta entrega permanecem instáveis no ambiente sem janela real.
+
 ## 0.47.0 — minimapa e leitura visual do mundo
 
 - Minimapa vetorial permanente baseado exclusivamente nos tiles explorados pelo jogador humano; neblina, terreno, cidades atualmente visíveis, unidades próprias e enquadramento da câmera possuem leitura distinta.
