@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.46.0 — agendas e qualidade de decisão da IA
+
+- Cada povo recebe uma agenda civilizacional e cada perfil de líder uma agenda pessoal. As duas aparecem na preparação da partida, na diplomacia e no detalhamento de status, inclusive para o jogador humano.
+- Agendas influenciam prioridades de produção, pesquisa e guerra da CPU; não concedem rendimentos, visão, unidades ou atributos adicionais.
+- A dificuldade civilizacional deixa de possuir até mesmo a infraestrutura de bônus percentuais. Fácil pode perder oportunidades e escolher opções fracas; Padrão normalmente escolhe bem, mas admite a segunda alternativa e pequenas omissões; Difícil usa sempre a opção mais bem pontuada que conhece.
+- Qualidade de decisão aplicada a produção urbana, pesquisa, políticas, governos, ações não civis das unidades, propostas diplomáticas e declarações de guerra. Colonos, trabalhadores e necessidades urbanas críticas não são abandonados aleatoriamente.
+- Bárbaros preservam sua regulagem própria de ameaça por dificuldade; ela não é bônus da civilização CPU.
+- Suíte: 326 testes, 312 passaram, 14 pulados por ausência de Pygame; homologação gráfica e de campanha pendente.
+
 ## 0.45.0 — recursos estratégicos e trocas diplomáticas
 
 - Cavalos, Ferro, Carvão, Petróleo e Urânio surgem no mapa, são revelados por tecnologia e geram um item acumulável por fonte territorial corretamente melhorada a cada turno.

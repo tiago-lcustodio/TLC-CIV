@@ -9,25 +9,22 @@ CORES_JOGADOR = {
 
 DIFICULDADES = {
     'Fácil': {
-        'cpu_bonus_producao_pct': 0, 'cpu_bonus_ciencia_pct': 0,
-        'cpu_bonus_fe_pct': 0, 'cpu_bonus_alimento_pct': 0, 'cpu_bonus_ouro_pct': 0,
         'multiplicador_barbaros': 0.55,
         'turno_agressividade_barbaros': 40,
         'forca_barbara': 5, 'defesa_barbara': 5, 'limite_barbaros_medio': 1,
+        'descricao_ia':'Iniciante: perde oportunidades e às vezes escolhe alternativas fracas.',
     },
     'Padrão': {
-        'cpu_bonus_producao_pct': 0, 'cpu_bonus_ciencia_pct': 0,
-        'cpu_bonus_fe_pct': 0, 'cpu_bonus_alimento_pct': 0, 'cpu_bonus_ouro_pct': 0,
         'multiplicador_barbaros': 1.0,
         'turno_agressividade_barbaros': 30,
         'forca_barbara': 7, 'defesa_barbara': 6, 'limite_barbaros_medio': 2,
+        'descricao_ia':'Competente: aproveita a maioria das oportunidades, mas não todas.',
     },
     'Difícil': {
-        'cpu_bonus_producao_pct': 0, 'cpu_bonus_ciencia_pct': 0,
-        'cpu_bonus_fe_pct': 0, 'cpu_bonus_alimento_pct': 0, 'cpu_bonus_ouro_pct': 0,
         'multiplicador_barbaros': 1.8,
         'turno_agressividade_barbaros': 20,
         'forca_barbara': 10, 'defesa_barbara': 8, 'limite_barbaros_medio': 3,
+        'descricao_ia':'Especialista: usa consistentemente a melhor opção que conhece.',
     },
 }
 

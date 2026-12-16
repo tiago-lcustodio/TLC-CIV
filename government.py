@@ -75,6 +75,7 @@ def adotar(jogo,jogador,nome,manter=None):
 
 
 def escolher_ia(jogo,jogador,automatizado=False):
+    import ai_quality
     if (jogador.humano and not automatizado) or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
         return False
     def pontuar(nome):
@@ -93,7 +94,9 @@ def escolher_ia(jogo,jogador,automatizado=False):
         return pontos
     opcoes=disponiveis(jogador,jogo)
     if not opcoes: return False
-    nome=max(opcoes,key=lambda n:(pontuar(n)+(2 if n==jogador.governo else 0),n))
+    ordenadas=sorted(opcoes,key=lambda n:(pontuar(n)+(2 if n==jogador.governo else 0),n),reverse=True)
+    nome=ai_quality.escolher(jogo,jogador,ordenadas)
+    if nome is None:return False
     if nome==jogador.governo: return False
     # Nenhum governo avançado atual reduz vagas em relação a outro.
     manter=sorted(jogador.politicas)[:GOVERNOS[nome]['vagas']]

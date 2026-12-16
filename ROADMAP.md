@@ -44,8 +44,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.42.0 (homologada) | Era Renascentista: pólvora, oceano, imprensa, bancos e centralização estatal |
 | 0.43.0 (homologada) | Era Industrial: vapor, ferrovias, eletricidade, produção em massa e Estados nacionais |
 | 0.44.0 (homologada) | Era Contemporânea: mecanização, computação, energia, redes globais e conclusão das cinco linhas históricas |
-| 0.45.0 (em homologação) | Recursos estratégicos, trocas diplomáticas de bens e ressurgimento Antigo de acampamentos bárbaros |
-| 0.46 | Agendas por civilização/líder e IA por qualidade de decisão, sem bônus artificiais |
+| 0.45.0 (homologada) | Recursos estratégicos, trocas diplomáticas de bens e ressurgimento Antigo de acampamentos bárbaros |
+| 0.46.0 (em homologação) | Agendas por civilização/líder e IA por qualidade de decisão, sem bônus artificiais |
 | 0.47 | Organização visual, mapa, minimapa individual, fronteiras e identificação de linhas |
 | 0.48 | Conselheiros por área e dicas configuráveis |
 | 0.49 | Integração, desempenho, auditoria, testes e correções finais |

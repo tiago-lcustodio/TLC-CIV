@@ -2,6 +2,7 @@ import random
 import pygame
 import leaders
 import leader_art
+import agendas
 from savegame import ARQUIVO_SAVE_PADRAO, existe_save
 from victory import LIMITE_PADRAO
 from data import CORES_JOGADOR, CIVILIZACOES, DIFICULDADES, DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS
@@ -78,7 +79,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.45.0', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.46.0', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
@@ -120,10 +121,19 @@ class MenuConfiguracao:
                 h=max(40,min(150,painel.bottom-70-y-8)); w=int(h*0.8)
                 self.tela.blit(leader_art.retrato(civ,lider['nome'],lider['genero'],(w,h)),(x,y+5))
                 tx=x+w+15
-                for i,(linha,fonte,cor) in enumerate([(lider['nome'],self.fonte,(245,235,195)),(lider['perfil'],self.fonte_pequena,(187,210,224)),(p['efeito'],self.fonte_pequena,(180,225,190))]):
+                falso=type('AgendaPreview',(),{'civilizacao':civ,'tipo':'civilizacao','lider_id':lider['id']})()
+                ac=agendas.civilizacao(falso); al=agendas.lider(falso)
+                info=[(lider['nome'],self.fonte,(245,235,195)),(lider['perfil'],self.fonte_pequena,(187,210,224)),
+                      (p['efeito'],self.fonte_pequena,(180,225,190)),
+                      (f"Povo: {ac['nome']}",self.fonte_pequena,(220,198,150)),
+                      (f"Líder: {al['nome']}",self.fonte_pequena,(220,198,150))]
+                for i,(linha,fonte,cor) in enumerate(info):
                     if y+8+i*25+20<painel.bottom-65:
                         antigo=self.tela.get_clip(); self.tela.set_clip(antigo.clip(pygame.Rect(tx,y+5,max(0,painel.right-tx-18),h)))
                         self.tela.blit(fonte.render(linha,True,cor),(tx,y+8+i*25)); self.tela.set_clip(antigo)
+            if self.aba=='partida' and y+35<painel.bottom-55:
+                desc=DIFICULDADES[self.dificuldades[self.indice_dif]]['descricao_ia']
+                self.tela.blit(self.fonte_pequena.render(desc,True,(187,210,224)),(x,y+8))
             if self.aba=='terrenos':
                 y+=4; self.tela.blit(self.fonte_pequena.render('Distribuição do mundo',True,(245,235,195)),(x,y)); y+=20
             for terreno in self.ordem_terrenos if self.aba=='terrenos' else []:

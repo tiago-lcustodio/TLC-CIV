@@ -61,6 +61,7 @@ import unit_view
 import unit_ui
 import dashboard_ui
 import leaders
+import agendas
 import leader_art
 import city_states
 from data import (
@@ -881,6 +882,7 @@ class Jogo:
             linhas.append(f'Civilização {jogador.civilizacao}: sem bônus exclusivo cadastrado ainda.')
         if leaders.do_jogador(jogador):
             linhas.append(f'Líder {jogador.lider_nome}: {leaders.descricao(jogador)}.')
+            linhas.extend(agendas.detalhes(jogador))
         for tec in sorted(jogador.tecnologias):
             mods = TECNOLOGIAS.get(tec, {}).get('modificadores', [])
             if mods: linhas.append(f'Tecnologia {tec}: ' + ', '.join(self._descricao_modificador(m) for m in mods))
@@ -2349,7 +2351,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.45.0',['Cinco eras completas, recursos estratégicos acumuláveis e trocas diplomáticas de ouro, tecnologia, mapas e recursos.','Combate terrestre/naval, guerra, paz, comércio, governos, religião, cultura, cidades-estado e bárbaros disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.46.0',['Cinco eras completas, recursos estratégicos, agendas civilizacionais e IA calibrada pela qualidade das decisões.','Combate terrestre/naval, guerra, paz, comércio, governos, religião, cultura, cidades-estado e bárbaros disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

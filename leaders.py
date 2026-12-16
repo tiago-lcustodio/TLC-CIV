@@ -76,21 +76,24 @@ def modificadores(j):
 
 def bonus_prioridade(j,nome):
     from data import UNIDADES, CONSTRUCOES
+    import agendas
     p=perfil(j); dados=UNIDADES.get(nome,CONSTRUCOES.get(nome,{}))
     bonus=p.get('producao',{}).get(nome,0)
-    return bonus+max((p.get('tags_producao',{}).get(t,0) for t in dados.get('tags',[])),default=0)
+    return bonus+max((p.get('tags_producao',{}).get(t,0) for t in dados.get('tags',[])),default=0)+agendas.bonus_producao(j,dados)
 
 
 def prioridade_pesquisa(j,nome):
     # Preferência moderada em relação ao custo, nunca altera pré-requisitos.
     from data import TECNOLOGIAS
+    import agendas
     p=perfil(j); bonus=-3 if nome in p.get('pesquisa',[]) else 0
     bonus+=min((p.get('tags_pesquisa',{}).get(t,0) for t in TECNOLOGIAS.get(nome,{}).get('tags',[])),default=0)
-    return bonus
+    return bonus+agendas.prioridade_pesquisa(j,TECNOLOGIAS.get(nome,{}))
 
 
 def limites_guerra(j):
-    return perfil(j).get('guerra',(-20,1.5))
+    import agendas
+    return agendas.ajustar_guerra(j,*perfil(j).get('guerra',(-20,1.5)))
 
 
 def descricao(j):

@@ -7,6 +7,7 @@ import diplomacy
 import city_states
 import diplomatic_offers as ofertas
 import diplomatic_trade
+import agendas
 from players import Jogador
 
 
@@ -62,22 +63,23 @@ def desenhar(jogo):
                 return
             desenhar_estado(jogo,caixa,j,outro,botao)
             return
-        ui.cartao(jogo,pygame.Rect(x-4,caixa.y+55,util+8,148),outro.cor)
+        ui.cartao(jogo,pygame.Rect(x-4,caixa.y+55,util+8,170),outro.cor)
         txt(outro.nome if outro.tipo=='cidade_estado' else outro.civilizacao,caixa.y+62,jogo.fonte_grande)
         txt(f'Líder: {outro.lider_nome or "—"}',caixa.y+99,limite=util-110)
         if util>=440:
             jogo.tela.blit(leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(88,110)),(caixa.right-119,caixa.y+65))
         ui.texto(jogo,leaders.descricao(outro),x,caixa.y+118,util-125 if util>=440 else util,cor=ui.SUAVE)
+        ui.texto(jogo,'Agendas: '+agendas.resumo(outro),x,caixa.y+137,util-125 if util>=440 else util,cor=(220,198,150))
         humor=outro.humor_com(j.uid)
-        txt(f'Relação conosco: {Jogador.texto_humor(humor)} ({humor:+d})',caixa.y+137,limite=util-125 if util>=440 else util)
+        txt(f'Relação conosco: {Jogador.texto_humor(humor)} ({humor:+d})',caixa.y+156,limite=util-125 if util>=440 else util)
         # Escala visual de relação, não probabilidade de aceitar acordos.
         if util>=480:
-            ui.barra(jogo,pygame.Rect(x,caixa.y+157,min(145,util-140),6),humor+100,200,ui.POSITIVO if humor>=0 else ui.ALERTA)
+            ui.barra(jogo,pygame.Rect(x,caixa.y+176,min(145,util-140),6),humor+100,200,ui.POSITIVO if humor>=0 else ui.ALERTA)
         guerra=diplomacy.em_guerra(j,outro)
-        txt(diplomacy.estado(j,outro),caixa.y+165,cor=(240,140,125) if guerra else (180,220,190))
+        txt(diplomacy.estado(j,outro),caixa.y+184,cor=(240,140,125) if guerra else (180,220,190))
         tregua=diplomacy.tregua_restante(jogo,j,outro)
-        txt(f'Tesouro: {j.ouro} ouro | Trégua: {tregua} turno(s)' if tregua else f'Tesouro: {j.ouro} ouro',caixa.y+183,limite=util-125 if util>=440 else util)
-        y=caixa.y+205
+        txt(f'Tesouro: {j.ouro} ouro | Trégua: {tregua} turno(s)' if tregua else f'Tesouro: {j.ouro} ouro',caixa.y+202,limite=util-125 if util>=440 else util)
+        y=caixa.y+227
         if guerra:
             txt(f'Guerra há {diplomacy.duracao_guerra(jogo,j,outro)} turno(s).',y)
             botao(pygame.Rect(x,y+33,util,32),'Propor tratado de paz','paz',outro.uid)

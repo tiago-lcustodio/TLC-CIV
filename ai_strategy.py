@@ -9,6 +9,7 @@ import diplomacy
 import combat
 import leaders
 import siege
+import ai_quality
 
 RAIO_BUSCA=8
 DISTANCIA_CIDADES=4
@@ -302,5 +303,9 @@ def escolher_producao(jogo,jogador,cidade):
     if militares<2*nc:
         oferecer_grupo(terrestres_militares,15,True)
     if not opcoes: return None
-    _,_,cat,nome=max(opcoes)
+    ordenadas=sorted(opcoes,reverse=True)
+    escolha=ai_quality.escolher(jogo,jogador,ordenadas,
+        critica=cidade.felicidade<=0 or rend.get('alimento',1)<=0 or not cidade.construcoes)
+    if escolha is None:return None
+    _,_,cat,nome=escolha
     return cat,nome

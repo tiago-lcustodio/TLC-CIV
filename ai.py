@@ -5,6 +5,7 @@ import combat
 import siege
 import urban
 import modernization
+import ai_quality
 
 
 class ControladorIA:
@@ -38,6 +39,9 @@ class ControladorIA:
                 continue
             custos,pais=estrategia.mapa_local(jogo,jogador,u)
             tags=UNIDADES.get(u.tipo,{}).get('tags',[])
+            if not any(t in tags for t in ('expansao','trabalho','trabalho_naval')) and not ai_quality.aproveitar(jogo,jogador):
+                yield f'unidade {indice}/{len(unidades)}: oportunidade ignorada'
+                continue
             if 'expansao' in tags:
                 detalhe=estrategia.agir_colono(jogo,jogador,u,custos,pais)
             elif 'trabalho' in tags or 'trabalho_naval' in tags:

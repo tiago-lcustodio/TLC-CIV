@@ -233,6 +233,7 @@ def vizinhos(jogo,a,b):
 
 
 def processar_guerras_cpu(jogo):
+    import ai_quality
     povos=sorted((j for j in jogo.jogadores if j.tipo!='barbaro'),key=lambda j:j.uid)
     for i,a in enumerate(povos):
         for b in povos[i+1:]:
@@ -256,7 +257,7 @@ def processar_guerras_cpu(jogo):
                     continue
                 forca=poder_militar(atacante)
                 if forca>=30 and forca>=razao*max(1,poder_militar(alvo)):
-                    if declarar_guerra(jogo,atacante,alvo)[0]: break
+                    if ai_quality.aproveitar(jogo,atacante) and declarar_guerra(jogo,atacante,alvo)[0]: break
 
 
 def processar_cpu(jogo):

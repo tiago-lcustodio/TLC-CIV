@@ -139,6 +139,7 @@ def _candidatos(jogo,a,h):
 
 
 def processar(jogo):
+    import ai_quality
     h=getattr(jogo,'jogador_humano',None)
     if h is None or getattr(jogo,'resultado_partida',None) is not None: return
     if not hasattr(jogo,'propostas_diplomaticas'): inicializar(jogo)
@@ -157,7 +158,11 @@ def processar(jogo):
             r=criar_registro(jogo,a,h,tipo)
             if verificar(jogo,r)[0]: possiveis.append((prioridade,jogo.ultimas_propostas.get(a.uid,-INTERVALO),a.uid,tipo,r))
     if not possiveis: return
-    _,_,_,_,r=sorted(possiveis,key=lambda x:(-x[0],x[1],x[2],x[3]))[0]
+    ordenadas=sorted(possiveis,key=lambda x:(-x[0],x[1],x[2],x[3]))
+    proponente=obter(jogo,ordenadas[0][4]['origem'])
+    escolha=ai_quality.escolher(jogo,proponente,ordenadas)
+    if escolha is None:return
+    _,_,_,_,r=escolha
     jogo.propostas_diplomaticas.append(r)
     jogo.ultimas_propostas[r['origem']]=jogo.turno
     _evento(jogo,r,'recebida')

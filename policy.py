@@ -120,13 +120,16 @@ def pontuacoes(jogo,jogador):
 
 
 def escolher_ia(jogo,jogador,automatizado=False):
+    import ai_quality
     if (jogador.humano and not automatizado) or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
         return False
     pontos=pontuacoes(jogo,jogador)
     if not pontos: return False
     livres=[n for n in pontos if n not in jogador.politicas]
     if not livres: return False
-    nome=max(livres,key=lambda n:(pontos[n],n))
+    ordenadas=sorted(livres,key=lambda n:(pontos[n],n),reverse=True)
+    nome=ai_quality.escolher(jogo,jogador,ordenadas)
+    if nome is None:return False
     if len(jogador.politicas)<vagas(jogador):
         return adotar(jogo,jogador,nome)[0]
     pior=min(jogador.politicas,key=lambda n:(pontos.get(n,0),n))

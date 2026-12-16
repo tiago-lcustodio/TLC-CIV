@@ -1,4 +1,4 @@
-from data import CIVILIZACOES, DIFICULDADES, TECNOLOGIAS, POLITICAS, GOVERNOS
+from data import CIVILIZACOES, TECNOLOGIAS, POLITICAS, GOVERNOS
 import leaders
 
 
@@ -159,18 +159,4 @@ class Jogador:
             mods.extend(GOVERNOS.get(self.governo, {}).get('modificadores', []))
         mods.extend(self.modificadores_temporarios)
 
-        if not self.humano and self.tipo == 'civilizacao':
-            dif = DIFICULDADES.get(self.dificuldade, {})
-            mapa = {
-                'cpu_bonus_producao_pct': 'producao_por_turno',
-                'cpu_bonus_ciencia_pct': 'ciencia_por_turno',
-                'cpu_bonus_fe_pct': 'fe_por_turno',
-                'cpu_bonus_alimento_pct': 'alimento_por_turno',
-                'cpu_bonus_ouro_pct': 'ouro_por_turno',
-            }
-            for chave, atributo in mapa.items():
-                valor = dif.get(chave, 0)
-                if valor:
-                    mods.append({'atributo': atributo, 'operacao': 'percentual', 'valor': valor,
-                                 'escopo': 'jogador', 'duracao': None})
         return mods
