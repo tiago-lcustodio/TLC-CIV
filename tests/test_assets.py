@@ -25,7 +25,7 @@ class TestAtlas(unittest.TestCase):
             esperados.update(f"{categoria}/{catalogo[n].get('sprite',n) if categoria in ('unidade','construcao') else n}"
                              for n in catalogo if not isinstance(catalogo[n],dict) or not catalogo[n].get('arte_procedural'))
         esperados.update(f'variante/{v["nome"]}' for lista in VARIANTES_TERRENO.values()
-                         for v in lista if v.get('nome'))
+                         for v in lista if v.get('nome') and not v.get('arte_procedural'))
         esperados.update(['cidade/Comum', 'cidade/Capital', 'cidade/Acampamento'])
         self.assertFalse(esperados-self.items.keys())
         self.assertGreaterEqual(len(self.items),49)

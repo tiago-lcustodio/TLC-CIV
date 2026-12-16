@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.45.0 — recursos estratégicos e trocas diplomáticas
+
+- Cavalos, Ferro, Carvão, Petróleo e Urânio surgem no mapa, são revelados por tecnologia e geram um item acumulável por fonte territorial corretamente melhorada a cada turno.
+- O estoque estratégico persiste no save, aparece no painel de Economia e pode ser transferido sem criar ou perder itens.
+- O motor diplomático faz propostas atômicas com ouro, tecnologias, mapas explorados e recursos. A interface oferece troca bilateral de mapas e compras diretas de tecnologia ou recurso, sujeitas à relação diplomática e aos pré-requisitos.
+- Mapas compartilhados revelam somente tiles já explorados pelo parceiro; não compartilham sua visão atual. Tecnologias recebidas atualizam a era normalmente.
+- Acampamentos bárbaros destruídos podem ressurgir a cada oito turnos somente enquanto todas as civilizações ativas permanecem na Era Antiga, respeitando limite, distância, território e visão.
+- Suíte: 320 testes, 306 passaram, 14 pulados por ausência de Pygame; homologação gráfica pendente.
+
 ## 0.44.0 — Era Contemporânea
 
 - Dez tecnologias contemporâneas conectam Combustão, Aviação, Comunicações de Massa, Computação, Medicina Avançada, Energia Nuclear, Guerra Moderna, Operações Especiais, Foguetes e Globalização; custo científico acumulado da era: 1.196.

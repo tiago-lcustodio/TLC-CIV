@@ -39,6 +39,7 @@ class Jogador:
         self.ouro = 0
         self.ciencia = 0
         self.fe = 0
+        self.recursos_estrategicos = {}
 
         self.capital_id = None
         self.modificadores_temporarios = []

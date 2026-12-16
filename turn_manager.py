@@ -18,6 +18,8 @@ import diario
 from catalog import descricao_modificadores
 from data import TECNOLOGIAS
 import worker_automation
+import strategic_resources
+import barbaros as sistema_barbaros
 
 
 def sequencia_proximo_turno(self):
@@ -116,6 +118,7 @@ def sequencia_proximo_turno(self):
     yield
 
     self.status_processamento_turno='Fechando balanços de ouro...'
+    strategic_resources.processar(self)
     for jogador, custo in manutencoes:
         aplicar_manutencao(jogador, custo)
         yield
@@ -152,6 +155,7 @@ def sequencia_proximo_turno(self):
 
     self.status_processamento_turno='Atualizando mapa e Fog of War...'
     self.atualizar_visibilidade_todos()
+    sistema_barbaros.tentar_ressurgimento(self)
     yield
 
     self.status_processamento_turno='Verificando novos contatos diplomáticos...'

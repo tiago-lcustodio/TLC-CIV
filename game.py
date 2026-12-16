@@ -66,7 +66,7 @@ import city_states
 from data import (
     CORES_JOGADOR, CIVILIZACOES, UNIDADES, CONSTRUCOES,
     RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE, ICONES_RECURSOS, ICONES_TERRENO, MELHORIAS, INFRAESTRUTURA,
-    TECNOLOGIAS, POLITICAS, RECURSOS_GLOBAIS, RECURSOS_LOCAIS_CIDADE,
+    TECNOLOGIAS, POLITICAS, RECURSOS_GLOBAIS, RECURSOS_LOCAIS_CIDADE, RECURSOS_ESTRATEGICOS,
     DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS, DIFICULDADES, CIDADES_ESTADO, GUERREIROS_POR_ACAMPAMENTO,
     SAUDACOES_CIDADES_ESTADO, CORES_CIDADE_ESTADO, COR_BARBAROS, LIDERES_GENERICOS_M, LIDERES_GENERICOS_F,
     normalizar_era,
@@ -508,6 +508,7 @@ class Jogo:
             policy.normalizar(j)
             j.pesquisa_atual=jd.get('tecnologia_em_pesquisa',jd.get('pesquisa_atual')); j.progresso_pesquisa=jd.get('ciencia_investida',jd.get('progresso_pesquisa',0))
             j.ouro=jd.get('ouro',0); j.ciencia=jd.get('ciencia',0); j.fe=jd.get('fe',0)
+            j.recursos_estrategicos={str(k):max(0,int(v)) for k,v in jd.get('recursos_estrategicos',{}).items()}
             j.capital_id=jd.get('capital_id')
             j.explorado={self._tupla_ponto(p) for p in jd.get('explorado',[])}
             j.visivel={self._tupla_ponto(p) for p in jd.get('visivel',[])}
@@ -1631,6 +1632,9 @@ class Jogo:
                             ts=self.fonte_icone.render(simbolo_terreno,True,tuple(max(25,int(v*.62)) for v in cor))
                             self.tela.blit(ts,ts.get_rect(center=r.center))
                     variante=self.mundo.variante_em(x,y)
+                    if variante and variante.get('recurso_estrategico'):
+                        req=RECURSOS_ESTRATEGICOS[variante['recurso_estrategico']]['tecnologia']
+                        if req not in j.tecnologias: variante=None
                     if variante and variante.get('icone'):
                         if not self.assets.desenhar(self.tela,'variante',variante.get('nome'),(sx+TAMANHO_TILE-17,sy+1),16):
                             vs=self.fonte_icone.render(variante['icone'],True,(30,30,30))
@@ -1905,6 +1909,9 @@ class Jogo:
 
         x,y=ctx.get('x'),ctx.get('y'); terreno=self.mundo.terreno(x,y)
         variante=self.mundo.variante_em(x,y); melhoria=self.mundo.melhoria_em(x,y)
+        if variante and variante.get('recurso_estrategico'):
+            req=RECURSOS_ESTRATEGICOS[variante['recurso_estrategico']]['tecnologia']
+            if req not in self.jogador_humano.tecnologias: variante=None
         camp=self.acampamento_em(x,y)
         titulo=(f'Acampamento Bárbaro — ({x}, {y})' if camp else f'{terreno} — ({x}, {y})')
         self.desenhar_texto_quebrado(titulo,self.fonte_grande,(245,235,190),caixa.x+25,caixa.y+22,caixa.width-85,1,caixa.y+65)
@@ -2342,7 +2349,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.39.17',['Fundação de sistemas: IDs estáveis, save/load versionado, recursos globais, eventos, requisitos e modificadores com escopo.','Combate terrestre/naval entre unidades, fortificação e cura. Guerra, paz, cerco e conquista de cidades disponíveis.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.45.0',['Cinco eras completas, recursos estratégicos acumuláveis e trocas diplomáticas de ouro, tecnologia, mapas e recursos.','Combate terrestre/naval, guerra, paz, comércio, governos, religião, cultura, cidades-estado e bárbaros disponíveis.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

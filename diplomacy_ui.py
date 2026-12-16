@@ -6,6 +6,7 @@ import leader_art
 import diplomacy
 import city_states
 import diplomatic_offers as ofertas
+import diplomatic_trade
 from players import Jogador
 
 
@@ -50,7 +51,7 @@ def desenhar(jogo):
         return
     outro=jogo.jogador_por_uid(jogo.dip_foco) if jogo.dip_foco else None
     if outro and diplomacy.conhecidos(j,outro):
-        if altura<480 or largura<340:
+        if altura<560 or largura<340:
             txt('Amplie a janela para negociar.',caixa.y+70)
             botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
             return
@@ -90,10 +91,13 @@ def desenhar(jogo):
             botao(pygame.Rect(x,y,util,30),'Enviar presente (10 ouro, +15 relação)','presente',outro.uid,ok)
             if not ok: txt(motivo,y+31,cor=(230,190,140))
             ativo=diplomacy.fronteiras_abertas(j,outro)
-            botao(pygame.Rect(x,y+53,util,30),'Encerrar acordo' if ativo else 'Propor fronteiras abertas','encerrar' if ativo else 'propor',outro.uid)
+            botao(pygame.Rect(x,y+38,util,30),'Encerrar acordo' if ativo else 'Propor fronteiras abertas','encerrar' if ativo else 'propor',outro.uid)
+            botao(pygame.Rect(x,y+76,util,30),'Trocar mapas conhecidos','trocar_mapas',outro.uid)
+            botao(pygame.Rect(x,y+114,util,30),'Comprar tecnologia disponível (20 ouro)','comprar_tecnologia',outro.uid,j.ouro>=20)
+            botao(pygame.Rect(x,y+152,util,30),'Comprar recurso estratégico (10 ouro)','comprar_recurso',outro.uid,j.ouro>=10)
             pode,_=diplomacy.pode_declarar(jogo,j,outro)
-            botao(pygame.Rect(x,y+91,util,30),'Declarar guerra','confirmar',outro.uid,pode)
-        txt(jogo.dip_msg,y+126,cor=(245,210,150))
+            botao(pygame.Rect(x,y+190,util,30),'Declarar guerra','confirmar',outro.uid,pode)
+        txt(jogo.dip_msg,y+226,cor=(245,210,150))
         botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
         if outro.tipo=='cidade_estado' and outro.cidades:
             botao(pygame.Rect(x+128,caixa.bottom-47,util-128,30),'Influência e vínculos','estado',outro.uid)
@@ -169,6 +173,12 @@ def tratar_evento(jogo,e):
             jogo.dip_integrar=False
         elif acao=='confirmar': jogo.dip_confirmar=True; jogo.dip_msg=''
         elif acao=='cancelar': jogo.dip_confirmar=False
+        elif acao in ('trocar_mapas','comprar_tecnologia','comprar_recurso'):
+            outro=jogo.jogador_por_uid(valor)
+            fn={'trocar_mapas':diplomatic_trade.trocar_mapas,
+                'comprar_tecnologia':diplomatic_trade.comprar_tecnologia,
+                'comprar_recurso':diplomatic_trade.comprar_recurso}[acao]
+            _,jogo.dip_msg=fn(jogo,jogo.jogador_humano,outro)
         else:
             outro=jogo.jogador_por_uid(valor)
             fn={'presente':diplomacy.presentear,'propor':diplomacy.propor_fronteiras,'encerrar':diplomacy.encerrar_fronteiras,'guerra':diplomacy.declarar_guerra,'paz':diplomacy.propor_paz}[acao]

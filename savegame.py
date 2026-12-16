@@ -55,6 +55,7 @@ def serializar_jogo(jogo):
             'ouro': j.ouro,
             'ciencia': j.ciencia,
             'fe': j.fe,
+            'recursos_estrategicos': dict(j.recursos_estrategicos),
             'capital_id': j.capital_id,
             'explorado': _set_points(j.explorado),
             'visivel': _set_points(j.visivel),
@@ -132,7 +133,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.44.0',
+        'game_version': '0.45.0',
         'propostas_diplomaticas':[dict(r) for r in getattr(jogo,'propostas_diplomaticas',[])],
         'ultimas_propostas':dict(getattr(jogo,'ultimas_propostas',{})),
         'ativ_auto': getattr(jogo,'ativ_auto',False),

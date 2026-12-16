@@ -352,6 +352,14 @@ CRENCAS = {
 RECURSOS_GLOBAIS = ('ouro', 'ciencia', 'fe')
 RECURSOS_LOCAIS_CIDADE = ('alimento', 'producao', 'lealdade', 'felicidade')
 
+RECURSOS_ESTRATEGICOS = {
+    'Cavalos': {'tecnologia':'Montaria','melhoria':'Pasto','bonus_cidade':'+2 alimento e +1 produção no tile'},
+    'Ferro': {'tecnologia':'Metalurgia','melhoria':'Mina','bonus_cidade':'+2 produção no tile'},
+    'Carvão': {'tecnologia':'Industrialização','melhoria':'Mina','bonus_cidade':'+3 produção no tile'},
+    'Petróleo': {'tecnologia':'Combustão','melhoria':'Mina','bonus_cidade':'+2 produção e +2 ouro no tile'},
+    'Urânio': {'tecnologia':'Energia Nuclear','melhoria':'Mina','bonus_cidade':'+2 produção e +2 ciência no tile'},
+}
+
 # Economia deliberadamente baixa no começo. Tecnologias e melhorias escalam depois.
 RENDIMENTOS_BASE_CIDADE = {
     'alimento': 3,
@@ -378,19 +386,24 @@ VARIANTES_TERRENO = {
     'Grama': [
         {'nome': None, 'peso': 68, 'icone': '', 'modificadores': {}, 'melhorias_ativadoras': []},
         {'nome': 'Solo Fértil', 'peso': 22, 'icone': '✿', 'modificadores': {'alimento': 1}, 'melhorias_ativadoras': ['Fazenda']},
-        {'nome': 'Minério', 'peso': 10, 'icone': '◆', 'modificadores': {'producao': 1}, 'melhorias_ativadoras': ['Mina']},
+        {'nome': 'Ferro', 'peso': 7, 'icone': '◆', 'modificadores': {'producao': 2}, 'melhorias_ativadoras': ['Mina'], 'recurso_estrategico':'Ferro','arte_procedural':True},
+        {'nome': 'Cavalos', 'peso': 3, 'icone': '♞', 'modificadores': {'alimento': 2, 'producao': 1}, 'melhorias_ativadoras': ['Pasto'], 'recurso_estrategico':'Cavalos','arte_procedural':True},
     ],
     'Deserto': [
         {'nome': None, 'peso': 88, 'icone': '', 'modificadores': {}, 'melhorias_ativadoras': []},
-        {'nome': 'Oásis', 'peso': 12, 'icone': '◉', 'modificadores': {'alimento': 1, 'ouro': 1}, 'melhorias_ativadoras': ['Fazenda']},
+        {'nome': 'Oásis', 'peso': 9, 'icone': '◉', 'modificadores': {'alimento': 1, 'ouro': 1}, 'melhorias_ativadoras': ['Fazenda']},
+        {'nome': 'Petróleo', 'peso': 3, 'icone': '●', 'modificadores': {'producao': 2, 'ouro': 2}, 'melhorias_ativadoras': ['Mina'], 'recurso_estrategico':'Petróleo','arte_procedural':True},
     ],
     'Neve': [
         {'nome': None, 'peso': 94, 'icone': '', 'modificadores': {}, 'melhorias_ativadoras': []},
-        {'nome': 'Minério', 'peso': 6, 'icone': '◆', 'modificadores': {'producao': 1}, 'melhorias_ativadoras': ['Mina']},
+        {'nome': 'Ferro', 'peso': 3, 'icone': '◆', 'modificadores': {'producao': 2}, 'melhorias_ativadoras': ['Mina'], 'recurso_estrategico':'Ferro','arte_procedural':True},
+        {'nome': 'Urânio', 'peso': 3, 'icone': '☢', 'modificadores': {'producao': 2, 'ciencia': 2}, 'melhorias_ativadoras': ['Mina'], 'recurso_estrategico':'Urânio','arte_procedural':True},
     ],
     'Montanha': [
         {'nome': None, 'peso': 70, 'icone': '', 'modificadores': {}, 'melhorias_ativadoras': []},
-        {'nome': 'Minério', 'peso': 30, 'icone': '◆', 'modificadores': {'producao': 1}, 'melhorias_ativadoras': ['Mina']},
+        {'nome': 'Ferro', 'peso': 18, 'icone': '◆', 'modificadores': {'producao': 2}, 'melhorias_ativadoras': ['Mina'], 'recurso_estrategico':'Ferro','arte_procedural':True},
+        {'nome': 'Carvão', 'peso': 8, 'icone': '■', 'modificadores': {'producao': 3}, 'melhorias_ativadoras': ['Mina'], 'recurso_estrategico':'Carvão','arte_procedural':True},
+        {'nome': 'Urânio', 'peso': 4, 'icone': '☢', 'modificadores': {'producao': 2, 'ciencia': 2}, 'melhorias_ativadoras': ['Mina'], 'recurso_estrategico':'Urânio','arte_procedural':True},
     ],
     'Água Rasa': [
         {'nome': None, 'peso': 70, 'icone': '', 'modificadores': {}, 'melhorias_ativadoras': []},
@@ -407,7 +420,7 @@ MELHORIAS = {
     'Fazenda': {'icone': '♨', 'bonus': {'alimento': 1}, 'terrenos': ["Grama","Deserto","Neve"], 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
     'Pasto': {'icone': '♧', 'bonus': {'alimento': 1}, 'terrenos': ["Grama","Deserto","Neve"], 'requisitos': [], 'tags': ['agricultura', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
     # Melhorias desbloqueadas por tecnologia.
-    'Mina': {'icone': '⛏', 'bonus': {'producao': 1}, 'tecnologia': 'Metalurgia', 'terrenos': ["Grama","Neve","Montanha"], 'requisitos': [], 'tags': ['producao', 'mineracao'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
+    'Mina': {'icone': '⛏', 'bonus': {'producao': 1}, 'tecnologia': 'Metalurgia', 'terrenos': ["Grama","Deserto","Neve","Montanha"], 'requisitos': [], 'tags': ['producao', 'mineracao'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
     'Barco de Pesca': {'icone': '⚓', 'bonus': {'alimento': 1}, 'tecnologia': 'Navegação', 'custo_ouro': 5, 'terrenos': ["Água Rasa"], 'requisitos': [], 'tags': ['naval', 'alimento'], 'manutencao_ouro': 0, 'obsolescencia': {'substituido_por': None, 'tecnologia': None}},
 }
 

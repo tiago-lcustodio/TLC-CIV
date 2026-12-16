@@ -27,6 +27,8 @@ def desenhar(jogo):
         if ativo: jogo.trade_acoes.append((r,acao,valor))
     botao(pygame.Rect(caixa.right-45,caixa.y+12,30,30),'X','fechar')
     texto('Economia e comércio',caixa.y+12,util-45,(245,235,190),jogo.fonte_grande)
+    estoques=', '.join(f'{r}: {q}' for r,q in sorted(j.recursos_estrategicos.items()) if q) or 'nenhum'
+    texto(f'Recursos estratégicos: {estoques}',caixa.y+38,util-45,ui.SUAVE)
     if altura<370 or largura<460:
         texto('Amplie a janela para administrar as rotas.',caixa.y+60)
         return
