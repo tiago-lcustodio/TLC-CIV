@@ -103,6 +103,11 @@ def pontuacoes(jogo,jogador):
         'Companhias mercantis':11+(5 if jogador.ouro<30 else 0),
         'Exército permanente':15 if em_guerra and militares else 8,
         'Doutrina oceânica':10+3*sum(1 for u in jogador.unidades if u.dominio=='mar'),
+        'Liberdade de imprensa':14 if pesquisando else 9,
+        'Liberalismo econômico':13+(6 if jogador.ouro<40 else 0),
+        'Sindicalismo':10+5*sum(c.felicidade<=0 for c in jogador.cidades)/max(1,nc),
+        'Mobilização nacional':17 if em_guerra and militares else 9,
+        'Supremacia naval':12+3*sum(1 for u in jogador.unidades if u.dominio=='mar'),
     }
     # Pequena preferência pela estratégia em curso, evitando trocas marginais.
     return {n:pontos.get(n,0)+(2 if n in jogador.politicas else 0)

@@ -611,6 +611,131 @@ for _origem,_destino,_tecnologia,_custo in (
     UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
     UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}
 
+# Conteúdo Industrial v0.43: vapor, eletricidade, ferrovias e produção em massa.
+UNIDADES.update({
+    'Fuzileiro': {'nome':'Fuzileiro','sigla':'FZ','letra':'F','marcador':'F!','icone':'F','movimento':1,'dominio':'terra',
+        'custo_producao':98,'tecnologia':'Nacionalismo','era':'Industrial','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':48,'defesa':40,'vida_max':100,
+        'alcance':1,'classe':'corpo_a_corpo','tags':['militar','terrestre','corpo_a_corpo','industrial'],
+        'manutencao_ouro':4,'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Metralhadora': {'nome':'Metralhadora','sigla':'MT','letra':'M','marcador':'M>','icone':'M','movimento':1,'dominio':'terra',
+        'custo_producao':96,'tecnologia':'Produção em Massa','era':'Industrial','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':45,'defesa':30,'vida_max':100,
+        'alcance':2,'classe':'distancia','tags':['militar','terrestre','distancia','industrial'],'manutencao_ouro':4,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Cavalaria Moderna': {'nome':'Cavalaria Moderna','sigla':'CM','letra':'C','marcador':'C!','icone':'C','movimento':3,'dominio':'terra',
+        'custo_producao':104,'tecnologia':'Nacionalismo','era':'Industrial','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':51,'defesa':38,'vida_max':100,
+        'alcance':1,'classe':'cavalaria','tags':['militar','terrestre','cavalaria','mobilidade','industrial'],
+        'manutencao_ouro':4,'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Artilharia': {'nome':'Artilharia','sigla':'AR','letra':'A','marcador':'A=','icone':'A','movimento':1,'dominio':'terra',
+        'custo_producao':108,'tecnologia':'Artilharia Industrial','era':'Industrial','requisitos':[],'populacao_min':0,
+        'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':0,'forca':50,'defesa':18,'vida_max':100,
+        'alcance':3,'classe':'cerco','tags':['militar','terrestre','distancia','cerco','industrial'],
+        'manutencao_ouro':4,'obsolescencia':{'substituido_por':None,'tecnologia':None},'arte_procedural':True},
+    'Encouraçado': {'nome':'Encouraçado','sigla':'EN','letra':'E','marcador':'E≈','icone':'E','movimento':5,'dominio':'mar',
+        'custo_producao':112,'tecnologia':'Blindagem Naval','era':'Industrial','requisitos':[{'tipo':'costeira'}],
+        'populacao_min':0,'consome_populacao':0,'melhorias_max':0,'capacidade_transporte':2,'forca':44,'defesa':40,
+        'vida_max':100,'alcance':2,'classe':'naval','tags':['militar','naval','transporte','trabalho_naval','oceanico','industrial'],
+        'manutencao_ouro':4,'obsolescencia':{'substituido_por':None,'tecnologia':None},
+        'transporta_dominios':['terra'],'arte_procedural':True},
+})
+
+CONSTRUCOES.update({
+    'Ópera': {'nome':'Ópera','sigla':'OP','custo_producao':92,'tecnologia':'Iluminismo','era':'Industrial',
+        'requisitos':[{'tipo':'construcao','id':'Teatro'}],'tags':['cidade','industrial','cultura','felicidade'],'manutencao_ouro':4,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}],'arte_procedural':True},
+    'Fábrica': {'nome':'Fábrica','sigla':'FA','custo_producao':104,'tecnologia':'Máquina a Vapor','era':'Industrial',
+        'requisitos':[{'tipo':'construcao','id':'Oficina'}],'tags':['cidade','industrial','producao'],'manutencao_ouro':4,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'producao_por_turno','operacao':'somar','valor':5,'escopo':'cidade'}],'arte_procedural':True},
+    'Bolsa de Valores': {'nome':'Bolsa de Valores','sigla':'BV','custo_producao':102,'tecnologia':'Industrialização','era':'Industrial',
+        'requisitos':[{'tipo':'construcao','id':'Banco'}],'tags':['cidade','industrial','ouro'],'manutencao_ouro':4,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':7,'escopo':'cidade'}],'arte_procedural':True},
+    'Usina Elétrica': {'nome':'Usina Elétrica','sigla':'UE','custo_producao':112,'tecnologia':'Eletricidade','era':'Industrial',
+        'requisitos':[{'tipo':'construcao','id':'Fábrica'}],'tags':['cidade','industrial','producao','ciencia'],'manutencao_ouro':5,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'producao_por_turno','operacao':'somar','valor':4,'escopo':'cidade'},
+            {'atributo':'ciencia_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}],'arte_procedural':True},
+    'Hospital': {'nome':'Hospital','sigla':'HO','custo_producao':100,'tecnologia':'Medicina Moderna','era':'Industrial',
+        'requisitos':[{'tipo':'construcao','id':'Aqueduto'}],'tags':['cidade','industrial','alimento','felicidade'],'manutencao_ouro':4,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'alimento_por_turno','operacao':'somar','valor':3,'escopo':'cidade'},
+            {'atributo':'felicidade_por_turno','operacao':'somar','valor':3,'escopo':'cidade'}],'arte_procedural':True},
+    'Estaleiro': {'nome':'Estaleiro','sigla':'ES','custo_producao':108,'tecnologia':'Blindagem Naval','era':'Industrial',
+        'requisitos':[{'tipo':'costeira'},{'tipo':'construcao','id':'Doca'}],'tags':['cidade','industrial','producao','ouro','naval'],'manutencao_ouro':4,
+        'obsolescencia':{'substituido_por':None,'tecnologia':None},'modificadores':[
+            {'atributo':'producao_por_turno','operacao':'somar','valor':4,'escopo':'cidade'},
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':2,'escopo':'cidade'}],'arte_procedural':True},
+})
+
+TECNOLOGIAS.update({
+    'Iluminismo': {'nome':'Iluminismo','era':'Industrial','pre_requisitos':['Humanismo','Imprensa'],
+        'custo_ciencia':70,'desbloqueia_construcoes':['Ópera'],'tags':['cultura','sociedade','ciencia'],'arte_procedural':True},
+    'Máquina a Vapor': {'nome':'Máquina a Vapor','era':'Industrial','pre_requisitos':['Balística','Engenharia Naval'],
+        'custo_ciencia':72,'desbloqueia_construcoes':['Fábrica'],'tags':['producao','engenharia'],'arte_procedural':True},
+    'Industrialização': {'nome':'Industrialização','era':'Industrial','pre_requisitos':['Máquina a Vapor','Bancos'],
+        'custo_ciencia':78,'desbloqueia_construcoes':['Bolsa de Valores'],'tags':['producao','economia'],'arte_procedural':True},
+    'Ferrovias': {'nome':'Ferrovias','era':'Industrial','pre_requisitos':['Máquina a Vapor','Estado Centralizado'],
+        'custo_ciencia':74,'tags':['producao','economia'],'modificadores':[
+            {'atributo':'producao_por_turno','operacao':'somar','valor':1,'escopo':'jogador'},
+            {'atributo':'ouro_por_turno','operacao':'somar','valor':1,'escopo':'jogador'}],'arte_procedural':True},
+    'Eletricidade': {'nome':'Eletricidade','era':'Industrial','pre_requisitos':['Industrialização','Astronomia'],
+        'custo_ciencia':80,'desbloqueia_construcoes':['Usina Elétrica'],'tags':['producao','ciencia'],'arte_procedural':True},
+    'Medicina Moderna': {'nome':'Medicina Moderna','era':'Industrial','pre_requisitos':['Iluminismo','Astronomia'],
+        'custo_ciencia':72,'desbloqueia_construcoes':['Hospital'],'tags':['alimento','sociedade','ciencia'],'arte_procedural':True},
+    'Nacionalismo': {'nome':'Nacionalismo','era':'Industrial','pre_requisitos':['Iluminismo','Estado Centralizado'],
+        'custo_ciencia':76,'desbloqueia_unidades':['Fuzileiro','Cavalaria Moderna'],'tags':['militar','sociedade'],'arte_procedural':True},
+    'Artilharia Industrial': {'nome':'Artilharia Industrial','era':'Industrial','pre_requisitos':['Industrialização','Balística'],
+        'custo_ciencia':78,'desbloqueia_unidades':['Artilharia'],'tags':['militar','cerco','producao'],'arte_procedural':True},
+    'Produção em Massa': {'nome':'Produção em Massa','era':'Industrial','pre_requisitos':['Eletricidade','Ferrovias','Nacionalismo'],
+        'custo_ciencia':84,'desbloqueia_unidades':['Metralhadora'],'tags':['militar','producao'],'arte_procedural':True},
+    'Blindagem Naval': {'nome':'Blindagem Naval','era':'Industrial','pre_requisitos':['Máquina a Vapor','Engenharia Naval'],
+        'custo_ciencia':80,'desbloqueia_unidades':['Encouraçado'],'desbloqueia_construcoes':['Estaleiro'],
+        'tags':['militar','naval','producao'],'arte_procedural':True},
+})
+
+POLITICAS.update({
+    'Liberdade de imprensa': {'nome':'Liberdade de imprensa','tecnologia':'Iluminismo','icone':'ciencia',
+        'efeito':'+2 ciência e +2 cultura por cidade','descricao':'Amplia circulação pública de ideias e informação.',
+        'modificadores':[{'atributo':'ciencia_por_turno','operacao':'somar','valor':2,'escopo':'jogador'},
+                         {'atributo':'cultura_por_turno','operacao':'somar','valor':2,'escopo':'jogador'}]},
+    'Liberalismo econômico': {'nome':'Liberalismo econômico','tecnologia':'Industrialização','icone':'ouro',
+        'efeito':'+4 ouro por cidade','descricao':'Estimula investimento e circulação de capital.',
+        'modificadores':[{'atributo':'ouro_por_turno','operacao':'somar','valor':4,'escopo':'jogador'}]},
+    'Sindicalismo': {'nome':'Sindicalismo','tecnologia':'Produção em Massa','icone':'felicidade',
+        'efeito':'+2 felicidade e +2 produção por cidade','descricao':'Organiza o trabalho urbano e suas reivindicações.',
+        'modificadores':[{'atributo':'felicidade_por_turno','operacao':'somar','valor':2,'escopo':'jogador'},
+                         {'atributo':'producao_por_turno','operacao':'somar','valor':2,'escopo':'jogador'}]},
+    'Mobilização nacional': {'nome':'Mobilização nacional','tecnologia':'Nacionalismo','icone':'producao',
+        'efeito':'+4 produção por cidade e −1 manutenção militar','descricao':'Coordena recursos civis e militares do Estado.',
+        'modificadores':[{'atributo':'producao_por_turno','operacao':'somar','valor':4,'escopo':'jogador'},
+                         {'atributo':'manutencao_militar','operacao':'somar','valor':-1,'escopo':'jogador'}]},
+    'Supremacia naval': {'nome':'Supremacia naval','tecnologia':'Blindagem Naval','icone':'ouro',
+        'efeito':'+3 força e defesa naval','descricao':'Prioriza couraça, artilharia e domínio dos mares.',
+        'modificadores':[{'atributo':'forca','operacao':'somar','valor':3,'escopo':'unidade','tags_alvo':['naval']},
+                         {'atributo':'defesa','operacao':'somar','valor':3,'escopo':'unidade','tags_alvo':['naval']}]},
+})
+
+GOVERNOS.update({
+    'Monarquia constitucional': {'nome':'Monarquia constitucional','vagas':5,
+        'efeito':'+2 ciência, +2 cultura e +1 felicidade por cidade','icone':'ciencia',
+        'requisitos':[{'tipo':'tecnologia','id':'Iluminismo'},{'tipo':'tecnologia','id':'Nacionalismo'}],
+        'modificadores':[{'atributo':'ciencia_por_turno','valor':2,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'cultura_por_turno','valor':2,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'felicidade_por_turno','valor':1,'escopo':'jogador','operacao':'somar'}]},
+    'República industrial': {'nome':'República industrial','vagas':5,'efeito':'+3 produção e +3 ouro por cidade','icone':'producao',
+        'requisitos':[{'tipo':'tecnologia','id':'Industrialização'},{'tipo':'tecnologia','id':'Ferrovias'}],
+        'modificadores':[{'atributo':'producao_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'ouro_por_turno','valor':3,'escopo':'jogador','operacao':'somar'}]},
+    'Estado nacional': {'nome':'Estado nacional','vagas':5,'efeito':'+3 produção e +3 lealdade por cidade','icone':'lealdade',
+        'requisitos':[{'tipo':'tecnologia','id':'Nacionalismo'},{'tipo':'tecnologia','id':'Ferrovias'}],
+        'modificadores':[{'atributo':'producao_por_turno','valor':3,'escopo':'jogador','operacao':'somar'},
+                         {'atributo':'lealdade_por_turno','valor':3,'escopo':'jogador','operacao':'somar'}]},
+})
+
 # Conteúdo Renascentista v0.42: pólvora, oceano, imprensa e centralização.
 UNIDADES.update({
     'Mosqueteiro': {'nome':'Mosqueteiro','sigla':'MO','letra':'M','marcador':'M!','icone':'M','movimento':1,'dominio':'terra',
@@ -737,5 +862,13 @@ for _origem,_destino,_tecnologia,_custo in (
     ('Homem de Armas','Mosqueteiro','Exércitos Permanentes',45),('Besteiro','Arcabuzeiro','Pólvora',42),
     ('Cavaleiro','Couraceiro','Exércitos Permanentes',48),('Trabuco','Canhão','Balística',46),
     ('Coca','Caravela','Cartografia',44)):
+    UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
+    UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}
+
+# Cadeias de obsolescência e modernização industriais, aplicadas após as definições renascentistas.
+for _origem,_destino,_tecnologia,_custo in (
+    ('Mosqueteiro','Fuzileiro','Nacionalismo',58),('Arcabuzeiro','Metralhadora','Produção em Massa',62),
+    ('Couraceiro','Cavalaria Moderna','Nacionalismo',60),('Canhão','Artilharia','Artilharia Industrial',64),
+    ('Caravela','Encouraçado','Blindagem Naval',66)):
     UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
     UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}

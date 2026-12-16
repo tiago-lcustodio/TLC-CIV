@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.43.0 — Era Industrial
+
+- Dez tecnologias industriais conectam Iluminismo, Máquina a Vapor, Industrialização, Ferrovias, Eletricidade, Medicina Moderna, Nacionalismo, Artilharia Industrial, Produção em Massa e Blindagem Naval; custo científico acumulado da era: 764.
+- Fuzileiro, Metralhadora, Cavalaria Moderna, Artilharia e Encouraçado continuam as cinco linhas renascentistas, com obsolescência e modernização acumulada desde as unidades Antigas.
+- Encouraçado mantém navegação oceânica, pesca, transporte de duas unidades e ganha ataque naval de alcance 2.
+- Ópera, Fábrica, Bolsa de Valores, Usina Elétrica, Hospital e Estaleiro prolongam cadeias urbanas existentes. Ferrovias concedem bônus econômico nacional; trilhos físicos no mapa não são simulados nesta etapa.
+- Liberdade de imprensa, Liberalismo econômico, Sindicalismo, Mobilização nacional e Supremacia naval; Monarquia constitucional, República industrial e Estado nacional com cinco vagas.
+- IA reconhece unidades, políticas e governos industriais. Catálogo de produção, cultura urbana e arte procedural incorporam o novo conteúdo.
+- Suíte: 310 testes, 296 passaram, 14 pulados por ausência de Pygame.
+
 ## 0.42.0 — Era Renascentista
 
 - Dez tecnologias renascentistas conectam Humanismo, Imprensa, Bancos, Cartografia, Astronomia, Pólvora, Balística, Engenharia Naval, Exércitos Permanentes e Estado Centralizado; custo científico acumulado da era: 498.

@@ -98,7 +98,7 @@ class TestAIStrategy(unittest.TestCase):
         self.j.tecnologias.update(TECNOLOGIAS)
         self.j.guerras={'rival':1}
         self.unidade('Trabalhador',1,1)
-        self.assertEqual(ai.escolher_producao(self.g,self.j,self.c),('unidade','Couraceiro'))
+        self.assertEqual(ai.escolher_producao(self.g,self.j,self.c),('unidade','Cavalaria Moderna'))
 
     def test_turno_incremental(self):
         self.unidade('Trabalhador',2,2)

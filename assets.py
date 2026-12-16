@@ -113,6 +113,30 @@ class GerenciadorAssets:
                 pygame.draw.line(s,metal,(3,19),(29,19),4)
                 pygame.draw.polygon(s,ouro,[(7,22),(25,22),(21,28),(11,28)])
                 pygame.draw.line(s,esc,(1,30),(31,30),2)
+            elif nome=='Ópera':
+                pygame.draw.polygon(s,ouro,[(2,12),(16,3),(30,12)])
+                for x in (5,11,17,23): pygame.draw.rect(s,claro,(x,12,4,17))
+                pygame.draw.ellipse(s,esc,(12,18,8,11)); pygame.draw.rect(s,metal,(2,28,28,3))
+            elif nome=='Fábrica':
+                pygame.draw.rect(s,metal,(3,14,27,16)); pygame.draw.polygon(s,claro,[(3,14),(10,8),(10,14),(18,8),(18,14)])
+                pygame.draw.rect(s,esc,(23,3,5,18)); pygame.draw.ellipse(s,(150,150,150),(22,1,7,6))
+                for x in (6,13,20): pygame.draw.rect(s,ouro,(x,20,4,5))
+            elif nome=='Bolsa de Valores':
+                pygame.draw.polygon(s,ouro,[(2,10),(16,2),(30,10)])
+                for x in (5,11,17,23): pygame.draw.rect(s,claro,(x,10,4,18))
+                pygame.draw.line(s,esc,(7,23),(13,18),2); pygame.draw.line(s,esc,(13,18),(19,21),2)
+                pygame.draw.line(s,esc,(19,21),(25,14),2); pygame.draw.rect(s,metal,(2,28,28,3))
+            elif nome=='Usina Elétrica':
+                pygame.draw.rect(s,metal,(4,13,24,17)); pygame.draw.rect(s,esc,(22,4,5,15))
+                pygame.draw.polygon(s,ouro,[(16,4),(10,17),(16,17),(13,28),(23,13),(17,13)])
+            elif nome=='Hospital':
+                pygame.draw.rect(s,claro,(4,8,24,22)); pygame.draw.rect(s,metal,(13,11,6,15))
+                pygame.draw.rect(s,metal,(8,16,16,6)); pygame.draw.rect(s,ouro,(7,26,18,4))
+            elif nome=='Estaleiro':
+                pygame.draw.polygon(s,metal,[(3,23),(29,23),(25,29),(7,29)])
+                pygame.draw.line(s,claro,(5,4),(5,25),4); pygame.draw.line(s,claro,(27,4),(27,25),4)
+                pygame.draw.line(s,ouro,(5,7),(27,7),3); pygame.draw.line(s,ouro,(16,7),(16,20),2)
+                pygame.draw.polygon(s,esc,[(10,18),(23,18),(20,23),(12,23)])
             else:
                 pygame.draw.rect(s,claro,(4,13,24,16)); pygame.draw.polygon(s,ouro,[(2,13),(16,3),(30,13)])
                 for x in (8,15,22): pygame.draw.rect(s,esc,(x,17,4,12))

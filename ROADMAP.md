@@ -41,8 +41,9 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.39.17 (homologada) | Retorno da terceira campanha: clareza urbana, econômica, tecnológica e de atividades |
 | 0.40.0 (homologada) | Cinco eras, infraestrutura expansível e Era Antiga ampliada |
 | 0.41.0 (homologada) | Era Medieval: progressão militar, urbana, religiosa, econômica e governamental |
-| 0.42.0 (em homologação) | Era Renascentista: pólvora, oceano, imprensa, bancos e centralização estatal |
-| 0.43–0.44 | Conteúdo das eras Industrial e Contemporânea |
+| 0.42.0 (homologada) | Era Renascentista: pólvora, oceano, imprensa, bancos e centralização estatal |
+| 0.43.0 (em homologação) | Era Industrial: vapor, ferrovias, eletricidade, produção em massa e Estados nacionais |
+| 0.44.0 | Conteúdo da Era Contemporânea |
 | 0.45 | Identidade das civilizações, integração e auditoria do conteúdo |
 | 0.46–0.49 | Integração, desempenho, interface, testes e correções |
 | 0.50 | Alpha jogável do início ao fim |
