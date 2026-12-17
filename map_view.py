@@ -3,12 +3,12 @@
 LADOS={'N':(0,-1),'S':(0,1),'O':(-1,0),'L':(1,0)}
 
 
-def bordas_territorio(territorios,explorado):
+def bordas_territorio(territorios,explorado,largura=None):
     """Segmentos externos por tile; fronteiras rivais mantêm as duas cores em paralelo."""
     for (x,y),dono in sorted(territorios.items()):
         if (x,y) not in explorado:continue
         for lado,(dx,dy) in LADOS.items():
-            viz=(x+dx,y+dy)
+            viz=((x+dx)%largura,y+dy) if largura else (x+dx,y+dy)
             if territorios.get(viz)!=dono:
                 yield (x,y),lado,dono
 

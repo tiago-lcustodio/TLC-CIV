@@ -148,7 +148,10 @@ class TestTrade(unittest.TestCase):
         self.assertEqual(trade.contagens(self.g,self.a)['internas'],1)
 
     def test_sem_trajeto_terrestre(self):
-        for y in range(8): self.w.tiles[y][3]='Água Profunda'
+        # Num cilindro, uma única barreira pode ser contornada pela outra borda.
+        for y in range(8):
+            self.w.tiles[y][3]='Água Profunda'
+            self.w.tiles[y][10]='Água Profunda'
         ok,motivo=trade.criar(self.g,self.a,self.c,self.d)
         self.assertFalse(ok)
         self.assertIn('trajeto terrestre',motivo)

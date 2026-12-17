@@ -26,7 +26,7 @@ def verificar(jogo,jogador,u,tipo,tile):
         if not jogo.mundo.passavel(*pos):
             return False,'O Trabalhador precisa estar em terra passável.'
         if tile!=pos and not (tipo=='Mina' and terreno=='Montanha' and
-                              max(abs(x-u.x),abs(y-u.y))==1):
+                              jogo.mundo.adjacentes((x,y),u)):
             return False,'Requer unidade no local; minas em montanhas podem ser adjacentes.'
         if tile!=pos and tile not in jogador.visivel:
             return False,'A montanha precisa estar visível.'
@@ -59,9 +59,8 @@ def opcoes(jogo,jogador,u):
         candidatos=[('Barco de Pesca',pos)]
     elif u.tipo=='Trabalhador':
         candidatos=[(n,pos) for n in ('Fazenda','Pasto','Mina')]
-        candidatos.extend(('Mina',(u.x+dx,u.y+dy)) for dx,dy in VIZINHOS_8
-                          if jogo.mundo.terreno(u.x+dx,u.y+dy)=='Montanha'
-                          and (u.x+dx,u.y+dy) in jogador.visivel)
+        candidatos.extend(('Mina',p) for p in jogo.mundo.vizinhos(u.x,u.y)
+                          if jogo.mundo.terreno(*p)=='Montanha' and p in jogador.visivel)
     else:
         return []
     return [(tipo,tile,*verificar(jogo,jogador,u,tipo,tile))

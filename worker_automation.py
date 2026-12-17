@@ -20,8 +20,9 @@ def ameacas(jogo,jogador):
     centros.update((c.x,c.y) for c in jogo.cidades
                    if (c.x,c.y) in vis and combat.hostis(jogo,jogador.id,c.dono_id))
     centros.update((a.x,a.y) for a in jogo.acampamentos_barbaros if a.ativo and (a.x,a.y) in vis)
-    return {(x+dx,y+dy) for x,y in centros for dx in range(-RAIO_SEGURANCA,RAIO_SEGURANCA+1)
-            for dy in range(-RAIO_SEGURANCA,RAIO_SEGURANCA+1)}
+    return {p for x,y in centros for dx in range(-RAIO_SEGURANCA,RAIO_SEGURANCA+1)
+            for dy in range(-RAIO_SEGURANCA,RAIO_SEGURANCA+1)
+            if (p:=jogo.mundo.normalizar(x+dx,y+dy)) is not None}
 
 def executar_local(jogo,jogador,u,perigo):
     opcoes=[(estrategia.valor_obra(jogo,tile_tipo,p),tile_tipo,p)
@@ -47,7 +48,7 @@ def _agir(jogo,jogador,u):
     candidatos=[]
     for nome,p in estrategia.alvos_obras(jogo,jogador):
         if p in perigo: continue
-        posicoes=[p] if nome!='Mina' or jogo.mundo.terreno(*p)!='Montanha' else [(p[0]+dx,p[1]+dy) for dx,dy in VIZINHOS_8]
+        posicoes=[p] if nome!='Mina' or jogo.mundo.terreno(*p)!='Montanha' else jogo.mundo.vizinhos(*p)
         for q in posicoes:
             if q in custos and custos[q]>0:
                 candidatos.append((estrategia.valor_obra(jogo,nome,p)/(1+.4*custos[q]),-custos[q],q))

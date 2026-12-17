@@ -16,18 +16,28 @@ def desenhar_fluxos(jogo,tamanho):
             if not identidade: continue
             a,b=cidades[origem],cidades[cid]
             x,y=jogo.tile_para_tela(a.x,a.y); xx,yy=jogo.tile_para_tela(b.x,b.y)
-            dx,dy=xx-x,yy-y
-            # Deslocamento lateral permite distinguir influências em ambos os sentidos.
-            escala=max(1,(dx*dx+dy*dy)**.5)
-            x+=tamanho//2-4*dy/escala; y+=tamanho//2+4*dx/escala
-            cor=identidade['cor']
-            for inicio,fim in ((.20,.32),(.42,.54),(.64,.76)):
-                p=(round(x+dx*inicio),round(y+dy*inicio)); q=(round(x+dx*fim),round(y+dy*fim))
-                pygame.draw.line(jogo.tela,(35,29,43),p,q,5 if tipo=='caravana' else 4)
-                pygame.draw.line(jogo.tela,cor,p,q,3 if tipo=='caravana' else 2)
-            px,py=x+dx*.79,y+dy*.79
-            ux,uy=dx/escala,dy/escala
-            pygame.draw.polygon(jogo.tela,cor,[(round(a),round(b)) for a,b in [(px,py),(px-7*ux+4*uy,py-7*uy-4*ux),(px-7*ux-4*uy,py-7*uy+4*ux)]])
+            repeticoes=[(x,y,xx,yy)]
+            if abs(a.x-b.x)>jogo.mundo.largura//2:
+                largura=jogo.mundo.largura*tamanho
+                xx2=xx-largura if a.x<b.x else xx+largura
+                repeticoes=[(x,y,xx2,yy),(x+(largura if a.x<b.x else -largura),y,xx,yy)]
+            for x,y,xx,yy in repeticoes:
+                _desenhar_fluxo(jogo,tamanho,identidade,tipo,x,y,xx,yy)
+
+
+def _desenhar_fluxo(jogo,tamanho,identidade,tipo,x,y,xx,yy):
+    dx,dy=xx-x,yy-y
+    # Deslocamento lateral permite distinguir influências em ambos os sentidos.
+    escala=max(1,(dx*dx+dy*dy)**.5)
+    x+=tamanho//2-4*dy/escala; y+=tamanho//2+4*dx/escala
+    cor=identidade['cor']
+    for inicio,fim in ((.20,.32),(.42,.54),(.64,.76)):
+        p=(round(x+dx*inicio),round(y+dy*inicio)); q=(round(x+dx*fim),round(y+dy*fim))
+        pygame.draw.line(jogo.tela,(35,29,43),p,q,5 if tipo=='caravana' else 4)
+        pygame.draw.line(jogo.tela,cor,p,q,3 if tipo=='caravana' else 2)
+    px,py=x+dx*.79,y+dy*.79
+    ux,uy=dx/escala,dy/escala
+    pygame.draw.polygon(jogo.tela,cor,[(round(a),round(b)) for a,b in [(px,py),(px-7*ux+4*uy,py-7*uy-4*ux),(px-7*ux-4*uy,py-7*uy+4*ux)]])
 
 def desenhar_cidade(jogo,c,sx,sy):
     uid=religion.predominante(c)

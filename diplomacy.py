@@ -229,6 +229,9 @@ def vizinhos(jogo,a,b):
     tb=set()
     for c in a.cidades: ta.update(jogo.territorio_cidade(c))
     for c in b.cidades: tb.update(jogo.territorio_cidade(c))
+    mundo=getattr(jogo,'mundo',None)
+    if hasattr(mundo,'vizinhos'):
+        return any(p in tb for x,y in ta for p in mundo.vizinhos(x,y,diagonais=False))
     return any((x+dx,y+dy) in tb for x,y in ta for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)))
 
 

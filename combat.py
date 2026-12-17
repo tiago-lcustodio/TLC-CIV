@@ -14,8 +14,8 @@ def hostis(jogo, a, b):
     return bool(ja and jb and (((ja.tipo == 'barbaro') != (jb.tipo == 'barbaro')) or diplomacy.em_guerra(ja,jb)))
 
 
-def distancia(a, b):
-    return max(abs(a.x-b.x), abs(a.y-b.y))
+def distancia(a,b,mundo=None):
+    return mundo.distancia(a,b) if hasattr(mundo,'distancia') else max(abs(a.x-b.x),abs(a.y-b.y))
 
 
 def pode_atacar(u):
@@ -40,7 +40,7 @@ def verificar(jogo, a, b):
     jogador = jogo.jogador_por_id(a.dono_id)
     if (b.x,b.y) not in jogador.visivel:
         return False, 'Alvo fora da visão.'
-    if distancia(a,b) > a.alcance:
+    if distancia(a,b,getattr(jogo,'mundo',None)) > a.alcance:
         return False, 'Alvo fora do alcance.'
     if not a_distancia(a) and a.dominio != b.dominio:
         return False, 'Combate corpo a corpo exige o mesmo domínio.'
@@ -171,7 +171,7 @@ def atacar_alvo_ia(jogo,jogador,u):
         return False
     candidatos = []
     for b in jogo.unidades:
-        if b is u or b.dono_id == u.dono_id or distancia(u,b)>u.alcance:
+        if b is u or b.dono_id == u.dono_id or distancia(u,b,getattr(jogo,'mundo',None))>u.alcance:
             continue
         resultado,_ = prever(jogo,u,b)
         if resultado is None:
@@ -195,7 +195,7 @@ def limpar_acampamento(jogo,u,camp):
         return False,'Acampamento indisponível.'
     if not pode_atacar(u) or a_distancia(u) or u.dominio!='terra' or u.movimento<=0:
         return False,'Use uma unidade terrestre corpo a corpo com movimento.'
-    if distancia(u,camp)>1:
+    if distancia(u,camp,getattr(jogo,'mundo',None))>1:
         return False,'Aproxime a unidade do acampamento.'
     if (camp.x,camp.y) not in jogo.jogador_por_id(u.dono_id).visivel:
         return False,'Acampamento fora da visão.'

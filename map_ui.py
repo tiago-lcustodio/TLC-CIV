@@ -24,7 +24,7 @@ def detalhe_terreno(jogo,terreno,rect,visivel=True):
 
 def fronteiras(jogo,territorios):
     explorado=jogo.jogador_humano.explorado
-    for (x,y),lado,dono in map_view.bordas_territorio(territorios,explorado):
+    for (x,y),lado,dono in map_view.bordas_territorio(territorios,explorado,jogo.mundo.largura):
         sx,sy=jogo.tile_para_tela(x,y); t=34; margem=2
         pontos={'N':((sx+margem,sy+margem),(sx+t-margem,sy+margem)),
                 'S':((sx+margem,sy+t-margem),(sx+t-margem,sy+t-margem)),

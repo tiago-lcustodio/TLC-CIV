@@ -112,14 +112,15 @@ def fundar(jogo,j,c,crenca,nome=None):
     return True,f'{r["nome"]} fundada em {c.nome}.'
 
 
-def distancia(a,b):
-    return max(abs(a.x-b.x),abs(a.y-b.y))
+def distancia(a,b,mundo=None):
+    return mundo.distancia(a,b) if hasattr(mundo,'distancia') else max(abs(a.x-b.x),abs(a.y-b.y))
 
 
 def origem_difusao(jogo,j,destino):
+    mundo=getattr(jogo,'mundo',None)
     fontes=[c for c in j.cidades if c is not destino and 'Templo' in c.construcoes
-            and estavel(jogo,c) and predominante(c)==j.uid and distancia(c,destino)<=RAIO_ATIVO]
-    return min(fontes,key=lambda c:(distancia(c,destino),str(c.id))) if fontes else None
+            and estavel(jogo,c) and predominante(c)==j.uid and distancia(c,destino,mundo)<=RAIO_ATIVO]
+    return min(fontes,key=lambda c:(distancia(c,destino,mundo),str(c.id))) if fontes else None
 
 
 def verificar_difusao(jogo,j,destino):
@@ -164,10 +165,11 @@ def fontes_passivas(jogo):
     fontes=[c for c in cidades if antes[c.id] in registros and estavel(jogo,c)]
     entradas={c.id:[] for c in cidades}
     por_id={c.id:c for c in cidades}
+    mundo=getattr(jogo,'mundo',None)
     for c in cidades:
         if not estavel(jogo,c): continue
         for f in fontes:
-            if f is not c and distancia(f,c)<=RAIO_PASSIVO:
+            if f is not c and distancia(f,c,mundo)<=RAIO_PASSIVO:
                 entradas[c.id].append((antes[f.id],f.id,'proximidade'))
         for uid,r in registros.items():
             if r['cidade_sagrada']==c.id: entradas[c.id].append((uid,c.id,'sagrada'))

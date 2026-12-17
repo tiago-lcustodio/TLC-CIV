@@ -16,8 +16,8 @@ DISTANCIA_CIDADES=4
 META_CIDADES=6
 
 
-def distancia(a,b):
-    return max(abs(a[0]-b[0]),abs(a[1]-b[1]))
+def distancia(a,b,mundo=None):
+    return mundo.distancia(a,b) if mundo else max(abs(a[0]-b[0]),abs(a[1]-b[1]))
 
 
 def mapa_local(jogo,jogador,u,permitidos=None,extras=()):
@@ -37,9 +37,8 @@ def mapa_local(jogo,jogador,u,permitidos=None,extras=()):
     while fila:
         custo,p=heapq.heappop(fila)
         if custo>custos[p]+1e-9: continue
-        for dx,dy in VIZINHOS_8:
-            q=(p[0]+dx,p[1]+dy)
-            if q not in conhecidos or q in bloqueados or (permitidos is not None and q not in permitidos) or distancia(origem,q)>RAIO_BUSCA:
+        for q in jogo.mundo.vizinhos(*p):
+            if q not in conhecidos or q in bloqueados or (permitidos is not None and q not in permitidos) or distancia(origem,q,jogo.mundo)>RAIO_BUSCA:
                 continue
             if not jogo.mundo.passavel_para(*q,u.dominio): continue
             novo=custo+jogo.mundo.custo_movimento(p,q,u.dominio)
@@ -70,7 +69,7 @@ def deslocar(jogo,jogador,u,alvo,pais):
 
 def fronteira(jogo,jogador,custos):
     def novidade(p):
-        return sum(jogo.mundo.dentro(p[0]+dx,p[1]+dy) and (p[0]+dx,p[1]+dy) not in jogador.explorado
+        return sum((q:=jogo.mundo.normalizar(p[0]+dx,p[1]+dy)) is not None and q not in jogador.explorado
                    for dx in range(-2,3) for dy in range(-2,3))
     candidatos=[(novidade(p)/(1+c*0.2),-c,p) for p,c in custos.items() if c>0 and novidade(p)>0]
     return max(candidatos)[-1] if candidatos else None
@@ -82,7 +81,7 @@ def local_fundacao(jogo,jogador,p):
     if jogo.cidade_dona_tile(*p) is not None or jogo.cidade_em(*p) is not None:
         return False
     if jogo.acampamento_em(*p): return False
-    return all(distancia(p,(c.x,c.y))>=DISTANCIA_CIDADES
+    return all(distancia(p,(c.x,c.y),jogo.mundo)>=DISTANCIA_CIDADES
                for c in jogo.cidades if c.dono_id==jogador.id or (c.x,c.y) in jogador.visivel)
 
 
@@ -90,8 +89,7 @@ def valor_local(jogo,jogador,p):
     base=jogo.mundo.rendimentos_base_tile(*p)
     valor=3*base.get('alimento',0)+3*base.get('producao',0)+base.get('ouro',0)
     if jogo.mundo.tile_adjacente_rio(*p): valor+=3
-    for dx,dy in VIZINHOS_8:
-        q=(p[0]+dx,p[1]+dy)
+    for q in jogo.mundo.vizinhos(*p):
         if q not in jogador.explorado or jogo.cidade_dona_tile(*q) is not None: continue
         if jogo.mundo.variante_em(*q): valor+=2
         if jogo.mundo.terreno(*q)=='Água Rasa': valor+=1
@@ -156,7 +154,7 @@ def agir_trabalhador(jogo,jogador,u,custos,pais):
     for nome,p in alvos_obras(jogo,jogador,'trabalho_naval' in UNIDADES.get(u.tipo,{}).get('tags',[])):
         posicoes=[p]
         if nome=='Mina' and jogo.mundo.terreno(*p)=='Montanha':
-            posicoes=[(p[0]+dx,p[1]+dy) for dx,dy in VIZINHOS_8]
+            posicoes=jogo.mundo.vizinhos(*p)
         for q in posicoes:
             if q in custos and custos[q]>0:
                 candidatos.append((valor_obra(jogo,nome,p)/(1+0.4*custos[q]),-custos[q],q))
@@ -167,8 +165,8 @@ def agir_trabalhador(jogo,jogador,u,custos,pais):
     # Não bloqueia o único espaço de saída da cidade quando o trabalho acabou.
     origem=(u.x,u.y)
     centros={(c.x,c.y) for c in jogador.cidades}
-    if centros and min(distancia(origem,p) for p in centros)<=1:
-        livres=[(c,p) for p,c in custos.items() if c>0 and min(distancia(p,q) for q in centros)>=2]
+    if centros and min(distancia(origem,p,jogo.mundo) for p in centros)<=1:
+        livres=[(c,p) for p,c in custos.items() if c>0 and min(distancia(p,q,jogo.mundo) for q in centros)>=2]
         if livres: deslocar(jogo,jogador,u,min(livres)[-1],pais)
     return 'sem obra disponível'
 
@@ -198,8 +196,8 @@ def agir_militar(jogo,jogador,u,custos,pais):
         for p,custo in custos.items():
             if custo<=0: continue
             for b in inimigos:
-                atual=distancia((u.x,u.y),(b.x,b.y))
-                nova=distancia(p,(b.x,b.y))
+                atual=distancia((u.x,u.y),(b.x,b.y),jogo.mundo)
+                nova=distancia(p,(b.x,b.y),jogo.mundo)
                 if nova<atual:
                     candidatos.append((max(0,nova-u.alcance),custo,nova,p))
         if candidatos:
@@ -210,16 +208,16 @@ def agir_militar(jogo,jogador,u,custos,pais):
     # Em paz (ou sem alvos), patrulha e reserva territorial.
     origem=(u.x,u.y)
     centros={(c.x,c.y) for c in jogador.cidades}
-    if centros and min(distancia(origem,p) for p in centros)<=1:
-        livres=[(c,p) for p,c in custos.items() if c>0 and min(distancia(p,q) for q in centros)>=2]
+    if centros and min(distancia(origem,p,jogo.mundo) for p in centros)<=1:
+        livres=[(c,p) for p,c in custos.items() if c>0 and min(distancia(p,q,jogo.mundo) for q in centros)>=2]
         if livres:
             deslocar(jogo,jogador,u,min(livres)[-1],pais)
             return 'liberando espaço de produção'
     if jogador.cidades:
-        cidade=min(jogador.cidades,key=lambda c:distancia(origem,(c.x,c.y)))
+        cidade=min(jogador.cidades,key=lambda c:distancia(origem,(c.x,c.y),jogo.mundo))
         centro=(cidade.x,cidade.y)
-        if distancia(origem,centro)>2:
-            candidatos=[(distancia(p,centro),c,p) for p,c in custos.items() if p not in centros]
+        if distancia(origem,centro,jogo.mundo)>2:
+            candidatos=[(distancia(p,centro,jogo.mundo),c,p) for p,c in custos.items() if p not in centros]
             if candidatos: deslocar(jogo,jogador,u,min(candidatos)[-1],pais)
             return 'retornando ao território'
     if not u.fortificada: u.fortificar()
@@ -235,7 +233,7 @@ def contagem_unidades(jogador):
 def ha_expansao(jogo,jogador,cidade):
     centro=(cidade.x,cidade.y)
     # Verificação barata; a rota real é calculada pelo colono.
-    return any(local_fundacao(jogo,jogador,(x,y))
+    return any((p:=jogo.mundo.normalizar(x,y)) is not None and local_fundacao(jogo,jogador,p)
                for x in range(centro[0]-RAIO_BUSCA,centro[0]+RAIO_BUSCA+1)
                for y in range(centro[1]-RAIO_BUSCA,centro[1]+RAIO_BUSCA+1))
 

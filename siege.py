@@ -23,7 +23,7 @@ def verificar(jogo,u,c):
         return False,'Requer unidade militar terrestre com movimento disponível.'
     if (c.x,c.y) not in atacante.visivel:
         return False,'Cidade fora da visão.'
-    if not 1<=combat.distancia(u,c)<=u.alcance:
+    if not 1<=combat.distancia(u,c,getattr(jogo,'mundo',None))<=u.alcance:
         return False,'Cidade fora do alcance.'
     if any(o.dono_id!=u.dono_id for o in jogo.unidades_em(c.x,c.y)):
         return False,'Derrote primeiro a guarnição da cidade.'
@@ -129,7 +129,7 @@ def atacar_cidade_ia(jogo,jogador,u):
     if (not jogador.guerras and jogador.tipo!='barbaro') or not combat.pode_atacar(u): return False
     candidatos=[]
     for c in jogo.cidades:
-        if c.dono_id==jogador.id or combat.distancia(u,c)>u.alcance: continue
+        if c.dono_id==jogador.id or combat.distancia(u,c,getattr(jogo,'mundo',None))>u.alcance: continue
         resultado,_=prever(jogo,u,c)
         if resultado is None: continue
         golpe,contra,captura=resultado

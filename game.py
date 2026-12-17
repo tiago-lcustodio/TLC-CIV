@@ -244,11 +244,11 @@ class Jogo:
 
     def _distancia_minima_entidades(self, x, y, minimo=6):
         for c in self.cidades:
-            if max(abs(c.x-x),abs(c.y-y)) < minimo: return False
+            if self.mundo.distancia(c,(x,y)) < minimo: return False
         for u in self.unidades:
-            if not u.esta_embarcada and max(abs(u.x-x),abs(u.y-y)) < minimo: return False
+            if not u.esta_embarcada and self.mundo.distancia(u,(x,y)) < minimo: return False
         for a in self.acampamentos_barbaros:
-            if max(abs(a.x-x),abs(a.y-y)) < minimo: return False
+            if self.mundo.distancia(a,(x,y)) < minimo: return False
         return True
 
     def _tile_aleatorio_livre(self, minimo=6, tentativas=500):
@@ -300,7 +300,7 @@ class Jogo:
             camp=AcampamentoBarbaro(pos[0],pos[1],barb.id,self.gerador_ids.novo('B'),
                                     turno_agressividade=turno_agressividade,max_guerreiros=max_guerreiros)
             self.acampamentos_barbaros.append(camp)
-            candidatos=[pos]+[(pos[0]+dx,pos[1]+dy) for dx,dy in VIZINHOS_8]
+            candidatos=[pos]+self.mundo.vizinhos(*pos)
             self.random.shuffle(candidatos)
             n=1 if max_guerreiros<=1 else self.random.randint(1,max_guerreiros)
             criados=0
@@ -400,11 +400,11 @@ class Jogo:
         candidatos = []
         for y in range(cidade.y-r, cidade.y+r+1):
             for x in range(cidade.x-r, cidade.x+r+1):
-                if self.mundo.dentro(x, y):
-                    distancia = max(abs(x-cidade.x), abs(y-cidade.y))
-                    candidatos.append((distancia, x, y))
-        candidatos.sort()
-        return candidatos
+                p=self.mundo.normalizar(x,y)
+                if p is not None:
+                    distancia=self.mundo.distancia(cidade,p)
+                    candidatos.append((distancia,*p))
+        return sorted(set(candidatos))
 
     def _inicializar_territorio_cidade(self, cidade):
         for _, x, y in self._candidatos_territorio(cidade):
@@ -527,8 +527,8 @@ class Jogo:
             j.ultimos_presentes={str(k):int(v) for k,v in jd.get('ultimos_presentes',{}).items()}
             j.guerras={str(k):int(v) for k,v in jd.get('guerras',{}).items()}
             j.treguas={str(k):int(v) for k,v in jd.get('treguas',{}).items()}
-            j.rotas_comerciais=trade.carregar_rotas(jd.get('rotas_comerciais',[]))
-            j.rotas_locais=trade.carregar_rotas(jd.get('rotas_locais',[]),local=True)
+            j.rotas_comerciais=trade.carregar_rotas(jd.get('rotas_comerciais',[]),mundo=self.mundo)
+            j.rotas_locais=trade.carregar_rotas(jd.get('rotas_locais',[]),local=True,mundo=self.mundo)
             self.jogadores.append(j)
             if j.tipo=='civilizacao' and not j.humano: self.controladores_ia[j.id]=ControladorIA(j.id)
             elif j.tipo=='barbaro': self.controladores_ia[j.id]=ControladorBarbaro(j.id); self.jogador_barbaro=j
@@ -669,7 +669,8 @@ class Jogo:
     def revelar_area(self, cx, cy, raio, destino):
         for y in range(cy-raio, cy+raio+1):
             for x in range(cx-raio, cx+raio+1):
-                if self.mundo.dentro(x, y): destino.add((x, y))
+                p=self.mundo.normalizar(x,y)
+                if p is not None:destino.add(p)
 
     def atualizar_visibilidade_jogador(self, jogador):
         jogador.visivel = set()
@@ -817,9 +818,8 @@ class Jogo:
             if atual in alvo:
                 return True
             x, y = atual
-            for dx, dy in VIZINHOS_8:
-                prox = (x + dx, y + dy)
-                if prox in vistos or prox in proibidos or not self.mundo.dentro(*prox) or not self.mundo.tem_estrada(*prox):
+            for prox in self.mundo.vizinhos(x,y):
+                if prox in vistos or prox in proibidos or not self.mundo.tem_estrada(*prox):
                     continue
                 vistos.add(prox); fila.append(prox)
         return False
@@ -970,8 +970,8 @@ class Jogo:
             if outro.id==cidade.dono_id or outro.tipo!='civilizacao': continue
             toca=False
             for x,y in cidade.tiles_territorio:
-                for dx,dy in VIZINHOS_8:
-                    dona=self.cidade_dona_tile(x+dx,y+dy,outro.id)
+                for nx,ny in self.mundo.vizinhos(x,y):
+                    dona=self.cidade_dona_tile(nx,ny,outro.id)
                     if dona is not None:
                         toca=True; break
                 if toca: break
@@ -1063,7 +1063,7 @@ class Jogo:
         if destino in bloqueados: return False
         if destino == origem:
             rota=[]
-        elif (max(abs(destino[0]-origem[0]),abs(destino[1]-origem[1])) == 1
+        elif (self.mundo.adjacentes(origem,destino)
               and self.mundo.dentro(*destino)
               and self.mundo.passavel_para(destino[0],destino[1],unidade.dominio)):
             # Movimento adjacente não precisa disparar Dijkstra pelo mapa inteiro.
@@ -1094,13 +1094,12 @@ class Jogo:
 
     def mover_unidade_aleatoria(self, unidade):
         candidatos = []
-        for dx, dy in VIZINHOS_8:
-            nx, ny = unidade.x+dx, unidade.y+dy
-            if self.mundo.dentro(nx,ny) and self.mundo.passavel_para(nx,ny,unidade.dominio): candidatos.append((nx,ny))
+        for nx,ny in self.mundo.vizinhos(unidade.x,unidade.y):
+            if self.mundo.passavel_para(nx,ny,unidade.dominio): candidatos.append((nx,ny))
         if candidatos: self.ordenar_movimento_unidade(unidade, self.random.choice(candidatos))
 
     def _adjacentes_passaveis(self, x, y, dominio):
-        return [(x+dx,y+dy) for dx,dy in VIZINHOS_8 if self.mundo.dentro(x+dx,y+dy) and self.mundo.passavel_para(x+dx,y+dy,dominio)]
+        return [p for p in self.mundo.vizinhos(x,y) if self.mundo.passavel_para(*p,dominio)]
 
     def tentar_embarcar(self, unidade, transportador):
         if unidade.movimento <= 0:
@@ -1120,7 +1119,7 @@ class Jogo:
         _, destino = min(melhores, key=lambda item: item[0])
         if destino != (unidade.x, unidade.y):
             self.ordenar_movimento_unidade(unidade, destino)
-        if (unidade.x, unidade.y) == destino and max(abs(unidade.x-transportador.x), abs(unidade.y-transportador.y)) == 1:
+        if (unidade.x, unidade.y) == destino and self.mundo.adjacentes(unidade,transportador):
             if transportador.embarcar(unidade):
                 self.selecionar_unidade(transportador)
                 self.atualizar_visibilidade_jogador(self.jogador_humano)
@@ -1211,7 +1210,7 @@ class Jogo:
         self.construir_melhoria('Estrada')
 
     def _tiles_adjacentes(self,c):
-        return [(c.x+dx,c.y+dy) for dx,dy in VIZINHOS_8 if self.mundo.dentro(c.x+dx,c.y+dy)]
+        return self.mundo.vizinhos(c.x,c.y)
 
     def cidade_tem_agua_rasa_adjacente(self,c):
         return any(self.mundo.passavel_mar_raso(x,y) for x,y in self._tiles_adjacentes(c))
@@ -1599,18 +1598,24 @@ class Jogo:
                 continue
             sx, sy = self.tile_para_tela(x, y)
             centro = (sx + TAMANHO_TILE // 2, sy + TAMANHO_TILE // 2)
-            for dx, dy in VIZINHOS_8:
-                viz = (x + dx, y + dy)
-                if viz not in j.explorado or viz not in self.mundo.estradas or not self.mundo.dentro(*viz):
+            for viz in self.mundo.vizinhos(x,y):
+                if viz not in j.explorado or viz not in self.mundo.estradas:
                     continue
                 aresta = tuple(sorted(((x, y), viz)))
                 if aresta in desenhadas:
                     continue
                 desenhadas.add(aresta)
-                vsx, vsy = self.tile_para_tela(*viz)
-                destino = (vsx + TAMANHO_TILE // 2, vsy + TAMANHO_TILE // 2)
                 vis = (x, y) in j.visivel or viz in j.visivel
                 cor = cor_estrada if vis else tuple(int(v * .45) for v in cor_estrada)
+                if abs(viz[0]-x)>1:
+                    borda=0 if x==0 else self.mundo.largura*TAMANHO_TILE
+                    destino=(borda-self.offset_x,centro[1])
+                    outro_x=0 if viz[0]==0 else self.mundo.largura*TAMANHO_TILE
+                    outro=(outro_x-self.offset_x,centro[1])
+                    pygame.draw.line(self.tela,cor,centro,destino,3)
+                    pygame.draw.line(self.tela,cor,outro,(outro[0]+(TAMANHO_TILE//2 if viz[0]==0 else -TAMANHO_TILE//2),outro[1]),3)
+                    continue
+                vsx, vsy = self.tile_para_tela(*viz); destino=(vsx+TAMANHO_TILE//2,vsy+TAMANHO_TILE//2)
                 pygame.draw.line(self.tela, cor, centro, destino, 3)
                 # Ponte automática quando uma estrada cruza exatamente uma borda com rio.
                 if self.mundo.tem_rio_entre((x, y), viz):
@@ -2382,7 +2387,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.0 — Alpha',['Partida completa através de cinco eras, agora com abertura ilustrada, jogo simples ou personalizado, música e efeitos sonoros procedurais.','IA por decisões, conselheiros, minimapa, diplomacia, guerra, comércio, religião, cultura, save/load e encerramento ilustrado.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.1 — Alpha',['Partida completa através de cinco eras, agora em um mundo cilíndrico: leste e oeste se conectam, enquanto os polos permanecem limitados.','IA por decisões, conselheiros, minimapa, diplomacia, guerra, comércio, religião, cultura, áudio procedural, save/load e encerramento ilustrado.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

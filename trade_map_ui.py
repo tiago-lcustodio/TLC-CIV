@@ -14,16 +14,22 @@ def desenhar(jogo,tamanho):
         if situacao=='suspensa': cor=(164,151,143)
         def centro(p):
             x,y=jogo.tile_para_tela(*p); return (x+tamanho//2,y+tamanho//2)
+        def trechos(a,b):
+            pa,pb=centro(a),centro(b)
+            if abs(a[0]-b[0])<=1:return [(pa,pb)]
+            largura=jogo.mundo.largura*tamanho
+            if a[0]==0: pb=(pb[0]-largura,pb[1]); return [(pa,pb),((pa[0]+largura,pa[1]),centro(b))]
+            pb=(pb[0]+largura,pb[1]); return [(pa,pb),((pa[0]-largura,pa[1]),centro(b))]
         for a,b in zip(pts,pts[1:]):
             if a not in j.explorado or b not in j.explorado: continue
             # Incoming routes expose only parts visible to the recipient.
             if dono is not j and (a not in j.visivel or b not in j.visivel): continue
-            x,y=centro(a); xx,yy=centro(b)
-            for ini,fim in ((.12,.38),(.62,.88)):
-                p=(round(x+(xx-x)*ini),round(y+(yy-y)*ini))
-                q=(round(x+(xx-x)*fim),round(y+(yy-y)*fim))
-                pygame.draw.line(jogo.tela,(45,43,34),p,q,4)
-                pygame.draw.line(jogo.tela,cor,p,q,2)
+            for (x,y),(xx,yy) in trechos(a,b):
+                for ini,fim in ((.12,.38),(.62,.88)):
+                    p=(round(x+(xx-x)*ini),round(y+(yy-y)*ini))
+                    q=(round(x+(xx-x)*fim),round(y+(yy-y)*fim))
+                    pygame.draw.line(jogo.tela,(45,43,34),p,q,4)
+                    pygame.draw.line(jogo.tela,cor,p,q,2)
         if r.get('tipo')=='caravana' and r.get('passo',0)<len(pts)-1:
             p=pts[r['passo']]
             if p not in j.visivel: continue

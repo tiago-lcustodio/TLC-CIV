@@ -12,8 +12,12 @@ BONUS_EDIFICIOS={'Monumento':2,'Templo':1,'Biblioteca':1,'Praça Pública':1,'Ar
                  'Teatro':3,'Tipografia':3,'Observatório':1,'Ópera':5,'Centro de Mídia':6}
 
 
-def distancia(c,p):
-    return max(abs(c.x-p[0]),abs(c.y-p[1]))
+def distancia(c,p,mundo=None):
+    return mundo.distancia(c,p) if hasattr(mundo,'distancia') else max(abs(c.x-p[0]),abs(c.y-p[1]))
+
+
+def _vizinhos(mundo,x,y):
+    return mundo.vizinhos(x,y) if hasattr(mundo,'vizinhos') else [(x+dx,y+dy) for dx,dy in VIZINHOS_8]
 
 
 def componentes(jogo,c):
@@ -39,12 +43,12 @@ def forca(jogo,c):
 
 
 def influencia(jogo,c,p):
-    d=distancia(c,p); f=forca(jogo,c)
+    d=distancia(c,p,getattr(jogo,'mundo',None)); f=forca(jogo,c)
     return max(0,f+6-2*d) if f and d<=RAIO_INFLUENCIA else 0
 
 
-def custo(c,p):
-    return 8+2*distancia(c,p)
+def custo(c,p,mundo=None):
+    return 8+2*distancia(c,p,mundo)
 
 
 def ocupacoes(jogo):
@@ -59,13 +63,13 @@ def candidatos(jogo,c,ocupados=None,unidades=None,acampamentos=None):
         for u in getattr(jogo,'unidades',[]):
             if not u.esta_embarcada: unidades[u.x,u.y].add(u.dono_id)
     if acampamentos is None: acampamentos={(a.x,a.y) for a in getattr(jogo,'acampamentos_barbaros',[]) if a.ativo}
-    periferia={(x+dx,y+dy) for x,y in c.tiles_territorio for dx,dy in VIZINHOS_8}
+    periferia={p for x,y in c.tiles_territorio for p in _vizinhos(jogo.mundo,x,y)}
     centros={(b.x,b.y) for b in jogo.cidades}
     return sorted((p for p in periferia if p not in ocupados and p not in centros and p not in acampamentos
-                   and jogo.mundo.dentro(*p) and distancia(c,p)<=RAIO_MAX
+                   and jogo.mundo.dentro(*p) and distancia(c,p,jogo.mundo)<=RAIO_MAX
                    and jogo.mundo.terreno(*p)!='Água Profunda'
                    and not (unidades.get(p,set())-{c.dono_id})),
-                  key=lambda p:(distancia(c,p),abs(p[0]-c.x)+abs(p[1]-c.y),p))
+                  key=lambda p:(distancia(c,p,jogo.mundo),p))
 
 
 def proximo(jogo,c):
@@ -110,7 +114,7 @@ def processar(jogo):
     opcoes={}
     for c in cidades:
         if not taxa(jogo,c) or c.cultura_reserva<10: continue
-        opcoes[c]=[p for p in candidatos(jogo,c,ocupados,unidades,acampamentos) if c.cultura_reserva>=custo(c,p)]
+        opcoes[c]=[p for p in candidatos(jogo,c,ocupados,unidades,acampamentos) if c.cultura_reserva>=custo(c,p,jogo.mundo)]
     ganhos=[]
     indisponiveis=set()
     # Cada cidade conquista no máximo um tile; perdedores tentam alternativas.
@@ -132,9 +136,9 @@ def processar(jogo):
             ganhos.append((c,p))
             opcoes.pop(c)
     for c,p in ganhos:
-        c.cultura_reserva-=custo(c,p)
+        c.cultura_reserva-=custo(c,p,jogo.mundo)
         c.tiles_territorio.add(p)
-        c.raio_territorio=max(c.raio_territorio,distancia(c,p))
+        c.raio_territorio=max(c.raio_territorio,distancia(c,p,jogo.mundo))
         jogo.eventos.emitir(ON_BORDER_EXPANDED,jogo.turno,cidade_id=c.id,raio=c.raio_territorio,novos_tiles=1,tile=p,causa='cultura')
         if jogadores[c.dono_id].humano:
             jogo.adicionar_notificacao(f'{c.nome}: cultura ampliou a fronteira em {p}.','cidade')

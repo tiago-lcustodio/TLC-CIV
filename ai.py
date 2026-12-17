@@ -99,11 +99,10 @@ class ControladorBarbaro:
         if acampamento is None or jogo.random.random() < 0.45:
             return
         candidatos=[]
-        for dx,dy in VIZINHOS_8:
-            p=(unidade.x+dx, unidade.y+dy)
-            if not jogo.mundo.dentro(*p) or not jogo.mundo.passavel_para(*p, unidade.dominio):
+        for p in jogo.mundo.vizinhos(unidade.x,unidade.y):
+            if not jogo.mundo.passavel_para(*p, unidade.dominio):
                 continue
-            if max(abs(p[0]-acampamento.x), abs(p[1]-acampamento.y)) > 2:
+            if jogo.mundo.distancia(p,acampamento) > 2:
                 continue
             ocupante=jogo.unidade_em(*p)
             if ocupante is not None and ocupante is not unidade:
@@ -118,9 +117,8 @@ class ControladorBarbaro:
 
     def _mover_em_direcao(self, jogo, unidade, alvo):
         candidatos = []
-        for dx, dy in VIZINHOS_8:
-            p = (unidade.x + dx, unidade.y + dy)
-            if not jogo.mundo.dentro(*p) or not jogo.mundo.passavel_para(*p, unidade.dominio):
+        for p in jogo.mundo.vizinhos(unidade.x,unidade.y):
+            if not jogo.mundo.passavel_para(*p, unidade.dominio):
                 continue
             ocupante = jogo.unidade_em(*p)
             if ocupante is not None and ocupante is not unidade:
@@ -128,7 +126,7 @@ class ControladorBarbaro:
             # Aproximação não invade o centro urbano ou o tile do alvo.
             if p == alvo or jogo.cidade_em(*p) is not None:
                 continue
-            nova_dist = abs(alvo[0] - p[0]) + abs(alvo[1] - p[1])
+            nova_dist = jogo.mundo.distancia(alvo,p)
             custo = jogo.mundo.custo_movimento((unidade.x, unidade.y), p, unidade.dominio)
             candidatos.append((nova_dist, custo, jogo.random.random(), p))
 
@@ -165,7 +163,7 @@ class ControladorBarbaro:
                 yield f'unidade {indice}/{total}: ataque urbano'
                 continue
             if alvos:
-                alvo=min(alvos,key=lambda p:(abs(p[0]-unidade.x)+abs(p[1]-unidade.y),p))
+                alvo=min(alvos,key=lambda p:(jogo.mundo.distancia(p,unidade),p))
                 self._mover_em_direcao(jogo,unidade,alvo)
                 yield f'unidade {indice}/{total}: agressiva'
             else:

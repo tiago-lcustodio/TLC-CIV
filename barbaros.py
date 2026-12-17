@@ -35,7 +35,7 @@ def tentar_ressurgimento(jogo):
         for x in range(jogo.mundo.largura):
             p=(x,y)
             if p in ocupados or p in territorios or p in visiveis or not jogo.mundo.passavel(x,y): continue
-            if any(max(abs(x-c.x),abs(y-c.y))<5 for c in jogo.cidades): continue
+            if any(jogo.mundo.distancia(p,c)<5 for c in jogo.cidades): continue
             candidatos.append(p)
     if not candidatos: return None
     from entities import AcampamentoBarbaro, Unidade

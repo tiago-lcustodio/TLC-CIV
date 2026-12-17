@@ -95,16 +95,14 @@ class Mundo:
                 (agua if self.tiles[y][x]=='Água' else terra).append((x,y))
         fila=deque(); dist={}
         for x,y in terra:
-            for dx,dy in VIZINHOS_8:
-                nx,ny=x+dx,y+dy
-                if self.dentro(nx,ny) and self.tiles[ny][nx]=='Água' and (nx,ny) not in dist:
+            for nx,ny in self.vizinhos(x,y):
+                if self.tiles[ny][nx]=='Água' and (nx,ny) not in dist:
                     dist[(nx,ny)]=1; fila.append((nx,ny))
         while fila:
             x,y=fila.popleft(); d=dist[(x,y)]
             if d>=2: continue
-            for dx,dy in VIZINHOS_8:
-                nx,ny=x+dx,y+dy
-                if self.dentro(nx,ny) and self.tiles[ny][nx]=='Água' and (nx,ny) not in dist:
+            for nx,ny in self.vizinhos(x,y):
+                if self.tiles[ny][nx]=='Água' and (nx,ny) not in dist:
                     dist[(nx,ny)]=d+1; fila.append((nx,ny))
         for x,y in agua: self.tiles[y][x]='Água Rasa' if dist.get((x,y),99)<=2 else 'Água Profunda'
 
@@ -122,6 +120,17 @@ class Mundo:
         return variantes
 
     def dentro(self,x,y): return 0<=x<self.largura and 0<=y<self.altura
+    def normalizar(self,x,y):
+        """Coordenada canônica do cilindro; norte e sul continuam limitados."""
+        return (x%self.largura,y) if 0<=y<self.altura else None
+    def vizinhos(self,x,y,diagonais=True):
+        deslocamentos=VIZINHOS_8 if diagonais else VIZINHOS_4
+        return [p for dx,dy in deslocamentos if (p:=self.normalizar(x+dx,y+dy)) is not None]
+    def distancia(self,a,b):
+        ax,ay=(a.x,a.y) if hasattr(a,'x') else a; bx,by=(b.x,b.y) if hasattr(b,'x') else b
+        dx=abs(ax-bx); dx=min(dx,self.largura-dx)
+        return max(dx,abs(ay-by))
+    def adjacentes(self,a,b): return self.distancia(a,b)==1
     def terreno(self,x,y): return self.tiles[y][x] if self.dentro(x,y) else None
     def variante_em(self,x,y): return self.variantes.get((x,y))
     def melhoria_em(self,x,y): return self.melhorias.get((x,y))
@@ -616,9 +625,8 @@ class Mundo:
         fila=deque([(cx,cy)]); vistos={(cx,cy)}
         while fila:
             x,y=fila.popleft()
-            for dx,dy in VIZINHOS_8:
-                nx,ny=x+dx,y+dy
-                if not self.dentro(nx,ny) or (nx,ny) in vistos: continue
+            for nx,ny in self.vizinhos(x,y):
+                if (nx,ny) in vistos: continue
                 if self.passavel(nx,ny): return nx,ny
                 vistos.add((nx,ny)); fila.append((nx,ny))
         self.tiles[cy][cx]='Grama'; return cx,cy
@@ -639,9 +647,8 @@ class Mundo:
             if atual==destino: break
             if atual_custo>custo.get(atual,1e18): continue
             x,y=atual
-            for dx,dy in VIZINHOS_8:
-                prox=(x+dx,y+dy)
-                if prox in bloqueados or not self.dentro(*prox) or not self.passavel_para(*prox,dominio): continue
+            for prox in self.vizinhos(x,y):
+                if prox in bloqueados or not self.passavel_para(*prox,dominio): continue
                 novo=atual_custo+self.custo_movimento(atual,prox,dominio)
                 if novo < custo.get(prox,1e18)-1e-9:
                     custo[prox]=novo; anteriores[prox]=atual; heapq.heappush(fila,(novo,prox))

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.50.1 Alpha — mundo cilíndrico
+
+- As bordas leste e oeste do mapa agora se conectam; norte e sul permanecem limitados.
+- Movimento, busca de caminhos, visão, alcance de combate e cerco usam a distância horizontal mais curta.
+- IA, bárbaros, fundação de cidades, trabalhadores, territórios e recursos reconhecem corretamente a emenda do mundo.
+- Comércio, religião e cultura podem atravessar a emenda; rotas e fluxos são desenhados junto às duas bordas, sem uma linha artificial cruzando todo o mapa.
+- Contornos territoriais e estradas respeitam vizinhos do lado oposto, e o minimapa conserva a representação por jogador explorado.
+- Formato de save 4 preservado; somente o metadado do jogo avança para 0.50.1.
+
 ## 0.50.0 Alpha — apresentação e identidade sonora
 
 - Novo menu principal ilustrado com paisagem vetorial, retrato de líder e três entradas inequívocas: Jogo simples, Jogo personalizado e Carregar partida.

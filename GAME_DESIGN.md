@@ -208,3 +208,9 @@ Na criação da partida, o jogador escolhe se as dicas automáticas ficam ligada
 A abertura separa Jogo simples, Jogo personalizado e Carregar partida. O modo simples aplica a configuração equilibrada padrão — mapa 36 × 36, três rivais, dificuldade Padrão e limite de 100 turnos — sem criar regras exclusivas. O personalizado usa o mesmo motor e expõe todas as escolhas existentes.
 
 Paisagem, retrato e emblemas finais são vetoriais e procedurais. Música e efeitos também são sintetizados em tempo de execução com ondas, acordes e envelopes próprios; não há samples, músicas ou imagens externas novas. O áudio é apenas apresentação: não comunica informação secreta nem altera o tempo ou o resultado das ações. Indisponibilidade do mixer degrada silenciosamente para jogo sem som.
+
+### Mundo cilíndrico v0.50.1
+
+O mapa é limitado ao norte e ao sul, mas conecta as bordas leste e oeste. Coordenadas horizontais que atravessam a borda são normalizadas para a coluna oposta; distâncias usam o menor percurso horizontal. A regra vale para movimento e busca de caminhos, visão, combate e cerco, ocupação territorial, posicionamento da IA e dos bárbaros, comércio, influência cultural e difusão religiosa.
+
+Estradas, rotas e fluxos que cruzam a emenda são desenhados como segmentos curtos nas duas bordas, nunca como uma diagonal sobre todo o mapa. O minimapa continua representando o mundo como uma faixa retangular e respeita a exploração individual. Não existe passagem norte–sul nem conexão entre os polos. O formato de save permanece 4 porque todas as posições armazenadas continuam canônicas dentro da largura do mapa.

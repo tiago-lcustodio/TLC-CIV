@@ -15,8 +15,22 @@ OURO_ORIGEM=3
 OURO_DESTINO=1
 OURO_LOCAL=1
 
-def distancia(a,b):
-    return max(abs(a.x-b.x),abs(a.y-b.y))
+def distancia(a,b,mundo=None):
+    if hasattr(mundo,'distancia'): return mundo.distancia(a,b)
+    ax,ay=(a.x,a.y) if hasattr(a,'x') else a
+    bx,by=(b.x,b.y) if hasattr(b,'x') else b
+    return max(abs(ax-bx),abs(ay-by))
+
+def _vizinhos(mundo,x,y):
+    return mundo.vizinhos(x,y) if hasattr(mundo,'vizinhos') else [(x+dx,y+dy) for dx,dy in VIZINHOS_8 if mundo.dentro(x+dx,y+dy)]
+
+def _adjacentes(mundo,a,b):
+    return mundo.adjacentes(a,b) if hasattr(mundo,'adjacentes') else max(abs(a[0]-b[0]),abs(a[1]-b[1]))==1
+
+def _manhattan(mundo,a,b):
+    dx=abs(a[0]-b[0])
+    if hasattr(mundo,'largura'): dx=min(dx,mundo.largura-dx)
+    return dx+abs(a[1]-b[1])
 
 def _ocupada(c,jogo):
     return c.em_revolta or c.ocupada(jogo.turno)
@@ -51,9 +65,8 @@ def caminho(jogo,j,a,b,limite,local=False,impedidos=None):
             return list(reversed(rota))
         if d>=limite: continue
         # Prefere passos diretamente voltados ao destino em empates.
-        viz=[(p[0]+dx,p[1]+dy) for dx,dy in VIZINHOS_8]
-        viz.sort(key=lambda q:(max(abs(q[0]-destino[0]),abs(q[1]-destino[1])),
-                               abs(q[0]-destino[0])+abs(q[1]-destino[1]),q))
+        viz=_vizinhos(jogo.mundo,*p)
+        viz.sort(key=lambda q:(distancia(q,destino,jogo.mundo),_manhattan(jogo.mundo,q,destino),q))
         for q in viz:
             if q in pais or q in bloqueados or q not in j.explorado or not jogo.mundo.passavel(*q): continue
             pais[q]=p; fila.append((q,d+1))
@@ -67,7 +80,7 @@ def _caminho_valido(jogo,j,rota,a,b,local=False,impedidos=None):
     if len(pts)<2 or pts[0]!=(a.x,a.y) or pts[-1]!=(b.x,b.y): return False
     if impedidos is None: impedidos=bloqueios(jogo,j,local)
     return all(p not in impedidos and p in j.explorado and jogo.mundo.passavel(*p) for p in pts) and all(
-        max(abs(x[0]-y[0]),abs(x[1]-y[1]))==1 for x,y in zip(pts,pts[1:]))
+        _adjacentes(jogo.mundo,x,y) for x,y in zip(pts,pts[1:]))
 
 def estado(jogo,j,rota,cache=None):
     """Estado compartilhado por painel, economia, auditoria e pontuação."""
@@ -120,7 +133,7 @@ def sincronizar_locais(jogo,jogadores=None):
         opcoes=[]
         for i,a in enumerate(cidades):
             for b in cidades[i+1:]:
-                if distancia(a,b)>ALCANCE_LOCAL or _par(a.id,b.id) in pagos: continue
+                if distancia(a,b,jogo.mundo)>ALCANCE_LOCAL or _par(a.id,b.id) in pagos: continue
                 pts=caminho(jogo,j,a,b,LIMITE_LOCAL,True,impedidos)
                 if pts: opcoes.append((len(pts),a.id,b.id,pts,a,b))
         pais={c.id:c.id for c in cidades}
@@ -151,8 +164,8 @@ def verificar(jogo,j,a,b):
     if outro is None or (outro is not j and not diplomacy.fronteiras_abertas(j,outro)):
         return False,'Requer acordo bilateral de fronteiras abertas.'
     if _ocupada(a,jogo) or _ocupada(b,jogo): return False,'Cidade em revolta ou ocupação.'
-    if distancia(a,b)>ALCANCE_ROTA: return False,'Destino além de 12 quadrados.'
-    if outro is j and distancia(a,b)<=ALCANCE_LOCAL and caminho(jogo,j,a,b,LIMITE_LOCAL,True):
+    if distancia(a,b,jogo.mundo)>ALCANCE_ROTA: return False,'Destino além de 12 quadrados.'
+    if outro is j and distancia(a,b,jogo.mundo)<=ALCANCE_LOCAL and caminho(jogo,j,a,b,LIMITE_LOCAL,True):
         return False,'Cidades próximas usam comércio local automático.'
     if any(r['origem']==a.id and estado(jogo,j,r)[0]!='encerrada' for r in j.rotas_comerciais):
         return False,'O Mercado desta cidade já possui uma caravana.'
@@ -250,7 +263,7 @@ def candidatos(jogo,j):
     for a in j.cidades:
         if 'Mercado' not in a.construcoes: continue
         for b in jogo.cidades:
-            if a is b or (b.x,b.y) not in j.explorado or distancia(a,b)>ALCANCE_ROTA: continue
+            if a is b or (b.x,b.y) not in j.explorado or distancia(a,b,jogo.mundo)>ALCANCE_ROTA: continue
             if b.dono_id!=j.id and not diplomacy.conhecidos(j,jogo.jogador_por_id(b.dono_id)): continue
             yield a,b
 
@@ -260,7 +273,7 @@ def processar_cpu(jogo,jogadores=None,automatizado=False):
         for a,b in candidatos(jogo,j):
             if criar(jogo,j,a,b)[0]: break
 
-def carregar_rotas(raw,local=False):
+def carregar_rotas(raw,local=False,mundo=None):
     """Sanitiza campos novos; registros legados retêm renda e prazo."""
     saida=[]
     if not isinstance(raw,list): return saida
@@ -273,7 +286,8 @@ def carregar_rotas(raw,local=False):
             pts=r.get('caminho')
             if not isinstance(pts,list) or not 2<=len(pts)<=LIMITE_CAMINHO+1 or not all(isinstance(p,(list,tuple)) and len(p)==2 and all(type(n) is int for n in p) for p in pts): continue
             pontos=[tuple(p) for p in pts]
-            if len(set(pontos))!=len(pontos) or any(max(abs(a[0]-b[0]),abs(a[1]-b[1]))!=1 for a,b in zip(pontos,pontos[1:])): continue
+            adjacentes=(lambda a,b:_adjacentes(mundo,a,b)) if mundo else (lambda a,b:max(abs(a[0]-b[0]),abs(a[1]-b[1]))==1)
+            if len(set(pontos))!=len(pontos) or any(not adjacentes(a,b) for a,b in zip(pontos,pontos[1:])): continue
             if local and len(pontos)>LIMITE_LOCAL+1: continue
             if tipo=='caravana' and (type(r.get('passo')) is not int or not 0<=r['passo']<len(pts)): continue
         saida.append(dict(r))

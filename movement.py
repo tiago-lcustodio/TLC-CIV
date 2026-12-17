@@ -4,6 +4,10 @@ import diplomacy
 EPS=1e-9
 
 
+def _adjacentes(mundo,a,b):
+    return mundo.adjacentes(a,b) if hasattr(mundo,'adjacentes') else max(abs(a[0]-b[0]),abs(a[1]-b[1]))==1
+
+
 def disponivel(u):
     return (u.vida>0 and not u.esta_embarcada and not u.fortificada
             and not u.aguardando and not getattr(u,"automatizada",False) and not u.rota and u.movimento>EPS)
@@ -44,7 +48,7 @@ def ordenar(jogo,u,destino,fortificar=False):
     bloqueados=bloqueios(jogo,u)
     if destino in bloqueados or not jogo.mundo.dentro(*destino) or not jogo.mundo.passavel_para(*destino,u.dominio):
         return False,'Destino bloqueado ou incompatível.'
-    if max(abs(destino[0]-u.x),abs(destino[1]-u.y))==1:
+    if _adjacentes(jogo.mundo,origem,destino):
         rota=[destino]
     else:
         rota=jogo.mundo.caminho(origem,destino,u.dominio,bloqueados=bloqueados)
@@ -64,7 +68,7 @@ def avancar(jogo,u):
         return 'Rota interrompida: unidade indisponível.'
     while u.rota:
         p=u.rota[0]; origem=(u.x,u.y)
-        if (max(abs(p[0]-u.x),abs(p[1]-u.y))!=1
+        if (not _adjacentes(jogo.mundo,(u.x,u.y),p)
                 or not jogo.mundo.dentro(*p)
                 or not jogo.mundo.passavel_para(*p,u.dominio)
                 or p in bloqueios(jogo,u)):
@@ -96,7 +100,7 @@ def carregar_rota(mundo,u,raw,fortificar=False):
     for p in raw:
         if not isinstance(p,(list,tuple)) or len(p)!=2 or any(type(n) is not int for n in p): return
         p=tuple(p)
-        if max(abs(p[0]-origem[0]),abs(p[1]-origem[1]))!=1 or not mundo.dentro(*p) or not mundo.passavel_para(*p,u.dominio): return
+        if not _adjacentes(mundo,origem,p) or not mundo.dentro(*p) or not mundo.passavel_para(*p,u.dominio): return
         rota.append(p); origem=p
     if rota:
         u.definir_rota(rota)
