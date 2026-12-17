@@ -64,6 +64,7 @@ import panel_ui
 import map_ui
 import advisors
 import advisors_ui
+import audio
 import leaders
 import agendas
 import leader_art
@@ -608,7 +609,7 @@ class Jogo:
         elif self.jogador_humano.cidades:
             self.centralizar_camera(self.jogador_humano.cidades[0].x,self.jogador_humano.cidades[0].y)
         if self.resultado_partida:
-            self.modal='resultado'; victory_ui.abrir(self)
+            self.modal='resultado'; victory_ui.abrir(self); audio.efeito('vitoria' if self.resultado_partida.get('vitoria') else 'derrota')
         else: self.selecionar_proxima_unidade(preservar_mensagem=True)
         self._ativ_cache_ate=0
 
@@ -624,7 +625,8 @@ class Jogo:
         self.rect_novo = pygame.Rect(10, ALTURA_BARRA_MENU, 155, 30)
         self.rect_salvar = pygame.Rect(10, ALTURA_BARRA_MENU + 30, 155, 30)
         self.rect_carregar = pygame.Rect(10, ALTURA_BARRA_MENU + 60, 155, 30)
-        self.rect_sair = pygame.Rect(10, ALTURA_BARRA_MENU + 90, 155, 30)
+        self.rect_som = pygame.Rect(10, ALTURA_BARRA_MENU + 90, 155, 30)
+        self.rect_sair = pygame.Rect(10, ALTURA_BARRA_MENU + 120, 155, 30)
         self.rect_sobre = pygame.Rect(88, ALTURA_BARRA_MENU, 135, 30)
         y = ALTURA_BARRA_MENU + ALTURA_BARRA_STATUS + 5
         botoes=(('proximo_turno',112),('status_geral',94),('politica',72),('tecnologia',88),
@@ -1184,7 +1186,7 @@ class Jogo:
         nome=self.campo_nome.strip(); u=self.unidade_selecionada
         if not nome or not self.pode_fundar_unidade(self.jogador_humano,u): return
         c=Cidade(nome,u.x,u.y,u.dono_id); self._adicionar_cidade(c); self._remover_unidade(u)
-        self.modal=None; self.atualizar_visibilidade_todos(); self.verificar_primeiros_contatos(); self.mensagem=f'Cidade {nome} fundada.'
+        self.modal=None; self.atualizar_visibilidade_todos(); self.verificar_primeiros_contatos(); self.mensagem=f'Cidade {nome} fundada.'; audio.efeito('cidade')
         trade.sincronizar_locais(self,[self.jogador_humano])
         if len(self.jogador_humano.cidades)==1:
             self.mensagem+=' Escolha uma pesquisa e uma produção no painel Atividades.'
@@ -1367,6 +1369,7 @@ class Jogo:
             return
         if self.modal is not None:
             return
+        audio.efeito('turno')
         self.processando_turno=True
         self.menu_aberto=None
         self.status_processamento_turno='Encerrando seu turno...'
@@ -1396,6 +1399,7 @@ class Jogo:
         if self.resultado_partida:
             self.modal='resultado'; victory_ui.abrir(self)
             self.mensagem='Partida encerrada.'
+            audio.efeito('vitoria' if self.resultado_partida.get('vitoria') else 'derrota')
             return
         self.selecionar_proxima_unidade(preservar_mensagem=True)
         if self.modal is None:
@@ -1540,7 +1544,7 @@ class Jogo:
         unit_ui.desenhar(self)
 
         if self.menu_aberto=='Jogo' and not self.processando_turno:
-            pygame.draw.rect(self.tela,(49,53,60),(10,ALTURA_BARRA_MENU,155,120)); self._item_menu(self.rect_novo,'Novo'); self._item_menu(self.rect_salvar,'Salvar'); self._item_menu(self.rect_carregar,'Carregar'); self._item_menu(self.rect_sair,'Sair')
+            pygame.draw.rect(self.tela,(49,53,60),(10,ALTURA_BARRA_MENU,155,150)); self._item_menu(self.rect_novo,'Novo'); self._item_menu(self.rect_salvar,'Salvar'); self._item_menu(self.rect_carregar,'Carregar'); self._item_menu(self.rect_som,'Som: '+('ligado' if audio.SISTEMA.ativo else 'desligado')); self._item_menu(self.rect_sair,'Sair')
         elif self.menu_aberto=='Ajuda':
             pygame.draw.rect(self.tela,(49,53,60),self.rect_sobre); self._item_menu(self.rect_sobre,'Sobre')
 
@@ -2082,11 +2086,13 @@ class Jogo:
         if estrangeiras:
             hostis=[u for u in estrangeiras if combat.hostis(self,sel.dono_id,u.dono_id)]
             alvo=min(hostis,key=lambda u:(u.vida,str(u.id))) if hostis else estrangeiras[-1]
-            _,self.mensagem=combat.executar(self,sel,alvo)
+            ok,self.mensagem=combat.executar(self,sel,alvo)
+            if ok:audio.efeito('combate')
             return
         camp=self.acampamento_em(x,y)
         if camp is not None:
-            _,self.mensagem=combat.limpar_acampamento(self,sel,camp)
+            ok,self.mensagem=combat.limpar_acampamento(self,sel,camp)
+            if ok:audio.efeito('combate')
             return
 
         # Embarque: unidade terrestre selecionada + botão direito sobre transporte amigo.
@@ -2302,6 +2308,7 @@ class Jogo:
                         if self.rect_novo.collidepoint(pos): return 'novo'
                         if self.rect_salvar.collidepoint(pos): self.salvar_partida(); self.menu_aberto=None; continue
                         if self.rect_carregar.collidepoint(pos): self.carregar_partida(); self.menu_aberto=None; continue
+                        if self.rect_som.collidepoint(pos): audio.SISTEMA.alternar(); self.menu_aberto=None; continue
                         if self.rect_sair.collidepoint(pos): return 'sair'
                         self.menu_aberto=None; continue
                     if self.menu_aberto=='Ajuda' and e.button==1:
@@ -2375,7 +2382,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.49.0',['Versão de integração final: suíte gráfica completa, auditoria por turno, checkpoints de save/load e campanhas automatizadas.','Cinco eras completas, IA por decisões, conselheiros, minimapa, diplomacia, guerra, comércio, religião e cultura.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.0 — Alpha',['Partida completa através de cinco eras, agora com abertura ilustrada, jogo simples ou personalizado, música e efeitos sonoros procedurais.','IA por decisões, conselheiros, minimapa, diplomacia, guerra, comércio, religião, cultura, save/load e encerramento ilustrado.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

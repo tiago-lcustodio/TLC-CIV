@@ -4,6 +4,27 @@ import victory
 import activities_ui
 
 
+def _emblema(jogo,centro,vitoria):
+    """Figura final vetorial: louros e sol na vitória; estandarte partido na derrota."""
+    x,y=centro
+    if vitoria:
+        pygame.draw.circle(jogo.tela,(91,66,34),(x,y),35)
+        pygame.draw.circle(jogo.tela,(224,181,75),(x,y),29,4)
+        for lado in (-1,1):
+            pontos=[]
+            for i in range(6):
+                px=x+lado*(42+i*4); py=y+28-i*11; pontos.append((px,py))
+                pygame.draw.ellipse(jogo.tela,(91,145,79),(px-8 if lado<0 else px,py-6,12,7))
+            if len(pontos)>1:pygame.draw.lines(jogo.tela,(159,184,91),False,pontos,3)
+        pygame.draw.polygon(jogo.tela,(241,207,103),[(x-20,y+7),(x-25,y-8),(x-10,y),(x,y-16),(x+10,y),(x+25,y-8),(x+20,y+7)])
+    else:
+        pygame.draw.circle(jogo.tela,(69,55,57),(x,y),37)
+        pygame.draw.line(jogo.tela,(184,177,160),(x-18,y-34),(x+5,y+35),5)
+        pygame.draw.polygon(jogo.tela,(135,58,54),[(x-15,y-29),(x+28,y-17),(x+2,y+4)],0)
+        pygame.draw.line(jogo.tela,(226,176,84),(x-28,y+31),(x+30,y-30),4)
+        pygame.draw.line(jogo.tela,(226,176,84),(x-30,y-28),(x+27,y+33),4)
+
+
 def abrir(jogo):
     jogo.ranking_pagina=0
     jogo.ranking_foco=jogo.jogador_humano.uid
@@ -28,7 +49,8 @@ def desenhar(jogo):
     titulo='Classificação das civilizações'
     if final:
         titulo='Vitória compartilhada!' if final['vitoria'] and len(final['vencedores'])>1 else ('Vitória!' if final['vitoria'] else 'Derrota')
-    txt(titulo,caixa.y+12,util-45,(245,235,190),jogo.fonte_grande)
+    txt(titulo,caixa.y+12,util-140,(245,235,190),jogo.fonte_grande)
+    if final:_emblema(jogo,(caixa.right-74,caixa.y+65),final['vitoria'])
     if not final:
         botao(pygame.Rect(caixa.right-45,caixa.y+12,30,30),'X','fechar')
     if final:

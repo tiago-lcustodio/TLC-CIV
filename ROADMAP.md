@@ -49,7 +49,7 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.47.0 (homologada) | Organização visual, mapa, minimapa individual, fronteiras e identificação de linhas |
 | 0.48.0 (homologada) | Conselheiros por área, retratos vetoriais e dicas contextuais configuráveis |
 | 0.49.0 (homologada) | Integração, desempenho, auditoria, testes e correções finais |
-| 0.50 | Alpha jogável do início ao fim |
+| 0.50.0 (em homologação) | Alpha jogável do início ao fim; abertura e encerramento ilustrados, música e efeitos procedurais |
 
 ## Regras de entrega
 

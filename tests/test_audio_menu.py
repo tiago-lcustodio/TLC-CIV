@@ -1,0 +1,36 @@
+import importlib.util
+import os
+
+import pytest
+
+from menu import MenuConfiguracao
+
+
+def test_jogo_rapido_gera_configuracao_completa():
+    c=MenuConfiguracao.configuracao_rapida()
+    assert c['largura_mapa']==c['altura_mapa']==36
+    assert c['numero_cpus']==3
+    assert c['dificuldade']=='Padrão'
+    assert c['limite_turnos']==100
+    assert sum(c['percentuais'].values())==100
+    assert c['conselheiros_auto'] is True
+
+
+@pytest.mark.skipif(not importlib.util.find_spec('pygame'),reason='Pygame necessário')
+def test_audio_procedural_e_figuras_finais_renderizam():
+    os.environ.setdefault('SDL_AUDIODRIVER','dummy')
+    os.environ.setdefault('SDL_VIDEODRIVER','dummy')
+    import pygame
+    import audio
+    import victory_ui
+    pygame.mixer.pre_init(44100,-16,2,512); pygame.init()
+    try:
+        assert audio.SISTEMA._efeito('cidade').get_length()>.4
+        assert audio.SISTEMA._trilha('menu').get_length()>11
+        tela=pygame.Surface((200,200))
+        jogo=type('J',(),{'tela':tela})()
+        victory_ui._emblema(jogo,(60,60),True)
+        victory_ui._emblema(jogo,(140,60),False)
+        assert any(tela.get_at((x,y))[:3]!=(0,0,0) for x in range(200) for y in range(120))
+    finally:
+        pygame.quit()

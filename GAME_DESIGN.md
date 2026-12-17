@@ -202,3 +202,9 @@ Fronteiras usam apenas arestas externas do território conhecido: sombra escura 
 O Conselho possui seis áreas permanentes: Administração, Economia, Ciência, Militar, Diplomacia e Cultura e Fé. Cada personagem consulta somente o estado atual e o conhecimento legítimo do jogador humano para produzir orientações ordenadas por prioridade. Conselheiros não alteram rendimentos, não executam ações, não antecipam o mapa oculto e não conhecem decisões internas das civilizações rivais.
 
 Na criação da partida, o jogador escolhe se as dicas automáticas ficam ligadas; o padrão é ligado. A mesma preferência pode ser alternada no Conselho e persiste no save. No início de um turno, o painel abre somente se existir ao menos uma orientação com prioridade 70 ou superior e destaca a área mais urgente. Desativar a abertura automática nunca oculta o Conselho nem suas seis consultas manuais. Retratos e símbolos são desenhados proceduralmente em Pygame e não constituem novos assets externos.
+
+### Apresentação e áudio v0.50
+
+A abertura separa Jogo simples, Jogo personalizado e Carregar partida. O modo simples aplica a configuração equilibrada padrão — mapa 36 × 36, três rivais, dificuldade Padrão e limite de 100 turnos — sem criar regras exclusivas. O personalizado usa o mesmo motor e expõe todas as escolhas existentes.
+
+Paisagem, retrato e emblemas finais são vetoriais e procedurais. Música e efeitos também são sintetizados em tempo de execução com ondas, acordes e envelopes próprios; não há samples, músicas ou imagens externas novas. O áudio é apenas apresentação: não comunica informação secreta nem altera o tempo ou o resultado das ações. Indisponibilidade do mixer degrada silenciosamente para jogo sem som.

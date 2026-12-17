@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.50.0 Alpha — apresentação e identidade sonora
+
+- Novo menu principal ilustrado com paisagem vetorial, retrato de líder e três entradas inequívocas: Jogo simples, Jogo personalizado e Carregar partida.
+- Jogo simples cria imediatamente uma campanha equilibrada em mapa pequeno; Jogo personalizado preserva todas as escolhas de civilização, líder, dificuldade, mundo e regras.
+- Tela de encerramento recebe figuras vetoriais distintas: louros, medalha e coroa para vitória; estandarte partido para derrota.
+- Música ambiente original é sintetizada pelo código, com temas diferentes no menu e durante a campanha, sem arquivos de terceiros ou conteúdo protegido.
+- Efeitos procedurais marcam cliques, confirmação, mudança de turno, fundação de cidade, combate, vitória e derrota. Falha ou ausência do dispositivo de áudio não impede o jogo.
+- Som pode ser ligado ou desligado tanto no menu principal quanto no menu Jogo durante a campanha; a roda do mouse no menu principal ajusta o volume geral.
+- Duas novas verificações cobrem a configuração do Jogo simples, síntese sonora e renderização dos emblemas finais. Suíte: 341 testes aprovados.
+- Formato de save 4 preservado; metadado do jogo atualizado para 0.50.0.
+
 ## 0.49.0 — integração e estabilização final
 
 - Auditoria completa executada em seis campanhas de 100 turnos, cobrindo Fácil, Padrão e Difícil, e uma campanha adicional de 150 turnos; nenhuma violação de integridade ou exceção.

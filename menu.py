@@ -3,12 +3,23 @@ import pygame
 import leaders
 import leader_art
 import agendas
+import audio
 from savegame import ARQUIVO_SAVE_PADRAO, existe_save
 from victory import LIMITE_PADRAO
 from data import CORES_JOGADOR, CIVILIZACOES, DIFICULDADES, DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS
 
 
 class MenuConfiguracao:
+    @staticmethod
+    def configuracao_rapida():
+        cor=next(iter(CORES_JOGADOR)); civ=next(iter(CIVILIZACOES)); tam=36
+        return {'percentuais':{'Grama':40,'Água':30,'Montanha':10,'Deserto':10,'Neve':10},
+                'largura_mapa':tam,'altura_mapa':tam,'civilizacao':civ,'nome_cor_jogador':cor,
+                'lider_id':leaders.opcoes(civ)[0]['id'],'cor_jogador':CORES_JOGADOR[cor],
+                'numero_cpus':3,'dificuldade':'Padrão','limite_turnos':LIMITE_PADRAO,
+                'conselheiros_auto':True,'densidade_rios':'Médio','densidade_cidades_estado':'Média',
+                'densidade_barbaros':'Médio','seed':random.SystemRandom().randrange(1,2_147_483_647)}
+
     def __init__(self, tela):
         self.tela = tela
         self.fonte_titulo = pygame.font.SysFont('arial', 38, bold=True)
@@ -80,7 +91,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.49.0', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.50.0 ALPHA', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
@@ -150,6 +161,7 @@ class MenuConfiguracao:
                 if e.type==pygame.QUIT: return None
                 if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 if e.type==pygame.MOUSEBUTTONDOWN and e.button==1:
+                    audio.efeito('clique')
                     pos=e.pos
                     aba=next((k for k,r in abas.items() if r.collidepoint(pos)),None)
                     if aba: self.aba=aba; continue
