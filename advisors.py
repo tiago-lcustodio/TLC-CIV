@@ -35,7 +35,8 @@ def dicas(jogo,area,jogador=None):
         if sem:_add(lista,90,'Defina a produção de '+', '.join(sem[:3])+'.')
         instaveis=[c.nome for c in cidades if c.felicidade<=0 or c.em_revolta]
         if instaveis:_add(lista,95,'Atenção à estabilidade de '+', '.join(instaveis[:3])+': felicidade baixa pode interromper a cidade.')
-        if activities.listar(jogo):_add(lista,70,f'Há {len(activities.listar(jogo))} pendência(s) no painel de Atividades.')
+        pendencias=activities.listar(jogo)
+        if pendencias:_add(lista,70,f'Há {len(pendencias)} pendência(s) no painel de Atividades.')
     elif area=='economia':
         taxa=jogo.taxas_civilizacao(j).get('ouro',0)
         if taxa<0:_add(lista,100,f'O tesouro perde {-taxa} ouro por turno. Reveja manutenção, rotas e construções.')

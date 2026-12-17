@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.49.0 — integração e estabilização final
+
+- Auditoria completa executada em seis campanhas de 100 turnos, cobrindo Fácil, Padrão e Difícil, e uma campanha adicional de 150 turnos; nenhuma violação de integridade ou exceção.
+- Vinte e nove checkpoints de save/load compararam estado, mapa, entidades, diplomacia, diário e preferências automáticas sem divergências.
+- Preferência de abertura dos conselheiros passa a integrar explicitamente o snapshot semântico da auditoria; tipos inválidos de configurações automáticas também são detectados.
+- Três testes gráficos antigos foram desacoplados de suposições obsoletas sobre as unidades iniciais e passam a inicializar corretamente o subsistema de vídeo.
+- Consulta administrativa dos conselheiros deixa de recalcular duas vezes a mesma lista de atividades.
+- Suíte completa: 339 testes aprovados, nenhum teste pulado e nenhuma falha. Campanha de 150 turnos: média de 0,186 s/turno, mediana de 0,183 s e máximo de 0,501 s no ambiente de auditoria.
+- Formato de save 4 preservado; somente o metadado da versão do jogo avança para 0.49.0.
+
 ## 0.48.0 — conselheiros contextuais
 
 - Conselho permanente com seis áreas: Administração, Economia, Ciência, Militar, Diplomacia e Cultura e Fé.

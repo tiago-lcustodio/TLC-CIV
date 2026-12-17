@@ -159,7 +159,9 @@ class TestAutomacaoUpgradeUI(unittest.TestCase):
         try:
             g=Jogo(pygame.display.set_mode((640,480)),configuracao(12345,cpus=1))
             j=g.jogador_humano
-            u=next(u for u in j.unidades if u.tipo=='Guerreiro')
+            colono=j.unidades[0]
+            u=Unidade('Guerreiro',colono.x,colono.y,j.id)
+            g._adicionar_unidade(u)
             g._adicionar_cidade(Cidade('Roma',u.x,u.y,j.id))
             j.tecnologias.add('Metalurgia'); j.ouro=20
             g.selecionar_unidade(u); ui.abrir(g); ui.desenhar(g)

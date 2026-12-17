@@ -51,7 +51,7 @@ class TestPanels(unittest.TestCase):
         from assets import GerenciadorAssets
         from players import Jogador
         import dashboard_ui, policy_ui, religion_ui, trade_ui, diplomacy_ui
-        pygame.font.init()
+        pygame.init()
         try:
             j=Jogador(0,'A',(50,100,150),'Romanos')
             j.visivel=set()
@@ -81,4 +81,4 @@ class TestPanels(unittest.TestCase):
                         mod.desenhar(g)
                     self.assertTrue(getattr(g,acoes))
         finally:
-            pygame.font.quit()
+            pygame.quit()

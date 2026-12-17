@@ -131,7 +131,8 @@ class TestUnitViewUI(unittest.TestCase):
             g=Jogo(pygame.display.set_mode((1100,720)),configuracao(12345,cpus=1))
             g.modal=None
             u=g.jogador_humano.unidades[0]
-            outro=g.jogador_humano.unidades[1]
+            outro=Unidade('Trabalhador',u.x,u.y,g.jogador_humano.id)
+            g._adicionar_unidade(outro)
             g.selecionar_unidade(u)
             painel=g.unit_geometria['painel']
             self.assertIsNotNone(painel)

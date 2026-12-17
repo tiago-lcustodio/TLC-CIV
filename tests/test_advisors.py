@@ -32,6 +32,18 @@ def test_inicializacao_respeita_configuracao_e_save():
     assert g.conselheiros_auto is True
 
 
+def test_auditoria_compara_preferencia_dos_conselheiros(monkeypatch):
+    import auditoria
+    import savegame
+    dados=dict(turno=1,ano=-4000,configuracao={},jogadores=[],cidades=[],unidades=[],
+        acampamentos_barbaros=[],resultado_partida=None,id_counters={},rng_state=[],
+        ativ_auto=True,conselheiros_auto=False,notificacoes=[],cronicas=[],
+        mundo=dict(largura=1,altura=1,seed=1,tiles=[],estradas=[],variantes=[],melhorias=[],rios=[]))
+    monkeypatch.setattr(savegame,'serializar_jogo',lambda _g:dados)
+    estado=auditoria.estado_comparavel(object())
+    assert estado['conselheiros_auto'] is False
+
+
 def test_administracao_orienta_fundar_primeira_cidade(monkeypatch):
     g=jogo()
     monkeypatch.setattr(advisors.activities, 'listar', lambda _g: [])

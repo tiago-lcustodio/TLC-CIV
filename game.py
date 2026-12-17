@@ -2375,7 +2375,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.48.0',['Conselheiros contextuais por área, com retratos vetoriais e dicas configuráveis no início do turno.','Cinco eras completas, minimapa individual, recursos estratégicos, agendas, diplomacia, guerra, comércio, religião e cultura.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('Sobre o TLC CIV 0.49.0',['Versão de integração final: suíte gráfica completa, auditoria por turno, checkpoints de save/load e campanhas automatizadas.','Cinco eras completas, IA por decisões, conselheiros, minimapa, diplomacia, guerra, comércio, religião e cultura.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)
