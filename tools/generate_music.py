@@ -67,35 +67,67 @@ def add(track,sound,start,pan=0):
 def render(name,bpm,progression,melody,lead,style):
     beat=60/bpm; bars=24; duration=bars*4*beat
     track=np.zeros((int(duration*SR),2),np.float32)
+    dedilhado={'menu':'piano','ancient':'lyre','medieval':'lute','renaissance':'harpsichord',
+               'industrial':'piano','modern':'synth'}[style]
+    resposta={'menu':'choir','ancient':'lyre','medieval':'lute','renaissance':'strings',
+              'industrial':'strings','modern':'piano'}[style]
     for bar in range(bars):
-        chord=progression[bar%len(progression)]; start=bar*4*beat
-        # Harmonia sustentada e baixo dão forma a cada seção de quatro compassos.
+        secao=bar//4
+        # Cada bloco de quatro compassos muda a ordem harmônica: introdução,
+        # tema, variação, respiro, clímax e reprise não repetem o mesmo ciclo.
+        deslocamentos=(0,0,2,1,3,0)
+        chord=progression[(bar+deslocamentos[secao])%len(progression)]; start=bar*4*beat
         pad='choir' if style=='menu' else ('strings' if style not in ('ancient','medieval') else lead)
-        for k,note in enumerate(chord):add(track,tone(note,4*beat,pad,.12 if style!='menu' else .16),start,(-.45,0,.45)[k%3])
-        for b in (0,2):add(track,tone(chord[0]-12,1.75*beat,'synth' if style=='modern' else 'strings',.22),start+b*beat,-.18)
-        # Melodia com resposta na segunda metade: 24 compassos criam cerca de um minuto.
+        volume_pad=(.08,.12,.14,.07,.18,.12)[secao]+(.03 if style=='menu' else 0)
+        for k,note in enumerate(chord):add(track,tone(note,4*beat,pad,volume_pad),start,(-.45,0,.45)[k%3])
+        baixos={0:(0,),1:(0,2),2:(0,1.5,3),3:(0,2),4:(0,1,2,3),5:(0,2)}[secao]
+        for b in baixos:
+            add(track,tone(chord[0]-12,.82*beat if secao in (2,4) else 1.7*beat,
+                           'synth' if style=='modern' else 'strings',.16+.025*secao),start+b*beat,-.18)
+
+        # O motivo reaparece transformado: esparso, completo, deslocado, grave,
+        # dobrado no clímax e finalmente retomado com outra resposta.
+        offsets=(0,0,4,8,0,8); trans=(0,0,0,-12,0,0)
         for step in range(8):
-            note=melody[(bar*8+step)%len(melody)]
+            if (secao==0 and step%2) or (secao==3 and step not in (0,3,4,7)):continue
+            note=melody[(bar*8+step+offsets[secao])%len(melody)]
             if note is not None:
-                vel=.34 if bar<4 else (.46 if bar>=16 else .4)
+                note+=trans[secao]; vel=(.27,.38,.4,.27,.46,.36)[secao]
                 add(track,tone(note,.88*beat,lead,vel),start+step*beat/2,.18+(.18 if step%2 else 0))
+                if secao==4: add(track,tone(note-12,.78*beat,resposta,.16),start+step*beat/2,-.3)
+
+        # Dedilhado e contramelodia entram e saem, criando camadas audíveis.
+        if secao in (1,2,4,5):
+            for step in range(8):
+                nota=chord[(step+(1 if secao==2 else 0))%len(chord)]+(12 if secao in (2,4) else 0)
+                add(track,tone(nota,.43*beat,dedilhado,.12 if secao!=4 else .17),start+step*beat/2,-.38)
+        if secao in (2,4):
+            for b,nota in ((0,chord[2]+12),(2,chord[1]+12)):
+                add(track,tone(nota,1.7*beat,resposta,.13 if secao==2 else .19),start+b*beat,.42)
+
         # Ritmos historicamente sugestivos, sem tentar reproduzir tradição específica.
+        ritmo=(.35,1,.78,.22,1.18,.68)[secao]
         if style=='ancient':
-            for b,v in ((0,.65),(1.5,.38),(2,.58),(3.25,.42)):add(track,drum('deep',.55,v),start+b*beat,-.25)
-            for b in (1,3):add(track,drum('frame',.35,.25),start+b*beat,.3)
+            for b,v in ((0,.65),(1.5,.38),(2,.58),(3.25,.42)):add(track,drum('deep',.55,v*ritmo),start+b*beat,-.25)
+            if secao not in (0,3):
+                for b in (1,3):add(track,drum('frame',.35,.25*ritmo),start+b*beat,.3)
         elif style=='medieval':
-            for b,v in ((0,.46),(2,.42),(3,.28)):add(track,drum('frame',.42,v),start+b*beat,-.2)
+            for b,v in ((0,.46),(2,.42),(3,.28)):add(track,drum('frame',.42,v*ritmo),start+b*beat,-.2)
         elif style=='renaissance':
-            for b in (0,1,2,3):add(track,drum('frame',.3,.28 if b%2 else .4),start+b*beat,-.2)
-            for b in np.arange(.5,4,.5):add(track,drum('hat',.16,.12),start+b*beat,.45)
+            for b in (0,1,2,3):add(track,drum('frame',.3,(.28 if b%2 else .4)*ritmo),start+b*beat,-.2)
+            if secao in (2,4):
+                for b in np.arange(.5,4,.5):add(track,drum('hat',.16,.12*ritmo),start+b*beat,.45)
         elif style=='industrial':
-            for b in (0,1,2,3):add(track,drum('deep',.4,.42),start+b*beat,-.25)
-            for b in (1,3):add(track,drum('snare',.32,.34),start+b*beat,.2)
-            add(track,drum('metal',.45,.2),start+3.5*beat,.5)
+            for b in (0,1,2,3):add(track,drum('deep',.4,.42*ritmo),start+b*beat,-.25)
+            if secao not in (0,3):
+                for b in (1,3):add(track,drum('snare',.32,.34*ritmo),start+b*beat,.2)
+                add(track,drum('metal',.45,.2*ritmo),start+3.5*beat,.5)
         elif style=='modern':
-            for b in (0,1,2,3):add(track,drum('deep',.36,.38),start+b*beat,-.2)
-            for b in (1,3):add(track,drum('snare',.3,.3),start+b*beat,.15)
-            for b in np.arange(.5,4,.5):add(track,drum('hat',.13,.1),start+b*beat,.5)
+            for b in (0,1,2,3):add(track,drum('deep',.36,.38*ritmo),start+b*beat,-.2)
+            if secao not in (0,3):
+                for b in (1,3):add(track,drum('snare',.3,.3*ritmo),start+b*beat,.15)
+            if secao in (2,4):
+                for b in np.arange(.5,4,.5):add(track,drum('hat',.13,.1*ritmo),start+b*beat,.5)
     # Reverberação estéreo curta, fade nas pontas e normalização conservadora.
     dry=track.copy()
     for delay,gain,swap in ((.17,.18,True),(.31,.11,False),(.47,.065,True)):

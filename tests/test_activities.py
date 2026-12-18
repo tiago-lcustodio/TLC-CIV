@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from players import Jogador
 from entities import Cidade, Unidade
 import activities
+import activities_ui
 
 
 class TestActivities(unittest.TestCase):
@@ -54,3 +55,12 @@ class TestActivities(unittest.TestCase):
         inimigo.x=8; activities.listar(self.g)
         inimigo.x=2
         self.assertTrue(any('inimigo próximo' in a['titulo'] for a in activities.listar(self.g)))
+
+    def test_fechar_painel_adia_autoabertura_ate_proximo_turno(self):
+        self.g.modal='atividades'; self.g.ativ_snapshot=[{'tipo':'unidade'}]
+        self.g._ativ_auto_pendente=True
+        activities_ui.fechar(self.g)
+        self.assertIsNone(self.g.modal)
+        self.assertIsNone(self.g.ativ_snapshot)
+        self.assertFalse(self.g._ativ_auto_pendente)
+        self.assertEqual(self.g._ativ_auto_suspenso_turno,self.g.turno)

@@ -95,10 +95,6 @@ def desenhar_minimapa(jogo):
     ch=max(4,round(min(vh,mundo_px_h)/max(1,mundo_px_h)*r.height))
     pygame.draw.rect(jogo.tela,(248,239,194),(cx,cy,min(cw,r.right-cx),min(ch,r.bottom-cy)),1)
     pygame.draw.rect(jogo.tela,(226,230,234),r,2,border_radius=5)
-    titulo=jogo.fonte_mini.render('MAPA CONHECIDO',True,(235,238,240))
-    fundo=pygame.Rect(r.x,r.y-15,titulo.get_width()+8,15)
-    pygame.draw.rect(jogo.tela,(25,31,38),fundo,border_top_left_radius=4,border_top_right_radius=4)
-    jogo.tela.blit(titulo,(fundo.x+4,fundo.y+2))
 
 
 def clicar_minimapa(jogo,pos):

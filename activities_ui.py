@@ -29,6 +29,14 @@ def abrir(jogo, aba='pendencias', linhas=None):
     if jogo.ativ_snapshot is not None: activities.marcar_contextos_lidos(jogo,jogo.ativ_snapshot)
 
 
+def fechar(jogo):
+    """Fecha de verdade e impede o autoabrir novamente durante o mesmo turno."""
+    jogo.modal=None
+    jogo.ativ_snapshot=None
+    jogo._ativ_auto_pendente=False
+    jogo._ativ_auto_suspenso_turno=jogo.turno
+
+
 def _icone(jogo, item, x, y):
     categoria, nome = ICONES.get(item.get('tipo'), ICONES['geral'])
     if item.get('atacante'):
@@ -127,7 +135,7 @@ def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
         if jogo.ativ_detalhe is not None:
             jogo.ativ_detalhe=None; jogo.ativ_pagina=0
-        else: jogo.modal=None
+        else: fechar(jogo)
         return
     if e.type==pygame.MOUSEWHEEL:
         jogo.ativ_pagina=max(0,jogo.ativ_pagina-e.y); return
@@ -135,10 +143,7 @@ def tratar_evento(jogo,e):
     for rect,acao,valor in jogo.ativ_acoes:
         if not rect.collidepoint(e.pos): continue
         if acao=='fechar':
-            jogo.modal=None
-            jogo.ativ_snapshot=None
-            if jogo.ativ_auto and activities.listar(jogo):
-                jogo._ativ_auto_pendente=True
+            fechar(jogo)
         elif acao=='pagina': jogo.ativ_pagina=max(0,jogo.ativ_pagina+valor)
         elif acao=='aba':
             jogo.ativ_aba=valor; jogo.ativ_detalhe=None; jogo.ativ_pagina=0

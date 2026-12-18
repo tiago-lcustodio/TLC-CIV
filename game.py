@@ -1262,6 +1262,9 @@ class Jogo:
 
     def _abrir_atividades_auto(self):
         if self.modal is not None or self.processando_turno or self.resultado_partida: return
+        if getattr(self,'_ativ_auto_suspenso_turno',None)==self.turno:
+            self._ativ_auto_pendente=False
+            return
         aviso=getattr(self,'_aviso_pesquisa',None)
         if aviso:
             self._aviso_pesquisa=None
@@ -2396,7 +2399,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.5 — Alpha',['Dez civilizações, até nove adversários conforme o mapa, loading dedicado e minimapa sempre no canto inferior direito.','Seis composições originais renderizadas, atividades contextuais não repetitivas, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.6 — Alpha',['Dez civilizações, até nove adversários conforme o mapa, loading dedicado e minimapa limpo no canto inferior direito.','Trilhas em seis movimentos, Registros dispensáveis no turno e reabertos no seguinte se necessário, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

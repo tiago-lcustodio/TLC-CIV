@@ -238,3 +238,7 @@ O minimapa é uma referência espacial permanente no canto inferior direito, ind
 ### Trilha renderizada v0.50.5
 
 A trilha principal passa a ser formada por seis composições OGG originais e determinísticas, renderizadas offline. Menu, Antiguidade, Medieval, Renascimento, Industrial e Contemporânea diferem em andamento, instrumentação sintetizada, desenho melódico e padrão rítmico. O motor mantém transição automática por era, repetição contínua e a composição procedural em tempo real como contingência, nunca como primeira escolha quando os arquivos estão disponíveis.
+
+### Variação e controle v0.50.6
+
+Cada composição possui seis movimentos de quatro compassos: introdução esparsa, exposição do tema, variação harmônica com dedilhado, respiro grave, clímax com contramelodia e reprise transformada. As camadas entram e saem para evitar a repetição contínua do mesmo motivo. Registros com autoabertura podem ser dispensados pelo restante do turno; pendências persistentes voltam somente na preparação do turno seguinte. O minimapa deixa de ter título externo, preservando espaço no rodapé.

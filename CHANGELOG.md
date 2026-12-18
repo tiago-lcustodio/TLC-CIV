@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.50.6 Alpha — variações musicais e fluxo de registros
+
+- As seis músicas passam por introdução, tema completo, variação harmônica, respiro, clímax com contramelodia e reprise, alternando dedilhados, baixos, percussão e densidade.
+- Fechar Registros sempre encerra o painel no turno atual, mesmo com pendências; o autoabrir volta a apresentá-las somente no turno seguinte caso continuem sem solução.
+- Removido o rótulo “Mapa conhecido”, que podia ficar cortado ou sobrepor a ficha inferior; o minimapa permanece funcional e fixo no canto.
+
 ## 0.50.5 Alpha — trilha sonora renderizada
 
 - Seis composições instrumentais originais em OGG: menu, Antiguidade, Medieval, Renascimento, Industrial e Contemporânea.
