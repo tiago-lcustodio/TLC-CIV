@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** **Alpha v0.50.4**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Alpha v0.50.5**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 

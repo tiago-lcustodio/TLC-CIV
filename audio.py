@@ -1,9 +1,11 @@
 """Trilha e efeitos procedurais originais; falhas de áudio nunca bloqueiam o jogo."""
 from array import array
 import math
+from pathlib import Path
 import pygame
 
 TAXA=44100
+PASTA_MUSICA=Path(__file__).resolve().parent/'music'
 
 
 class SistemaAudio:
@@ -42,7 +44,7 @@ class SistemaAudio:
             return True
         except pygame.error:return False
 
-    def _trilha(self,tema):
+    def _trilha_procedural(self,tema):
         """Pequenas peças originais: melodia modal, baixo e pulso próprios por era."""
         receitas={
             # bpm, melodia (MIDI), baixo, caráter rítmico
@@ -95,6 +97,18 @@ class SistemaAudio:
             # Uma abertura estéreo discreta dá espaço à melodia sem atrapalhar a UI.
             dados.extend((int(32767*amostra*.96),int(32767*amostra)))
         return pygame.mixer.Sound(buffer=dados.tobytes())
+
+    def _trilha(self,tema):
+        """Carrega a composição renderizada; mantém a síntese como fallback seguro."""
+        nomes={'menu':'menu','era_antiga':'antiga','era_medieval':'medieval',
+               'era_renascentista':'renascimento','era_industrial':'industrial',
+               'era_contemporanea':'contemporanea'}
+        arquivo=PASTA_MUSICA/f"{nomes.get(tema,'antiga')}.ogg"
+        try:
+            if arquivo.is_file():return pygame.mixer.Sound(str(arquivo))
+        except pygame.error:
+            pass
+        return self._trilha_procedural(tema)
 
     def musica(self,tema):
         if not self.ativo or not self.disponivel:return False
