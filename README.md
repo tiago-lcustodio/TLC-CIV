@@ -10,7 +10,8 @@ Florestas agrupadas cobrem parte da Grama e da Neve, concedem +1 Produção e po
 
 Romanos, Egípcios, Gregos, Persas, Fenícios, Celtas, Chineses, Indianos, Japoneses e Astecas formam o catálogo de dez civilizações. Mapas 36/72/144/288 admitem respectivamente até 3/5/7/9 adversários. Uma tela de loading cobre a geração; o minimapa ocupa o canto inferior direito ao lado da ficha da unidade. A música usa canal reservado e volume próprio para não ser abafada pelos efeitos.
 
-<img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
+<img width="1095" height="742" alt="image" src="https://github.com/user-attachments/assets/059cd240-6b4a-496f-b273-5bf4d2573196" />
+
 
 ## Executar
 
