@@ -248,3 +248,7 @@ Cada composição possui seis movimentos de quatro compassos: introdução espar
 Dificuldade define a qualidade decisória da IA; ritmo define separadamente o custo da pesquisa. Rápido se aproxima dos custos originais, Padrão aplica multiplicadores de 1,7 a 2,5 ao longo das eras e Épico, de 2,5 a 3,7. A progressão exige 65% do catálogo da era corrente antes de iniciar a seguinte. O calendário avança por faixas e nunca permanece anterior ao marco da era conquistada: Medieval 500, Renascentista 1400, Industrial 1750 e Contemporânea 1945.
 
 Em novas partidas, o humano começa no centro e os adversários em um anel cuja distância cresce com a quantidade de civilizações, não com toda a extensão do mapa. Isso mantém espaço exterior para expansão, bárbaros e cidades-estado sem adiar o primeiro contato por dezenas de turnos. Batedores revelam raio 3; outras unidades preservam raio 2.
+
+### Panorama urbano geográfico v0.51.1
+
+A Visão urbana projeta dados do mapa real: território e primeiro anel explorado, terrenos, coberturas, recursos, melhorias, estradas e rotas. Estradas são ligadas apenas aos tiles vizinhos que realmente contêm estrada; rotas utilizam os pontos anterior e seguinte do caminho comercial. Tropas próprias sempre aparecem, enquanto estrangeiras dependem da visibilidade atual. O núcleo urbano agrega miniatura arquitetônica e ícones dos edifícios concluídos; futuras construções com tag de maravilha são destacadas sem exigir outra alteração da interface. O hover é explicativo e a projeção permanece estritamente de leitura, sem novos campos de save.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.51.1 Alpha — panorama urbano geográfico
+
+- Visão urbana ampliada para representar o território da cidade e o anel vizinho já explorado, sem furar o fog of war.
+- Terrenos, florestas, recursos e Fazenda, Mina, Pastagem e Barco de Pesca recebem leitura vetorial direta em cada tile.
+- Estradas marrons seguem as conexões reais entre tiles; rotas locais verdes e caravanas douradas acompanham seu caminho e situação.
+- O centro combina arquitetura, porte, muralhas e até oito edifícios concluídos; construções marcadas como maravilha recebem destaque automático quando esse conteúdo existir.
+- Tropas próprias, estrangeiras e inimigas visíveis aparecem no centro e nos tiles vizinhos, com civilização, PV e fortificação detalhados no hover.
+- Tooltip por tile reúne coordenadas, terreno, pertencimento, cobertura, recurso, melhoria, rendimento, estrada, rotas e unidades.
+
 ## 0.51.0 Alpha — ritmo histórico e passagem de eras
 
 - Nova opção independente de dificuldade: ritmo Rápido, Padrão ou Épico. O Padrão alonga a Antiguidade em 70% e aumenta progressivamente os custos posteriores para conter o crescimento da ciência urbana.

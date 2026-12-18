@@ -2,6 +2,7 @@
 from collections import Counter
 from dataclasses import dataclass
 from data import ERAS, CONSTRUCOES
+import trade
 
 PORTES=('Povoado','Vila','Cidade','Metrópole')
 MURALHAS=('Sem muralha','Muralha baixa','Muralha com torres','Muralha monumental')
@@ -43,6 +44,26 @@ class TileUrbano:
     floresta: bool
     central: bool
     rendimentos: tuple
+    territorio: bool = True
+    conexoes_estrada: tuple = ()
+    rotas: tuple = ()
+    unidades: tuple = ()
+
+@dataclass(frozen=True)
+class RotaUrbana:
+    tipo: str
+    situacao: str
+    conexoes: tuple
+
+@dataclass(frozen=True)
+class UnidadeUrbana:
+    tipo: str
+    civilizacao: str
+    cor: tuple
+    propria: bool
+    inimiga: bool
+    vida: int
+    fortificada: bool
 
 def porte(populacao):
     return 0 if populacao<=2 else 1 if populacao<=5 else 2 if populacao<=9 else 3
@@ -68,8 +89,31 @@ def descrever(jogo,c):
     estradas=sum(jogo.mundo.tem_estrada(x,y) for x,y in c.tiles_territorio)
     presentes=[u for u in dono.unidades if (u.x,u.y)==(c.x,c.y) and not u.esta_embarcada]
     guarnicao=Counter((u.tipo,bool(u.fortificada)) for u in presentes)
+    territorio=set(c.tiles_territorio)
+    def vizinhos(x,y):
+        if hasattr(jogo.mundo,'vizinhos'):return jogo.mundo.vizinhos(x,y)
+        return [(x+dx,y+dy) for dy in (-1,0,1) for dx in (-1,0,1) if dx or dy]
+    exibidos=set(territorio)
+    explorado=getattr(jogo.jogador_humano,'explorado',set())
+    if explorado:
+        for x,y in list(territorio):
+            exibidos.update(p for p in vizinhos(x,y) if p in explorado)
+    caminhos={}
+    cache={}
+    relacionadas=trade.relacionadas(jogo,dono) if hasattr(jogo,'jogadores') else (
+        (dono,r) for r in dono.rotas_locais+dono.rotas_comerciais)
+    for origem,rota in relacionadas:
+        pontos=[tuple(p) for p in rota.get('caminho',[])]
+        situacao,_,_=trade.estado(jogo,origem,rota,cache)
+        if situacao=='encerrada':continue
+        for i,p in enumerate(pontos):
+            if p not in exibidos:continue
+            viz=[]
+            if i:viz.append(pontos[i-1])
+            if i+1<len(pontos):viz.append(pontos[i+1])
+            caminhos.setdefault(p,[]).append(RotaUrbana(rota.get('tipo','local'),situacao,tuple(viz)))
     tiles=[]
-    for x,y in sorted(c.tiles_territorio,key=lambda p:(p[1],p[0])):
+    for x,y in sorted(exibidos,key=lambda p:(p[1],p[0])):
         terreno=jogo.mundo.terreno(x,y) if hasattr(jogo.mundo,'terreno') else 'Desconhecido'
         variante=jogo.mundo.variante_em(x,y) if hasattr(jogo.mundo,'variante_em') else None
         melhoria=jogo.mundo.melhoria_em(x,y)
@@ -78,10 +122,21 @@ def descrever(jogo,c):
                if melhoria and hasattr(jogo.mundo,'bonus_melhoria_tile') else {})
         rend=tuple((k,base.get(k,0)+bonus.get(k,0)) for k in
                    ('alimento','producao','ouro','ciencia','fe') if base.get(k,0)+bonus.get(k,0))
+        estrada=bool(jogo.mundo.tem_estrada(x,y))
+        conexoes=tuple(p for p in vizinhos(x,y) if jogo.mundo.tem_estrada(*p)) if estrada else ()
+        unidades=[]
+        for u in getattr(jogo,'unidades',dono.unidades):
+            if (u.x,u.y)!=(x,y) or u.esta_embarcada:continue
+            j=jogo.jogador_por_id(u.dono_id)
+            propria=u.dono_id==dono.id
+            if not propria and (x,y) not in dono.visivel:continue
+            unidades.append(UnidadeUrbana(u.tipo,j.civilizacao,tuple(j.cor),propria,
+                                           j.uid in dono.guerras,u.vida,bool(u.fortificada)))
         tiles.append(TileUrbano(x,y,terreno,(variante or {}).get('nome',''),melhoria or '',
-                               bool(jogo.mundo.tem_estrada(x,y)),
+                               estrada,
                                bool(jogo.mundo.floresta_em(x,y)) if hasattr(jogo.mundo,'floresta_em') else False,
-                               (x,y)==(c.x,c.y),rend))
+                               (x,y)==(c.x,c.y),rend,(x,y) in territorio,conexoes,
+                               tuple(caminhos.get((x,y),())),tuple(unidades)))
     return Vista(miniatura(c,dono),c.populacao,tuple(sorted(set(c.construcoes))),
                  tuple(sorted(melhorias.items())),estradas,
                  tuple((tipo,fortificada,n) for (tipo,fortificada),n in sorted(guarnicao.items())),

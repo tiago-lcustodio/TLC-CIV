@@ -65,6 +65,19 @@ class TestVistaCidade(unittest.TestCase):
         self.j.unidades.append(sobra)
         self.assertEqual(v.descrever(self.g,self.c).guarnicao,(('Guerreiro',True,1),))
 
+    def test_conexoes_reais_e_tropas_visiveis_nos_tiles(self):
+        rival=Jogador(1,'B',(40,90,180),'Gregos',uid='P2')
+        inimigo=Unidade('Arqueiro',2,1,1,'U3'); rival.unidades=[inimigo]
+        self.j.guerras[rival.uid]=1; self.j.visivel={(1,1),(2,1)}
+        self.g.jogadores=[self.j,rival]; self.g.unidades=[self.u,inimigo]
+        self.g.jogador_por_id=lambda id:self.j if id==0 else rival if id==1 else None
+        self.g.mundo.vizinhos=lambda x,y:[(1,1),(2,1)] if (x,y) in ((1,1),(2,1)) else []
+        self.g.mundo.tem_estrada=lambda x,y:(x,y) in ((1,1),(2,1))
+        d=v.descrever(self.g,self.c); centro=next(t for t in d.tiles if t.central); vizinho=next(t for t in d.tiles if (t.x,t.y)==(2,1))
+        self.assertIn((2,1),centro.conexoes_estrada)
+        self.assertTrue(vizinho.unidades[0].inimiga)
+        self.assertEqual(vizinho.unidades[0].tipo,'Arqueiro')
+
     def test_inventario_e_danos_refletem_estado_sem_mutacao(self):
         self.c.construcoes=['Templo','Mercado','Muralha']
         self.c.dano_cerco=25

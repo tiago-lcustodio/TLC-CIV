@@ -2,11 +2,11 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** **Alpha v0.51.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Alpha v0.51.1**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
-Florestas agrupadas cobrem parte da Grama e da Neve, concedem +1 Produção e podem ser configuradas como Poucas, Média ou Muitas no início da campanha. A visão urbana desenha a cidade no tile central com arquitetura correspondente à civilização, era, população, capital e muralhas. A trilha renderizada muda em cada era, e conselhos já lidos não voltam a interromper turnos futuros.
+Florestas agrupadas cobrem parte da Grama e da Neve, concedem +1 Produção e podem ser configuradas como Poucas, Média ou Muitas no início da campanha. A visão urbana representa território e vizinhança explorada, arquitetura, edifícios, melhorias, estradas, rotas e tropas visíveis. A trilha renderizada muda em cada era, e conselhos já lidos não voltam a interromper turnos futuros.
 
 Romanos, Egípcios, Gregos, Persas, Fenícios, Celtas, Chineses, Indianos, Japoneses e Astecas formam o catálogo de dez civilizações. Mapas 36/72/144/288 admitem respectivamente até 3/5/7/9 adversários. Uma tela de loading cobre a geração; o minimapa ocupa o canto inferior direito ao lado da ficha da unidade. A música usa canal reservado e volume próprio para não ser abafada pelos efeitos.
 

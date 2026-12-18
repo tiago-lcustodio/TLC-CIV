@@ -3,6 +3,7 @@ import pygame
 import city_view as modelo
 import city_art
 import panel_ui as ui
+from data import CONSTRUCOES
 
 CORES_TERRENO={'Grama':(83,132,77),'Deserto':(188,151,82),'Neve':(196,211,218),
                'Montanha':(105,105,110),'Água Rasa':(57,122,157),'Água Profunda':(35,72,125),
@@ -51,12 +52,71 @@ def _detalhar_terreno(tela,tr,t):
             pygame.draw.rect(tela,(75,55,35),(cx-1,cy,3,max(3,tr.height//7)))
             pygame.draw.circle(tela,(29,91,47),(cx,cy),max(3,tr.width//9))
 
+def _direcao(a,b,largura):
+    dx=b[0]-a[0]
+    if abs(dx)>1:dx=-1 if dx>0 else 1
+    return max(-1,min(1,dx)),max(-1,min(1,b[1]-a[1]))
+
+def _conexao(tela,tr,a,b,largura,cor,espessura=3):
+    dx,dy=_direcao(a,b,largura); margem=2
+    fim=(tr.centerx+dx*(tr.width//2-margem),tr.centery+dy*(tr.height//2-margem))
+    pygame.draw.line(tela,(48,39,30),tr.center,fim,espessura+2)
+    pygame.draw.line(tela,cor,tr.center,fim,espessura)
+
+def _desenhar_melhoria(tela,tr,nome):
+    cor=(242,226,178)
+    if nome=='Fazenda':
+        for i in range(3):
+            y=tr.centery-8+i*6; pygame.draw.line(tela,(204,181,91),(tr.x+7,y),(tr.right-7,y+3),2)
+    elif nome=='Mina':
+        pygame.draw.polygon(tela,(82,73,67),[(tr.centerx-11,tr.centery+8),(tr.centerx,tr.centery-10),(tr.centerx+12,tr.centery+8)])
+        pygame.draw.ellipse(tela,(30,29,30),(tr.centerx-5,tr.centery,10,9))
+    elif nome=='Pastagem':
+        pygame.draw.rect(tela,(204,181,126),(tr.x+7,tr.centery-8,tr.width-14,18),2)
+        for x in (tr.x+12,tr.centerx,tr.right-12):pygame.draw.line(tela,(118,83,52),(x,tr.centery-10),(x,tr.centery+12),2)
+    elif nome=='Barco de Pesca':
+        pygame.draw.polygon(tela,(222,190,125),[(tr.centerx-12,tr.centery+4),(tr.centerx+12,tr.centery+4),(tr.centerx+7,tr.centery+10),(tr.centerx-7,tr.centery+10)])
+        pygame.draw.line(tela,(235,229,202),(tr.centerx,tr.centery+3),(tr.centerx,tr.centery-10),2)
+    elif nome:
+        s=pygame.font.SysFont('arial',max(10,min(15,tr.width//4)),bold=True).render(SIGLAS.get(nome,nome[:2].upper()),True,cor)
+        tela.blit(s,s.get_rect(center=(tr.centerx,tr.centery-2)))
+
+def _desenhar_unidades(jogo,tr,t):
+    if not t.unidades:return
+    for i,u in enumerate(t.unidades[:3]):
+        cx=tr.right-8-i*11; cy=tr.y+9
+        pygame.draw.circle(jogo.tela,(25,26,29),(cx,cy),7)
+        pygame.draw.circle(jogo.tela,u.cor,(cx,cy),6)
+        if u.inimiga:pygame.draw.circle(jogo.tela,(232,76,65),(cx,cy),7,2)
+        letra=jogo.fonte_mini.render(u.tipo[:1],True,(250,250,245)); jogo.tela.blit(letra,letra.get_rect(center=(cx,cy)))
+    if len(t.unidades)>3:
+        s=jogo.fonte_mini.render('+'+str(len(t.unidades)-3),True,(255,240,190)); jogo.tela.blit(s,(tr.right-22,tr.y+17))
+
+def _tooltip_tile(jogo,t,rect_limite):
+    linhas=[f'({t.x}, {t.y}) — {t.terreno}', 'Território da cidade' if t.territorio else 'Área vizinha explorada']
+    if t.floresta:linhas.append('Floresta: +1 Produção')
+    if t.variante:linhas.append('Recurso: '+t.variante)
+    if t.melhoria:linhas.append('Melhoria: '+t.melhoria)
+    if t.estrada:linhas.append(f'Estrada conectada em {len(t.conexoes_estrada)} direção(ões)')
+    for rota in t.rotas:
+        nome='Rota local' if rota.tipo=='local' else 'Rota de caravana'
+        linhas.append(nome+' — '+rota.situacao)
+    if t.rendimentos:linhas.append('Rendimento: '+'  '.join(f'{k.capitalize()} {q:+d}' for k,q in t.rendimentos))
+    for u in t.unidades:
+        lado='Própria' if u.propria else ('Inimiga' if u.inimiga else 'Estrangeira')
+        linhas.append(f'{lado}: {u.tipo} ({u.civilizacao}) • {u.vida} PV'+(' • fortificada' if u.fortificada else ''))
+    largura=min(390,max(jogo.fonte_pequena.size(s)[0] for s in linhas)+20); altura=12+len(linhas)*19
+    pos=pygame.mouse.get_pos(); x=min(pos[0]+14,rect_limite.right-largura-6); y=min(pos[1]+16,rect_limite.bottom-altura-6)
+    caixa=pygame.Rect(max(rect_limite.x+6,x),max(rect_limite.y+6,y),largura,altura)
+    pygame.draw.rect(jogo.tela,(24,29,35),caixa,border_radius=6); pygame.draw.rect(jogo.tela,(202,171,102),caixa,1,border_radius=6)
+    for i,linha in enumerate(linhas):jogo.tela.blit(jogo.fonte_pequena.render(linha,True,(238,239,236)),(caixa.x+10,caixa.y+7+i*19))
+
 def desenhar(jogo):
     c=jogo.cidade_modal
     if c is None or c.dono_id!=jogo.jogador_humano.id:
         jogo.modal=None; jogo.cidade_modal=None; return
     v=modelo.descrever(jogo,c); m=v.miniatura
-    w=min(930,jogo.largura_tela-24); h=min(610,jogo.altura_tela-24)
+    w=min(1080,jogo.largura_tela-16); h=min(700,jogo.altura_tela-16)
     r=pygame.Rect((jogo.largura_tela-w)//2,(jogo.altura_tela-h)//2,w,h)
     ui.painel(jogo,r,'status'); jogo.vista_acoes=[]
     x=r.x+16; util=w-32
@@ -74,36 +134,52 @@ def desenhar(jogo):
     ui.texto(jogo,f'{modelo.MURALHAS[m.muralha]} | Resistência {v.resistencia}/{v.resistencia_max}'+(' | Revolta' if v.revolta else ' | Ocupada' if v.ocupada else ''),x,y+23,util,cor=ui.ALERTA if v.revolta or v.ocupada else ui.SUAVE)
     ui.barra(jogo,pygame.Rect(x,y+43,util,7),v.resistencia,v.resistencia_max,ui.POSITIVO if v.resistencia==v.resistencia_max else ui.ALERTA)
     y+=62
-    esquerda=(util*56)//100; direita=util-esquerda-12
+    esquerda=(util*66)//100; direita=util-esquerda-12
     quadro=pygame.Rect(x,y,esquerda,r.bottom-y-44)
     ui.cartao(jogo,quadro)
     area=pygame.Rect(quadro.x+8,quadro.y+8,quadro.width-16,quadro.height-67)
+    jogo.vista_tiles=[]
     if v.tiles:
-        minx=min(t.x for t in v.tiles); maxx=max(t.x for t in v.tiles)
-        miny=min(t.y for t in v.tiles); maxy=max(t.y for t in v.tiles)
-        tam=max(24,min(62,area.width//max(1,maxx-minx+1),area.height//max(1,maxy-miny+1)))
+        largura_mundo=jogo.mundo.largura
+        def local(t):
+            dx=(t.x-c.x+largura_mundo//2)%largura_mundo-largura_mundo//2
+            return dx,t.y-c.y
+        locais={id(t):local(t) for t in v.tiles}
+        minx=min(p[0] for p in locais.values()); maxx=max(p[0] for p in locais.values())
+        miny=min(p[1] for p in locais.values()); maxy=max(p[1] for p in locais.values())
+        tam=max(24,min(92,area.width//max(1,maxx-minx+1),area.height//max(1,maxy-miny+1)))
         ox=area.centerx-((maxx-minx+1)*tam)//2; oy=area.centery-((maxy-miny+1)*tam)//2
         for t in v.tiles:
-            tr=pygame.Rect(ox+(t.x-minx)*tam,oy+(t.y-miny)*tam,tam-3,tam-3)
+            lx,ly=locais[id(t)]; tr=pygame.Rect(ox+(lx-minx)*tam,oy+(ly-miny)*tam,tam-3,tam-3)
             pygame.draw.rect(jogo.tela,CORES_TERRENO.get(t.terreno,CORES_TERRENO['Desconhecido']),tr,border_radius=5)
-            pygame.draw.rect(jogo.tela,ui.OURO if t.central else (35,38,42),tr,3 if t.central else 1,border_radius=5)
+            borda=ui.OURO if t.central else ((35,38,42) if t.territorio else (106,112,118))
+            pygame.draw.rect(jogo.tela,borda,tr,3 if t.central else 1,border_radius=5)
             _detalhar_terreno(jogo.tela,tr,t)
+            for p in t.conexoes_estrada:_conexao(jogo.tela,tr,(t.x,t.y),p,largura_mundo,(187,139,82),3)
+            for rota in t.rotas:
+                cor=(105,210,145) if rota.tipo=='local' else (245,190,72)
+                if rota.situacao=='suspensa':cor=(154,147,140)
+                for p in rota.conexoes:_conexao(jogo.tela,tr,(t.x,t.y),p,largura_mundo,cor,2)
             if t.central:
-                tamanho=max(20,min(tr.width-6,tr.height-12))
+                tamanho=max(20,min(tr.width-15,tr.height-18))
                 cidade=city_art.sprite(m,tamanho)
                 jogo.tela.blit(cidade,cidade.get_rect(center=(tr.centerx,tr.centery-3)))
+                for i,nome in enumerate(v.edificios[:8]):
+                    lado=-1 if i%2==0 else 1; fila=i//2
+                    px=tr.centerx+lado*(tr.width//2-10); py=tr.y+12+fila*15
+                    jogo.assets.desenhar(jogo.tela,'construcao',nome,(px,py),12,centralizado=True)
+                    if 'maravilha' in CONSTRUCOES.get(nome,{}).get('tags',[]):pygame.draw.circle(jogo.tela,ui.OURO,(px,py),8,2)
             elif t.melhoria:
-                s=jogo.fonte_negrito.render(SIGLAS.get(t.melhoria,t.melhoria[:2].upper()),True,(250,250,245))
-                jogo.tela.blit(s,s.get_rect(center=(tr.centerx,tr.centery-5)))
+                _desenhar_melhoria(jogo.tela,tr,t.melhoria)
             elif t.variante:
                 s=jogo.fonte_mini.render(t.variante[:2].upper(),True,(250,236,174))
                 jogo.tela.blit(s,s.get_rect(center=(tr.centerx,tr.centery-4)))
-            if t.estrada: pygame.draw.line(jogo.tela,(196,151,86),(tr.left+4,tr.bottom-7),(tr.right-4,tr.top+7),3)
             rend=' '.join(f'{RECURSOS[k]}{q:+d}' for k,q in t.rendimentos)
             if rend:
                 s=jogo.fonte_pequena.render(rend,True,(245,245,235)); jogo.tela.blit(s,s.get_rect(midbottom=(tr.centerx,tr.bottom-2)))
-    ui.texto(jogo,'Tiles reais: cidade no centro; árvores = floresta; letras = melhoria/recurso; diagonal = estrada.',quadro.x+8,quadro.bottom-48,quadro.width-16,cor=ui.SUAVE)
-    ui.texto(jogo,'Arquitetura e porte acompanham civilização, era, população, capital e muralhas.',quadro.x+8,quadro.bottom-27,quadro.width-16,cor=ui.SUAVE)
+            _desenhar_unidades(jogo,tr,t); jogo.vista_tiles.append((tr,t))
+    ui.texto(jogo,'Estradas marrons e rotas verdes/douradas seguem seus trajetos reais; contorno cinza = área vizinha.',quadro.x+8,quadro.bottom-48,quadro.width-16,cor=ui.SUAVE)
+    ui.texto(jogo,'Passe o mouse pelos tiles para consultar terreno, melhorias, rendimentos, rotas e tropas.',quadro.x+8,quadro.bottom-27,quadro.width-16,cor=ui.SUAVE)
     rx=quadro.right+12
     for i,(aba,rot) in enumerate(ABAS):
         bw=direita//3
@@ -127,6 +203,8 @@ def desenhar(jogo):
     total=sum(n for _,_,n in v.guarnicao)
     fort=sum(n for _,f,n in v.guarnicao if f)
     ui.texto(jogo,f'{len(v.edificios)} edifício(s)  |  {sum(n for _,n in v.melhorias)} melhorias  |  {v.estradas} tiles de estrada  |  {total} unidades ({fort} fortificadas)',x,r.bottom-27,util,cor=ui.SUAVE)
+    hover=next((t for tr,t in jogo.vista_tiles if tr.collidepoint(pygame.mouse.get_pos())),None)
+    if hover:_tooltip_tile(jogo,hover,r)
 
 def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
