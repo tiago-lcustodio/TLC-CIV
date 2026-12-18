@@ -85,8 +85,9 @@ def geometria(largura, altura, topo, selecionada):
     fundo_mapa = topo + mapa_h
     painel = None
     if painel_ativo:
-        w = min(700, largura - 16)
-        painel = ((largura - w) // 2, fundo_mapa + LARGURA_ROLAGEM + 4, w, ALTURA_PAINEL)
+        # Ficha à esquerda; reserva lateral direita para o minimapa.
+        w = min(700, max(190, largura - 160))
+        painel = (8, fundo_mapa + LARGURA_ROLAGEM + 4, w, ALTURA_PAINEL)
     return {
         'mapa': (0, topo, mapa_w, mapa_h),
         'horizontal': (0, fundo_mapa, mapa_w, LARGURA_ROLAGEM),

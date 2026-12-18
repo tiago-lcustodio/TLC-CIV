@@ -7,7 +7,7 @@ import audio
 from savegame import ARQUIVO_SAVE_PADRAO, existe_save
 from victory import LIMITE_PADRAO
 from data import (CORES_JOGADOR, CIVILIZACOES, DIFICULDADES, DENSIDADES_CIDADES_ESTADO,
-                  DENSIDADES_BARBAROS, DENSIDADES_FLORESTAS)
+                  DENSIDADES_BARBAROS, DENSIDADES_FLORESTAS, limite_oponentes_mapa)
 
 
 class MenuConfiguracao:
@@ -94,7 +94,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.50.2 ALPHA', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.50.3 ALPHA', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
@@ -113,7 +113,7 @@ class MenuConfiguracao:
                 ('Civilização',civ,'civ'),
                 ('Líder',lider['nome'],'lider'),
                 ('Cor do jogador',self.cores[self.indice_cor],'cor'),
-                ('Adversários CPU',str(self.numero_cpus),'cpu'),
+                ('Adversários CPU',f'{self.numero_cpus} (máx. {limite_oponentes_mapa(self.tamanhos[self.indice_tamanho])})','cpu'),
                 ('Dificuldade',self.dificuldades[self.indice_dif],'dif'),
                 ('Tamanho do mapa',f'{self.tamanhos[self.indice_tamanho]} x {self.tamanhos[self.indice_tamanho]}','tam'),
                 ('Densidade de rios',self.densidades_rios[self.indice_rios],'rios'),
@@ -179,9 +179,11 @@ class MenuConfiguracao:
                             self.indice_civ=(self.indice_civ+d)%len(self.civilizacoes); self.indice_lider=0
                         elif chave=='lider': self.indice_lider=(self.indice_lider+d)%len(leaders.opcoes(self.civilizacoes[self.indice_civ]))
                         elif chave=='cor': self.indice_cor=(self.indice_cor+d)%len(self.cores)
-                        elif chave=='cpu': self.numero_cpus=max(0,min(3,self.numero_cpus+d))
+                        elif chave=='cpu': self.numero_cpus=max(0,min(limite_oponentes_mapa(self.tamanhos[self.indice_tamanho]),self.numero_cpus+d))
                         elif chave=='dif': self.indice_dif=(self.indice_dif+d)%len(self.dificuldades)
-                        elif chave=='tam': self.indice_tamanho=(self.indice_tamanho+d)%len(self.tamanhos)
+                        elif chave=='tam':
+                            self.indice_tamanho=(self.indice_tamanho+d)%len(self.tamanhos)
+                            self.numero_cpus=min(self.numero_cpus,limite_oponentes_mapa(self.tamanhos[self.indice_tamanho]))
                         elif chave=='rios': self.indice_rios=(self.indice_rios+d)%len(self.densidades_rios)
                         elif chave=='florestas': self.indice_florestas=(self.indice_florestas+d)%len(self.densidades_florestas)
                         elif chave=='cidades_estado': self.indice_cidades_estado=(self.indice_cidades_estado+d)%len(self.densidades_cidades_estado)

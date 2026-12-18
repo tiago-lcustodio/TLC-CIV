@@ -4,6 +4,7 @@ from main_menu import MenuPrincipal
 from game import Jogo
 from savegame import ARQUIVO_SAVE_PADRAO
 import audio
+import loading_ui
 
 LARGURA_INICIAL = 1100
 ALTURA_INICIAL = 720
@@ -26,12 +27,14 @@ def main():
         else:configuracao=MenuConfiguracao(tela).executar()
         if configuracao is None:continue
         if configuracao.get('carregar_save'):
+            loading_ui.mostrar(tela,'CARREGANDO SUA CIVILIZAÇÃO')
             try:
                 jogo = Jogo.carregar_salvo(tela, configuracao['carregar_save'])
             except Exception as exc:
                 print(f'Falha ao carregar save: {exc}')
                 continue
         else:
+            loading_ui.mostrar(tela)
             jogo = Jogo(tela, configuracao)
         audio.musica(audio.tema_era(jogo.jogador_humano.era))
         resultado = jogo.executar()

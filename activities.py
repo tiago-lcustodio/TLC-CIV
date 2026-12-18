@@ -13,8 +13,8 @@ def listar(jogo):
     j=jogo.jogador_humano
     if getattr(jogo,'resultado_partida',None) is not None: return []
     itens=[]
-    def add(tipo,titulo,detalhe,alvo=None):
-        itens.append(dict(tipo=tipo,titulo=titulo,detalhe=detalhe,alvo=alvo))
+    def add(tipo,titulo,detalhe,alvo=None,contexto=None):
+        itens.append(dict(tipo=tipo,titulo=titulo,detalhe=detalhe,alvo=alvo,contexto=contexto))
     for r in ofertas.pendentes(jogo):
         a=ofertas.obter(jogo,r['origem'])
         if a: add('diplomacia',f'{ofertas.nome(a)}: {ofertas.TIPOS[r["tipo"]][0]}',f'Responda até T{r["expira"]-1}. Nenhuma obrigação automática.',r['id'])
@@ -56,6 +56,8 @@ def listar(jogo):
                 add('cidade',f'{c.nome}: produção aguardando','Verifique espaço livre ou população.',c.id)
     if j.cidades and j.ouro<0: add('economia','Tesouro deficitário',f'Saldo: {j.ouro} ouro.')
     hostis=[v for v in jogo.unidades if v.dono_id!=j.id and (v.x,v.y) in j.visivel and not v.esta_embarcada and combat.hostis(jogo,j.id,v.dono_id)]
+    avisados=getattr(jogo,'atividades_contextos_lidos',set())
+    contextos_ativos=set()
     for u in j.unidades:
         if u.esta_embarcada: continue
         if modernization.regra(u) and modernization.verificar(jogo,j,u)[0]:
@@ -63,6 +65,15 @@ def listar(jogo):
             add('unidade',f'{u.tipo}: modernização disponível',f'{r["destino"]} por {r["custo_ouro"]} ouro; selecione Modernizar.',u.id)
         if u.vida<u.vida_max:
             add('unidade',f'{u.tipo}: ferido',f'{u.vida}/{u.vida_max} PV. Fortificar permite recuperar vida.',u.id)
-        if any(combat.distancia(u,v)<=2 for v in hostis):
-            add('unidade',f'{u.tipo}: inimigo próximo','Unidade hostil visível a até dois tiles.',u.id)
+        proximos=sorted(v.id for v in hostis if combat.distancia(u,v,getattr(jogo,'mundo',None))<=2)
+        if proximos:
+            contexto=f'inimigo-proximo:{u.id}:'+','.join(proximos); contextos_ativos.add(contexto)
+            if contexto not in avisados:
+                add('unidade',f'{u.tipo}: inimigo próximo','Unidade hostil visível a até dois tiles.',u.id,contexto)
+    avisados.intersection_update(contextos_ativos)
     return itens
+
+
+def marcar_contextos_lidos(jogo,itens):
+    if not hasattr(jogo,'atividades_contextos_lidos'): jogo.atividades_contextos_lidos=set()
+    jogo.atividades_contextos_lidos.update(i['contexto'] for i in itens if i.get('contexto'))

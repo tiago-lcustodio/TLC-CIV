@@ -14,7 +14,7 @@ os.environ.setdefault('PYGAME_HIDE_SUPPORT_PROMPT','1')
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 
-from data import CORES_JOGADOR, CIVILIZACOES, DIFICULDADES
+from data import CORES_JOGADOR, CIVILIZACOES, DIFICULDADES, limite_oponentes_mapa
 import auditoria
 import diplomacy
 import diplomatic_offers
@@ -154,7 +154,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seeds',nargs='+',type=int,default=[12345])
     parser.add_argument('--turnos',type=int,default=100)
-    parser.add_argument('--cpus',type=int,choices=range(4),default=3)
+    parser.add_argument('--cpus',type=int,choices=range(10),default=3)
     parser.add_argument('--mapa',type=int,choices=[36,72,144,288],default=36)
     parser.add_argument('--dificuldade',choices=list(DIFICULDADES),default='Padrão')
     parser.add_argument('--checkpoint',type=int,default=0,help='Verifica save/load a cada N turnos; 0 desativa')
@@ -162,6 +162,8 @@ def main():
     args=parser.parse_args()
     if args.turnos<1 or args.checkpoint<0 or len(args.seeds)!=len(set(args.seeds)):
         parser.error('Turnos >=1, checkpoint >=0 e seeds únicas são obrigatórios.')
+    if args.cpus>limite_oponentes_mapa(args.mapa):
+        parser.error(f'O mapa {args.mapa} aceita no máximo {limite_oponentes_mapa(args.mapa)} CPUs.')
     args.saida.mkdir(parents=True,exist_ok=False)
     resultados=[]
     for seed in args.seeds:

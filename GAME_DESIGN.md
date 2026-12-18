@@ -222,3 +222,11 @@ Floresta é uma cobertura natural independente do terreno: ocorre em agrupamento
 A grade urbana continua representando coordenadas e rendimentos reais. O tile central passa a conter a miniatura procedural da cidade, cujo porte, estilo histórico, telhados, bandeira e defesas derivam de população, era, civilização, capital e construções. Tiles vizinhos distinguem visualmente água, montanha, deserto, neve, floresta, recursos, melhorias e estradas.
 
 O menu e as cinco eras possuem temas harmônicos procedurais diferentes. A troca ocorre no fechamento do turno em que a era do jogador muda, sem interromper regras ou salvar estado de áudio. Conselhos de prioridade alta recebem identificador estável; a exibição automática marca o conselho mostrado como lido, e a ação manual permite fazer o mesmo com qualquer orientação. O histórico persiste no save e afeta apenas a abertura automática.
+
+### Escala e interface v0.50.3
+
+O jogo oferece dez civilizações completas em identidade declarativa: seis líderes por povo, nomes urbanos, saudações, paleta visual e agenda coletiva. O conteúdo tecnológico e militar continua compartilhado nesta Alpha. A capacidade cresce com a área do mapa: 36×36 comporta até três rivais; 72×72, cinco; 144×144, sete; 288×288, nove. O mesmo limite é aplicado pela interface, pelo motor e pelo simulador. Pontos iniciais são gerados em grade proporcional às dimensões e todos os povos recebem sua unidade fundadora.
+
+A geração permanece síncrona, mas uma tela de loading é renderizada e entregue ao sistema operacional antes do trabalho pesado. Com unidade selecionada, a ficha ocupa o lado esquerdo do rodapé e o minimapa o lado direito; sem seleção, o minimapa retorna ao mapa. Agendas só são atribuídas a civilizações: cidades-estado são apresentadas como independentes e bárbaros como clãs.
+
+A trilha usa o canal reservado 0, enquanto efeitos utilizam o conjunto de canais não reservados. Volume da forma de onda e volume do canal são calibrados separadamente. A pendência “inimigo próximo” possui contexto formado pela unidade própria e pelo conjunto de hostis próximos; abrir Atividades marca esse contexto como visto. Ele é descartado quando a ameaça cessa, permitindo novo aviso apenas se a situação reaparecer.

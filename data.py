@@ -5,6 +5,10 @@ CORES_JOGADOR = {
     'Roxo': (135, 75, 180),
     'Laranja': (220, 130, 45),
     'Ciano': (45, 165, 175),
+    'Amarelo': (205, 170, 45),
+    'Rosa': (195, 85, 135),
+    'Marrom': (135, 90, 55),
+    'Turquesa': (35, 145, 130),
 }
 
 DIFICULDADES = {
@@ -71,6 +75,34 @@ CIVILIZACOES = {
         'cidades': ['Bibracte', 'Avaricum', 'Gergóvia', 'Camuloduno', 'Lugduno', 'Lutetia', 'Segóvia', 'Nemetocena'],
         'saudacao': 'Seu povo entrou em nossas histórias. Mostre honra, e talvez nossos clãs caminhem em paz.',
     },
+    'Chineses': {
+        'nome':'Chineses','descricao':'Civilização base preparada para bônus e conteúdo exclusivo.',
+        'unidade_especial':None,'construcao_especial':None,'modificadores':[],'desbloqueios':[],
+        'lideres_m':['Qin Shi Huang','Han Wudi','Yongle'],'lideres_f':['Wu Zetian','Lü Zhi','Ban Zhao'],
+        'cidades':['Chang’an','Luoyang','Nanquim','Pequim','Hangzhou','Kaifeng','Chengdu','Guangzhou'],
+        'saudacao':'O Reino do Meio reconhece seus emissários. Harmonia e prudência decidirão nosso futuro.',
+    },
+    'Indianos': {
+        'nome':'Indianos','descricao':'Civilização base preparada para bônus e conteúdo exclusivo.',
+        'unidade_especial':None,'construcao_especial':None,'modificadores':[],'desbloqueios':[],
+        'lideres_m':['Chandragupta','Ashoka','Akbar'],'lideres_f':['Razia','Nur Jahan','Ahilyabai'],
+        'cidades':['Pataliputra','Deli','Varanasi','Ujjain','Agra','Jaipur','Madurai','Calcutá'],
+        'saudacao':'Nossas cidades recebem sua comitiva. Que conhecimento, comércio e respeito floresçam entre nós.',
+    },
+    'Japoneses': {
+        'nome':'Japoneses','descricao':'Civilização base preparada para bônus e conteúdo exclusivo.',
+        'unidade_especial':None,'construcao_especial':None,'modificadores':[],'desbloqueios':[],
+        'lideres_m':['Jimmu','Tokugawa','Meiji'],'lideres_f':['Suiko','Kōken','Masako'],
+        'cidades':['Quioto','Edo','Nara','Osaka','Kamakura','Sakai','Hiroshima','Sendai'],
+        'saudacao':'As ilhas do sol nascente observam seu povo. Disciplina e honra orientarão nossas relações.',
+    },
+    'Astecas': {
+        'nome':'Astecas','descricao':'Civilização base preparada para bônus e conteúdo exclusivo.',
+        'unidade_especial':None,'construcao_especial':None,'modificadores':[],'desbloqueios':[],
+        'lideres_m':['Acamapichtli','Itzcóatl','Montezuma'],'lideres_f':['Atotoztli','Ilancuéitl','Miahuaxíhuatl'],
+        'cidades':['Tenochtitlán','Texcoco','Tlacopan','Tlatelolco','Cholula','Azcapotzalco','Xochimilco','Coyoacán'],
+        'saudacao':'Tenochtitlán ouviu falar de suas façanhas. Demonstre força e talvez nossos povos prosperem juntos.',
+    },
 }
 
 LIDERES_GENERICOS_M = ['Adrian', 'Dorian', 'Leon']
@@ -97,6 +129,9 @@ COR_BARBAROS = (95, 55, 50)
 DENSIDADES_CIDADES_ESTADO = {'Poucas': 1.5, 'Média': 3.0, 'Muitas': 5.0}
 DENSIDADES_BARBAROS = {'Poucos': 1.0, 'Médio': 1.5, 'Muitos': 2.5}
 DENSIDADES_FLORESTAS = {'Poucas': 0.10, 'Média': 0.20, 'Muitas': 0.32}
+
+def limite_oponentes_mapa(tamanho):
+    return 3 if tamanho<=36 else 5 if tamanho<=72 else 7 if tamanho<=144 else 9
 
 # Quantidade fixa de Guerreiros por acampamento conforme o perfil escolhido.
 GUERREIROS_POR_ACAMPAMENTO = {'Poucos': 1, 'Médio': 3, 'Muitos': 5}

@@ -16,7 +16,8 @@ class TestLeaders(unittest.TestCase):
 
     def test_catalogo(self):
         leaders.validar_catalogo()
-        self.assertEqual(len(leaders.LIDERES),36)
+        self.assertEqual(len(CIVILIZACOES),10)
+        self.assertEqual(len(leaders.LIDERES),60)
         for civ in CIVILIZACOES:
             self.assertEqual(len(leaders.opcoes(civ)),6)
             self.assertEqual(len({d['perfil'] for d in leaders.opcoes(civ)}),6)

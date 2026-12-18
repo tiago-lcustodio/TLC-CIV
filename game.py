@@ -75,7 +75,7 @@ from data import (
     TECNOLOGIAS, POLITICAS, RECURSOS_GLOBAIS, RECURSOS_LOCAIS_CIDADE, RECURSOS_ESTRATEGICOS,
     DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS, DIFICULDADES, CIDADES_ESTADO, GUERREIROS_POR_ACAMPAMENTO,
     SAUDACOES_CIDADES_ESTADO, CORES_CIDADE_ESTADO, COR_BARBAROS, LIDERES_GENERICOS_M, LIDERES_GENERICOS_F,
-    normalizar_era,
+    normalizar_era, limite_oponentes_mapa,
 )
 
 TAMANHO_TILE = 34
@@ -105,6 +105,9 @@ class Jogo:
         self.tela = tela
         self.assets = GerenciadorAssets()
         self.configuracao = dict(configuracao)
+        tamanho=int(self.configuracao.get('largura_mapa',36))
+        self.configuracao['numero_cpus']=max(0,min(int(self.configuracao.get('numero_cpus',0)),
+                                                   limite_oponentes_mapa(tamanho),len(CIVILIZACOES)-1))
         self.configuracao.setdefault('limite_turnos',victory.LIMITE_PADRAO)
         self.resultado_partida=None
         self.fonte = pygame.font.SysFont('arial', 16)
@@ -228,12 +231,14 @@ class Jogo:
         return self.mundo.encontrar_posicao_inicial()
 
     def _criar_posicoes_iniciais(self):
-        alvos = [
-            (self.mundo.largura // 2, self.mundo.altura // 2),
-            (self.mundo.largura // 5, self.mundo.altura // 5),
-            (self.mundo.largura * 4 // 5, self.mundo.altura // 5),
-            (self.mundo.largura // 2, self.mundo.altura * 4 // 5),
-        ]
+        import math
+        n=len(self.jogadores); colunas=max(1,math.ceil(math.sqrt(n*self.mundo.largura/max(1,self.mundo.altura))))
+        linhas=max(1,math.ceil(n/colunas))
+        grade=[((2*x+1)*self.mundo.largura//(2*colunas),(2*y+1)*self.mundo.altura//(2*linhas))
+               for y in range(linhas) for x in range(colunas)]
+        centro=(self.mundo.largura//2,self.mundo.altura//2)
+        grade.sort(key=lambda p:self.mundo.distancia(p,centro))
+        alvos=grade[:n]
         ocupadas = set()
         for jogador, alvo in zip(self.jogadores, alvos):
             x, y = self._posicao_passavel_proxima(*alvo, ocupadas)
@@ -1686,9 +1691,9 @@ class Jogo:
             pos=(self.viewport.x+8,self.viewport.y+8)
             pygame.draw.rect(self.tela,(35,30,43),(*pos,legenda.get_width()+12,legenda.get_height()+8),border_radius=4)
             self.tela.blit(legenda,(pos[0]+6,pos[1]+4))
+        self.tela.set_clip(None)
         map_ui.desenhar_minimapa(self)
         map_ui.tooltip(self)
-        self.tela.set_clip(None)
 
     def desenhar_acampamentos_barbaros(self):
         vis=self.jogador_humano.visivel
@@ -2391,7 +2396,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.2 — Alpha',['Partida completa através de cinco eras, com mundo cilíndrico, florestas configuráveis e visão urbana arquitetônica.','Trilha própria por era, conselhos não repetitivos, IA por decisões, diplomacia, guerra, comércio, religião, cultura e save/load.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.3 — Alpha',['Dez civilizações, até nove adversários conforme o mapa, loading dedicado e minimapa integrado ao rodapé.','Trilha por era em canal exclusivo, atividades contextuais não repetitivas, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

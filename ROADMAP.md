@@ -52,6 +52,7 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.50.0 (homologada) | Alpha jogável do início ao fim; abertura e encerramento ilustrados, música e efeitos procedurais |
 | 0.50.1 (publicada) | Mundo cilíndrico: travessia leste–oeste integrada a movimento, visão, IA e sistemas territoriais |
 | 0.50.2 (publicada) | Temas musicais por era, visão urbana arquitetônica, florestas configuráveis e conselhos não repetitivos |
+| 0.50.3 (publicada) | Loading, dez civilizações, oponentes por tamanho, minimapa no rodapé, agendas e áudio corrigidos |
 
 ## Regras de entrega
 

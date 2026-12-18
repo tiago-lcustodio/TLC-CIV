@@ -37,6 +37,10 @@ ORDEM={
     'Persas': ['Expansionista','Construtor','Militarista','Comerciante','Erudito','Espiritual'],
     'Fenícios': ['Comerciante','Construtor','Militarista','Expansionista','Espiritual','Erudito'],
     'Celtas': ['Espiritual','Militarista','Construtor','Expansionista','Comerciante','Erudito'],
+    'Chineses': ['Construtor','Militarista','Expansionista','Comerciante','Erudito','Espiritual'],
+    'Indianos': ['Expansionista','Militarista','Construtor','Espiritual','Comerciante','Erudito'],
+    'Japoneses': ['Militarista','Construtor','Expansionista','Comerciante','Erudito','Espiritual'],
+    'Astecas': ['Expansionista','Militarista','Construtor','Comerciante','Erudito','Espiritual'],
 }
 LIDERES={}
 for civ,dados in CIVILIZACOES.items():

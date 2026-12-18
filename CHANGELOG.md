@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.50.3 Alpha — escala do mundo e acabamento de interface
+
+- Nova tela de loading aparece antes da geração de mundo ou restauração de save, mantendo feedback visual durante as etapas bloqueantes.
+- O catálogo passa de seis para dez civilizações com Chineses, Indianos, Japoneses e Astecas; cada povo possui seis líderes, cidades, saudação, paleta e agenda própria.
+- Mapas 36, 72, 144 e 288 permitem no máximo 3, 5, 7 e 9 CPUs. O posicionamento inicial passa a distribuir dinamicamente até dez civilizações, sem deixar jogadores sem Colono.
+- O minimapa deixa o canto superior do mapa quando há unidade selecionada e ocupa o rodapé inferior direito, ao lado da ficha deslocada à esquerda.
+- Cidades-estado são identificadas como independentes na diplomacia em vez de exibir “Agendas não definidas”.
+- “Inimigo próximo” é mostrado uma vez por combinação de unidade e inimigos próximos. Ao entrar no painel, o contexto é considerado lido; só retorna depois que a ameaça desaparece e surge novamente.
+- Música ganha volume útil e canal reservado, impedindo que efeitos ocupem ou silenciem a trilha. Menu e eras preservam seus temas distintos.
+- Formato de save 4 preservado; contextos de ameaça lidos passam a ser persistidos. Metadado atualizado para 0.50.3.
+- Validação: 353 testes, campanhas com checkpoints e criação real de mapa 288 com dez civilizações.
+
 ## 0.50.2 Alpha — acabamento final da campanha
 
 - Menu preserva sua trilha própria e cada uma das cinco eras recebe um tema procedural original, trocado automaticamente quando o jogador avança historicamente.

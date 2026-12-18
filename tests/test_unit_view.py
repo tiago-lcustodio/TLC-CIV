@@ -96,7 +96,8 @@ class TestUnitView(unittest.TestCase):
             g=unit_view.geometria(w,h,102,True)
             p=g['painel']
             self.assertIsNotNone(p)
-            self.assertLessEqual(abs((2*p[0]+p[2])-w),1)
+            self.assertEqual(p[0],8)
+            self.assertGreaterEqual(w-(p[0]+p[2]),144)
             areas=list(g.values())
             for i,a in enumerate(areas):
                 x,y,larg,alt=a

@@ -133,10 +133,11 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.50.2',
+        'game_version': '0.50.3',
         'propostas_diplomaticas':[dict(r) for r in getattr(jogo,'propostas_diplomaticas',[])],
         'ultimas_propostas':dict(getattr(jogo,'ultimas_propostas',{})),
         'ativ_auto': getattr(jogo,'ativ_auto',False),
+        'atividades_contextos_lidos': sorted(getattr(jogo,'atividades_contextos_lidos',set())),
         'conselheiros_auto': getattr(jogo,'conselheiros_auto',True),
         'conselhos_lidos': sorted(getattr(jogo,'conselhos_lidos',set())),
         'notificacoes': getattr(jogo,'notificacoes',[]),

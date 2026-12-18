@@ -21,6 +21,7 @@ def inicializar(jogo, dados=None):
     jogo._ativ_auto_pendente = False
     jogo._aviso_pesquisa = None
     jogo._ativ_unidade_retorno = None
+    jogo.atividades_contextos_lidos=set(dados.get('atividades_contextos_lidos',[]))
     jogo.notificacoes = _carregar(dados.get('notificacoes'), LIMITE_AVISOS, True)
     jogo.cronicas = _carregar(dados.get('cronicas'), LIMITE_CRONICAS, False)
     jogo.eventos.registrar('*', lambda evento: registrar_evento(jogo, evento))

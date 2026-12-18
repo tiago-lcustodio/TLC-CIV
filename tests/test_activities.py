@@ -40,3 +40,17 @@ class TestActivities(unittest.TestCase):
         tipos=[a['tipo'] for a in activities.listar(self.g)]
         self.assertIn('politica',tipos)
         self.assertIn('religiao',tipos)
+
+    def test_inimigo_proximo_avisa_uma_vez_por_contexto(self):
+        barbaro=Jogador(1,'B',(80,50,40),'Bárbaros',False,tipo='barbaro')
+        inimigo=Unidade('Guerreiro Bárbaro',2,1,1,'U2'); barbaro.unidades=[inimigo]
+        self.j.visivel={(1,1),(2,1)}; self.g.unidades=[self.u,inimigo]
+        self.g.jogador_por_id=lambda i:self.j if i==0 else barbaro if i==1 else None
+        self.g.atividades_contextos_lidos=set()
+        primeira=activities.listar(self.g)
+        aviso=next(a for a in primeira if 'inimigo próximo' in a['titulo'])
+        activities.marcar_contextos_lidos(self.g,[aviso])
+        self.assertFalse(any('inimigo próximo' in a['titulo'] for a in activities.listar(self.g)))
+        inimigo.x=8; activities.listar(self.g)
+        inimigo.x=2
+        self.assertTrue(any('inimigo próximo' in a['titulo'] for a in activities.listar(self.g)))

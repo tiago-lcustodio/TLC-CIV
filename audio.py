@@ -8,7 +8,7 @@ TAXA=44100
 
 class SistemaAudio:
     def __init__(self):
-        self.ativo=True; self.volume_musica=.28; self.volume_efeitos=.55
+        self.ativo=True; self.volume_musica=.52; self.volume_efeitos=.55
         self._sons={}; self._trilhas={}; self._musica=None; self._canal=None; self._tema=None
 
     @property
@@ -45,12 +45,12 @@ class SistemaAudio:
     def _trilha(self,tema):
         """Temas originais: menu e uma identidade harmônica para cada era."""
         receitas={
-            'menu':([(220,277,330),(196,247,294),(174,220,262),(196,247,330)],3,.13,.8,1.2),
-            'era_antiga':([(147,220,294),(131,196,262),(165,220,330),(147,196,294)],4,.13,.8,1.2),
-            'era_medieval':([(110,165,220),(98,147,196),(123,165,247),(110,147,220)],4,.14,.25,.9),
-            'era_renascentista':([(196,247,330),(220,277,349),(174,262,330),(196,247,392)],4,.12,.45,1.0),
-            'era_industrial':([(82,123,165),(92,138,185),(73,110,147),(82,123,196)],3,.15,.08,.55),
-            'era_contemporanea':([(165,247,330),(147,220,294),(185,277,370),(196,294,392)],3,.11,.18,.75),
+            'menu':([(220,277,330),(196,247,294),(174,220,262),(196,247,330)],3,.28,.8,1.2),
+            'era_antiga':([(147,220,294),(131,196,262),(165,220,330),(147,196,294)],4,.28,.8,1.2),
+            'era_medieval':([(110,165,220),(98,147,196),(123,165,247),(110,147,220)],4,.29,.25,.9),
+            'era_renascentista':([(196,247,330),(220,277,349),(174,262,330),(196,247,392)],4,.27,.45,1.0),
+            'era_industrial':([(82,123,165),(92,138,185),(73,110,147),(82,123,196)],3,.30,.08,.55),
+            'era_contemporanea':([(165,247,330),(147,220,294),(185,277,370),(196,294,392)],3,.27,.18,.75),
         }
         acordes,bloco,volume,ataque,soltura=receitas.get(tema,receitas['era_antiga']); dados=array('h')
         for acorde in acordes:
@@ -63,9 +63,13 @@ class SistemaAudio:
         if tema==self._tema and self._canal and self._canal.get_busy():return True
         try:
             if self._canal:self._canal.stop()
+            pygame.mixer.set_num_channels(max(16,pygame.mixer.get_num_channels()))
+            pygame.mixer.set_reserved(1)
             if tema not in self._trilhas:self._trilhas[tema]=self._trilha(tema)
-            self._musica=self._trilhas[tema]; self._musica.set_volume(self.volume_musica)
-            self._canal=self._musica.play(loops=-1,fade_ms=500); self._tema=tema
+            self._musica=self._trilhas[tema]; self._musica.set_volume(1.0)
+            self._canal=pygame.mixer.Channel(0)
+            self._canal.set_volume(self.volume_musica)
+            self._canal.play(self._musica,loops=-1,fade_ms=500); self._tema=tema
             return True
         except (pygame.error,AttributeError):return False
 
@@ -79,7 +83,8 @@ class SistemaAudio:
     def ajustar_volume(self,delta):
         self.volume_musica=max(0,min(1,self.volume_musica+delta))
         self.volume_efeitos=max(0,min(1,self.volume_efeitos+delta))
-        if self._musica:self._musica.set_volume(self.volume_musica)
+        if self._musica:self._musica.set_volume(1.0)
+        if self._canal:self._canal.set_volume(self.volume_musica)
 
 
 SISTEMA=SistemaAudio()

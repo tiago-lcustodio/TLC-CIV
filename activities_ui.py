@@ -18,13 +18,15 @@ ICONES = {
 }
 
 
-def abrir(jogo, aba='pendencias'):
+def abrir(jogo, aba='pendencias', linhas=None):
     jogo.modal='atividades'
     jogo.menu_aberto=None
     jogo.ativ_pagina=0
     jogo.ativ_acoes=[]
     jogo.ativ_aba=aba
     jogo.ativ_detalhe=None
+    jogo.ativ_snapshot=list(linhas) if linhas is not None else (activities.listar(jogo) if aba=='pendencias' else None)
+    if jogo.ativ_snapshot is not None: activities.marcar_contextos_lidos(jogo,jogo.ativ_snapshot)
 
 
 def _icone(jogo, item, x, y):
@@ -51,7 +53,7 @@ def desenhar(jogo):
     if h<290 or w<340:
         txt('Amplie a janela para consultar o diário.',r.x+18,r.y+60)
         return
-    pendencias=activities.listar(jogo)
+    pendencias=jogo.ativ_snapshot if getattr(jogo,'ativ_snapshot',None) is not None else activities.listar(jogo)
     avisos=diario.nao_lidos(jogo)
     labels=(f'Pendências ({len(pendencias)})',f'Avisos ({avisos})','Crônicas')
     largura_aba=(w-40)//3
@@ -134,11 +136,14 @@ def tratar_evento(jogo,e):
         if not rect.collidepoint(e.pos): continue
         if acao=='fechar':
             jogo.modal=None
+            jogo.ativ_snapshot=None
             if jogo.ativ_auto and activities.listar(jogo):
                 jogo._ativ_auto_pendente=True
         elif acao=='pagina': jogo.ativ_pagina=max(0,jogo.ativ_pagina+valor)
         elif acao=='aba':
             jogo.ativ_aba=valor; jogo.ativ_detalhe=None; jogo.ativ_pagina=0
+            jogo.ativ_snapshot=activities.listar(jogo) if valor=='pendencias' else None
+            if jogo.ativ_snapshot is not None: activities.marcar_contextos_lidos(jogo,jogo.ativ_snapshot)
         elif acao=='auto': jogo.ativ_auto=not jogo.ativ_auto
         elif acao=='ler_todos': diario.marcar_todos(jogo)
         elif acao=='voltar': jogo.ativ_detalhe=None; jogo.ativ_pagina=0

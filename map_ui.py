@@ -48,7 +48,13 @@ def fronteiras(jogo,territorios):
 
 def desenhar_minimapa(jogo):
     j=jogo.jogador_humano; mundo=jogo.mundo
-    r=pygame.Rect(map_view.retangulo_minimapa(jogo.viewport,mundo.largura,mundo.altura))
+    painel=getattr(jogo,'unit_geometria',{}).get('painel')
+    if painel:
+        px,py,pw,ph=painel; disponivel=max(80,jogo.largura_tela-(px+pw)-14)
+        largura=min(150,disponivel)
+        r=pygame.Rect(jogo.largura_tela-largura-6,py+4,largura,max(52,ph-8))
+    else:
+        r=pygame.Rect(map_view.retangulo_minimapa(jogo.viewport,mundo.largura,mundo.altura))
     jogo.rect_minimapa=r
     pygame.draw.rect(jogo.tela,(17,22,28),r,border_radius=5)
     cores={'Grama':(61,121,67),'Deserto':(173,145,70),'Neve':(190,202,211),

@@ -69,7 +69,10 @@ def desenhar(jogo):
         if util>=440:
             jogo.tela.blit(leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(88,110)),(caixa.right-119,caixa.y+65))
         ui.texto(jogo,leaders.descricao(outro),x,caixa.y+118,util-125 if util>=440 else util,cor=ui.SUAVE)
-        ui.texto(jogo,'Agendas: '+agendas.resumo(outro),x,caixa.y+137,util-125 if util>=440 else util,cor=(220,198,150))
+        if outro.tipo=='civilizacao':
+            ui.texto(jogo,'Agendas: '+agendas.resumo(outro),x,caixa.y+137,util-125 if util>=440 else util,cor=(220,198,150))
+        else:
+            ui.texto(jogo,agendas.resumo(outro),x,caixa.y+137,util-125 if util>=440 else util,cor=(220,198,150))
         humor=outro.humor_com(j.uid)
         txt(f'Relação conosco: {Jogador.texto_humor(humor)} ({humor:+d})',caixa.y+156,limite=util-125 if util>=440 else util)
         # Escala visual de relação, não probabilidade de aceitar acordos.

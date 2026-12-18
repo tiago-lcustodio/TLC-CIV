@@ -51,5 +51,9 @@ class TestAIQualityAgendas(unittest.TestCase):
         self.assertFalse(any(m.get('origem')=='agenda' for m in romano.modificadores()))
         self.assertIn('Ordem imperial',agendas.resumo(romano))
 
+    def test_cidade_estado_nao_exibe_agenda_ausente(self):
+        estado=Jogador(2,'Esparta',(1,2,3),'Cidade-Estado',False,tipo='cidade_estado')
+        self.assertEqual(agendas.resumo(estado),'Cidade-estado independente')
+
 
 if __name__=='__main__': unittest.main()

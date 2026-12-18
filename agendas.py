@@ -13,6 +13,14 @@ AGENDAS_CIVILIZACAO={
                  'producao':{'ouro':13,'naval':12},'pesquisa':{'economia':-3,'naval':-3},'guerra':(7,.12)},
     'Celtas': {'nome':'Liberdade dos clãs','descricao':'Defende autonomia, tradição espiritual e força territorial.',
                'producao':{'religiao':10,'militar':8,'alimento':5},'pesquisa':{'religiao':-3,'militar':-1},'guerra':(-4,-.06)},
+    'Chineses': {'nome':'Mandato e continuidade','descricao':'Valoriza administração, ciência e infraestrutura duradoura.',
+                 'producao':{'cidade':9,'ciencia':8,'producao':8},'pesquisa':{'ciencia':-2,'construcao':-2},'guerra':(2,.05)},
+    'Indianos': {'nome':'Pluralidade dos reinos','descricao':'Favorece crescimento, espiritualidade e convivência diplomática.',
+                 'producao':{'alimento':10,'religiao':9,'cultura':7},'pesquisa':{'religiao':-2,'agricultura':-2},'guerra':(7,.12)},
+    'Japoneses': {'nome':'Disciplina insular','descricao':'Combina defesa, desenvolvimento costeiro e força militar precisa.',
+                  'producao':{'defesa':10,'naval':8,'militar':8},'pesquisa':{'militar':-2,'naval':-2},'guerra':(-3,-.04)},
+    'Astecas': {'nome':'Coração do altiplano','descricao':'Procura expansão, produção alimentar e superioridade militar.',
+                'producao':{'expansao':10,'militar':10,'alimento':7},'pesquisa':{'militar':-2,'agricultura':-1},'guerra':(-8,-.10)},
 }
 
 AGENDAS_LIDER={
@@ -53,6 +61,8 @@ def ajustar_guerra(jogador,humor,razao):
 
 
 def resumo(jogador):
+    if jogador.tipo=='cidade_estado':return 'Cidade-estado independente'
+    if jogador.tipo=='barbaro':return 'Clãs bárbaros'
     c=civilizacao(jogador); l=lider(jogador)
     if not c or not l:return 'Agendas não definidas'
     return f"{c['nome']} • {l['nome']}"

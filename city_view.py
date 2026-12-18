@@ -7,6 +7,7 @@ PORTES=('Povoado','Vila','Cidade','Metrópole')
 MURALHAS=('Sem muralha','Muralha baixa','Muralha com torres','Muralha monumental')
 ROOFS={'Romanos':(167,79,57),'Gregos':(86,122,157),'Egípcios':(193,151,69),
        'Persas':(129,88,151),'Fenícios':(155,75,115),'Celtas':(104,128,75)}
+ROOFS.update({'Chineses':(176,60,48),'Indianos':(207,132,52),'Japoneses':(83,91,103),'Astecas':(65,126,105)})
 
 @dataclass(frozen=True)
 class Miniatura:
