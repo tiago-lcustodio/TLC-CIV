@@ -11,8 +11,10 @@ def abrir(jogo,area='administracao',automatico=False):
     jogo.cons_acoes=[]; jogo.cons_automatico=automatico
     jogo._conselho_auto_pendente=False
     if automatico:
+        escolhido=getattr(jogo,'_conselho_auto_escolhido',None)
+        if escolhido: jogo.cons_area=escolhido[1]
         dica=next((d for d in advisors.dicas(jogo,jogo.cons_area)
-                   if d['id'] not in jogo.conselhos_lidos and d['prioridade']>=70),None)
+                   if not escolhido or d['texto']==escolhido[2]),None)
         if dica: advisors.marcar_lido(jogo,dica['id'])
 
 

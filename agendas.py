@@ -73,6 +73,19 @@ def detalhes(jogador):
     return [f"Civilização — {c['nome']}: {c['descricao']}",
             f"Líder — {l['nome']}: {l['descricao']}"] if c and l else []
 
+def agenda_jogador(jogador):
+    """Identidade escolhida + tendência observável, sem conceder bônus oculto."""
+    base=civilizacao(jogador).get('nome','Identidade própria')
+    militares=sum(1 for u in jogador.unidades if getattr(u,'forca',0)>0)
+    cidades=len(jogador.cidades); rotas=len(jogador.rotas_comerciais)
+    if jogador.guerras: estilo='beligerante'
+    elif rotas>=2: estilo='mercantil'
+    elif cidades>=4: estilo='expansionista'
+    elif militares>max(2,cidades*2): estilo='militar'
+    elif getattr(jogador,'religiao_fundada',None): estilo='espiritual'
+    else: estilo='adaptável'
+    return f'{base} • conduta {estilo}'
+
 
 def validar_catalogo():
     from data import CIVILIZACOES

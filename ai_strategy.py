@@ -10,6 +10,7 @@ import combat
 import leaders
 import siege
 import ai_quality
+import agendas
 
 RAIO_BUSCA=8
 DISTANCIA_CIDADES=4
@@ -257,7 +258,10 @@ def escolher_producao(jogo,jogador,cidade):
         if dados is None or (cat=='construcao' and nome in cidade.construcoes): return
         if cidade.populacao<dados.get('populacao_min',0): return
         if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
-            opcoes.append((score+leaders.bonus_prioridade(jogador,nome),-dados['custo_producao'],cat,nome))
+            # Necessidades concretas (trabalhador, defesa, fome) continuam acima
+            # da personalidade; a agenda desempata o planejamento normal.
+            agenda=min(5,agendas.bonus_producao(jogador,dados)) if score<70 else 0
+            opcoes.append((score+leaders.bonus_prioridade(jogador,nome)+agenda,-dados['custo_producao'],cat,nome))
     def unidades_com(*tags):
         return [n for n,d in UNIDADES.items() if not d.get('somente_barbaros')
                 and all(t in d.get('tags',[]) for t in tags)]

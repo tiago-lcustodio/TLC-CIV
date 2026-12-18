@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.51.2 Alpha — decisões, contexto e feedback
+
+- Conselheiros agora apresentam no máximo uma orientação automática por turno, alternam áreas, explicam conceitos e só reiteram recomendações ainda pertinentes depois de um intervalo.
+- Agendas civilizacionais pesam nas escolhas produtivas da IA em todas as dificuldades; a diplomacia explica agendas e mostra a tendência observada do jogador.
+- Governos e crenças ganharam identidades mecânicas mais profundas, com custos, alcance e forças de difusão diferentes.
+- Trocas de tecnologia e recursos mostram os dois lados e têm exigências ajustadas pela relação e pelo balanço de poder.
+- Líderes refletem postura feliz, neutra ou hostil; o painel de unidade centraliza a seleção e pisca brevemente a cada troca.
+- Produções concluídas recebem aviso próprio, som e explicação; recursos especiais estão destacados e continuam ocultos até a tecnologia apropriada.
+- Acampamentos podem render ouro, ciência, mapa ou nada. Combates, capturas e modernizações ganharam sons próprios e animação visual breve.
+- Arqueiros permanecem validados com alcance de dois tiles.
+
 ## 0.51.1 Alpha — panorama urbano geográfico
 
 - Visão urbana ampliada para representar o território da cidade e o anel vizinho já explorado, sem furar o fog of war.

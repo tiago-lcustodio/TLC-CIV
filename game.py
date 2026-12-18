@@ -731,6 +731,7 @@ class Jogo:
                 self.offset_y=unidade.y*TAMANHO_TILE+TAMANHO_TILE-self.viewport.height
                 self.limitar_camera()
         if unidade:
+            self.unidade_flash_ate=pygame.time.get_ticks()+320
             unidade.selecionada = True
             carga = f' | Carga {len(unidade.carga)}/{unidade.capacidade_transporte}' if unidade.capacidade_transporte else ''
             self.mensagem = f'{unidade.tipo} selecionado.{carga}'
@@ -1327,14 +1328,17 @@ class Jogo:
             categoria,nome=resultado
             if categoria=='unidade':
                 self._adicionar_unidade(Unidade(nome,*spawn,jogador.id,self.gerador_ids.novo('U')))
-                texto=f'{c.nome} concluiu a unidade {nome}.'
+                importancia=UNIDADES.get(nome,{}).get('descricao') or 'Está pronta para receber ordens e ampliar suas opções no mapa.'
+                texto=f'PRODUÇÃO PRONTA — {c.nome} concluiu {nome}. {importancia}'
             else:
                 self.eventos.emitir(ON_BUILDING_COMPLETED,self.turno,cidade_id=c.id,construcao=nome,dono_id=jogador.id)
-                texto=f'{c.nome} concluiu a construção {nome}.'
+                importancia=CONSTRUCOES.get(nome,{}).get('descricao') or 'A nova estrutura passa a contribuir para o desenvolvimento da cidade.'
+                texto=f'PRODUÇÃO PRONTA — {c.nome} concluiu {nome}. {importancia}'
             c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
             self.verificar_estabilidade_cidade(c,notificar=notificar)
             mensagens.append(texto)
             if notificar:
+                audio.efeito('producao')
                 sufixo='' if not c.fila_suspensa and (c.fila_producao or c.governador) else ' Escolha a próxima produção em Atividades.'
                 self.adicionar_notificacao(texto+sufixo,'cidade')
         elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
@@ -1679,8 +1683,12 @@ class Jogo:
                         req=RECURSOS_ESTRATEGICOS[variante['recurso_estrategico']]['tecnologia']
                         if req not in j.tecnologias: variante=None
                     if variante and variante.get('icone'):
+                        especial=bool(variante.get('recurso_estrategico'))
+                        if especial:
+                            pygame.draw.circle(self.tela,(248,218,112),(sx+TAMANHO_TILE-10,sy+10),10)
+                            pygame.draw.circle(self.tela,(64,48,26),(sx+TAMANHO_TILE-10,sy+10),10,2)
                         if not self.assets.desenhar(self.tela,'variante',variante.get('nome'),(sx+TAMANHO_TILE-17,sy+1),16):
-                            vs=self.fonte_icone.render(variante['icone'],True,(30,30,30))
+                            vs=self.fonte_icone.render(variante['icone'],True,(45,31,18) if especial else (30,30,30))
                             self.tela.blit(vs,(sx+TAMANHO_TILE-vs.get_width()-2,sy+1))
                     mel=self.mundo.melhoria_em(x,y)
                     if mel:
@@ -1691,6 +1699,14 @@ class Jogo:
         self.desenhar_infraestrutura()
         trade_map_ui.desenhar(self,TAMANHO_TILE)
         religion_map_ui.desenhar_fluxos(self,TAMANHO_TILE)
+        efeito=getattr(self,'efeito_batalha',None)
+        if efeito:
+            restante=efeito['ate']-pygame.time.get_ticks()
+            if restante<=0:self.efeito_batalha=None
+            else:
+                sx,sy=self.tile_para_tela(efeito['x'],efeito['y']); centro=(sx+TAMANHO_TILE//2,sy+TAMANHO_TILE//2)
+                raio=max(5,int((520-restante)/10)); pygame.draw.circle(self.tela,(255,205,90),centro,raio,3)
+                pygame.draw.line(self.tela,(255,245,220),(centro[0]-12,centro[1]+12),(centro[0]+12,centro[1]-12),4)
         unit_ui.desenhar_trajetorias(self,TAMANHO_TILE)
         self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades()
         culture_ui.desenhar_mapa(self,TAMANHO_TILE)
@@ -2408,7 +2424,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.51.1 — Alpha',['Ritmos históricos, passagem solene de era e visão urbana geográfica com terreno, construções, rotas e tropas.','Exploração e contatos proporcionais ao mapa, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.51.2 — Alpha',['Conselheiros cadenciados, diplomacia e agendas explicadas, religiões aprofundadas e retorno variável de acampamentos.','Recursos revelados por tecnologia, combate audiovisual, produção destacada e líderes com expressão diplomática.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

@@ -54,6 +54,11 @@ def desenhar(jogo):
     proprio = u.dono_id == jogo.jogador_humano.id
     pygame.draw.rect(jogo.tela, (40, 46, 54), r, border_radius=7)
     pygame.draw.rect(jogo.tela, dono.cor, r, 2, border_radius=7)
+    restante=getattr(jogo,'unidade_flash_ate',0)-pygame.time.get_ticks()
+    if restante>0:
+        intensidade=80+int(90*abs(__import__('math').sin(restante/45)))
+        brilho=pygame.Surface(r.size,pygame.SRCALPHA); brilho.fill((*dono.cor,intensidade))
+        jogo.tela.blit(brilho,r.topleft)
     centro = (r.x + 27, r.y + 26)
     pygame.draw.circle(jogo.tela, dono.cor, centro, 19)
     if not jogo.assets.desenhar(jogo.tela, 'unidade', u.tipo, centro, 34, centralizado=True):
@@ -89,6 +94,7 @@ def tratar_clique(jogo, pos):
     painel = jogo.unit_geometria['painel']
     if painel is None or not pygame.Rect(painel).collidepoint(pos):
         return False
+    acertou_comando=False
     for rect, _, acao, ativo in comandos(jogo):
         if not ativo or not rect.collidepoint(pos):
             continue
@@ -100,7 +106,11 @@ def tratar_clique(jogo, pos):
         elif acao == 'automatizar': jogo.alternar_trabalhador_automatico()
         elif acao == 'modernizar': modernization_ui.abrir(jogo)
         elif acao == 'detalhes': jogo.abrir_ajuda_unidade(jogo.unidade_selecionada)
+        acertou_comando=True
         break
+    if not acertou_comando and jogo.unidade_selecionada:
+        jogo.centralizar_camera(jogo.unidade_selecionada.x,jogo.unidade_selecionada.y)
+        jogo.mensagem=f'{jogo.unidade_selecionada.tipo} centralizado no mapa.'
     return True
 
 

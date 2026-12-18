@@ -49,6 +49,10 @@ def validar_catalogo():
         if c['recurso'] not in ('alimento','producao','ciencia','fe','ouro') or c['bonus']<=0:
             raise ValueError(f'Crença inválida: {nome}')
 
+def caracteristica(j):
+    r=getattr(j,'religiao_fundada',None)
+    return CRENCAS.get(r.get('crenca'),{}) if r else {}
+
 
 def religioes(jogo):
     return {j.uid:j.religiao_fundada for j in jogo.jogadores if getattr(j,'religiao_fundada',None)}
@@ -106,7 +110,7 @@ def fundar(jogo,j,c,crenca,nome=None):
     r={'nome':nome, 'crenca':crenca,'cidade_sagrada':c.id,'turno':jogo.turno}
     j.religiao_fundada=r
     c.pressao_religiosa={k:v//2 for k,v in c.pressao_religiosa.items() if v//2>0}
-    c.pressao_religiosa[j.uid]=60
+    c.pressao_religiosa[j.uid]=60+CRENCAS[crenca].get('pressao_inicial',0)
     jogo.eventos.emitir(ON_RELIGION_FOUNDED,jogo.turno,jogador=j.uid,cidade_id=c.id,crenca=crenca,nome=r['nome'])
     _mudanca(jogo,c,anterior)
     return True,f'{r["nome"]} fundada em {c.nome}.'
@@ -119,7 +123,8 @@ def distancia(a,b,mundo=None):
 def origem_difusao(jogo,j,destino):
     mundo=getattr(jogo,'mundo',None)
     fontes=[c for c in j.cidades if c is not destino and 'Templo' in c.construcoes
-            and estavel(jogo,c) and predominante(c)==j.uid and distancia(c,destino,mundo)<=RAIO_ATIVO]
+            and estavel(jogo,c) and predominante(c)==j.uid
+            and distancia(c,destino,mundo)<=RAIO_ATIVO+caracteristica(j).get('alcance',0)]
     return min(fontes,key=lambda c:(distancia(c,destino,mundo),str(c.id))) if fontes else None
 
 
@@ -127,7 +132,8 @@ def verificar_difusao(jogo,j,destino):
     if not j.religiao_fundada: return False,'Funde uma religião primeiro.'
     if destino not in jogo.cidades: return False,'Cidade inexistente.'
     if j.religiao_ultima_difusao==jogo.turno: return False,'Uma difusão por turno.'
-    if j.fe<CUSTO_DIFUSAO: return False,'Requer 20 de Fé.'
+    custo=max(5,CUSTO_DIFUSAO+caracteristica(j).get('custo_difusao',0))
+    if j.fe<custo: return False,f'Requer {custo} de Fé.'
     if not estavel(jogo,destino): return False,'Cidade em revolta ou ocupação.'
     if destino.dono_id!=j.id:
         outro=jogo.jogador_por_id(destino.dono_id)
@@ -142,7 +148,8 @@ def difundir(jogo,j,destino):
     ok,motivo=verificar_difusao(jogo,j,destino)
     if not ok: return False,motivo
     origem=origem_difusao(jogo,j,destino)
-    if not j.gastar_recurso_global('fe',CUSTO_DIFUSAO): return False,'Fé insuficiente.'
+    custo=max(5,CUSTO_DIFUSAO+caracteristica(j).get('custo_difusao',0))
+    if not j.gastar_recurso_global('fe',custo): return False,'Fé insuficiente.'
     anterior=predominante(destino)
     destino.pressao_religiosa=prever_difusao(j,destino)
     j.religiao_ultima_difusao=jogo.turno
@@ -153,7 +160,7 @@ def difundir(jogo,j,destino):
 
 def prever_difusao(j,destino):
     valores={k:max(0,v-10) if k!=j.uid else v for k,v in destino.pressao_religiosa.items()}
-    valores[j.uid]=min(MAX_PRESSAO,valores.get(j.uid,0)+25)
+    valores[j.uid]=min(MAX_PRESSAO,valores.get(j.uid,0)+25+caracteristica(j).get('difusao',0))
     return {k:v for k,v in valores.items() if v>0}
 
 

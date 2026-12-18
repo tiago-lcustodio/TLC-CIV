@@ -57,7 +57,7 @@ def desenhar(jogo):
             religion_art.desenhar(jogo.tela,(x+29,caixa.y+164),21,religion.identidade(jogo,j.uid),True)
             ui.texto(jogo,r['nome'],x+60,caixa.y+132,util-70,jogo.fonte_negrito)
             ui.texto(jogo,f'Crença: {r["crenca"]} | {religion.EMBLEMAS[r["crenca"]]}',x+60,caixa.y+153,util-70)
-            ui.texto(jogo,CRENCAS[r['crenca']]['efeito']+'/turno',x+60,caixa.y+174,util-70,cor=ui.POSITIVO)
+            ui.texto(jogo,CRENCAS[r['crenca']]['efeito'],x+60,caixa.y+174,util-70,cor=ui.POSITIVO)
             ui.texto(jogo,f'Cidade sagrada: {sagrada.nome if sagrada else "—"} | Turno {r["turno"]}',x+60,caixa.y+195,util-70,cor=ui.SUAVE)
             n=sum(religion.predominante(c)==j.uid for c in conhecidas)
             m=sum(religion.predominante(c)==j.uid for c in j.cidades)

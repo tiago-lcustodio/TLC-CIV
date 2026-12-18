@@ -29,8 +29,8 @@ def parametros(civ,nome,genero):
                 veste=PALETAS.get(civ,((73,100,118),(196,177,131))))
 
 
-def retrato(civ,nome,genero=None,tamanho=(120,150)):
-    chave=(civ,nome,genero,tuple(tamanho))
+def retrato(civ,nome,genero=None,tamanho=(120,150),postura='neutra'):
+    chave=(civ,nome,genero,tuple(tamanho),postura)
     if chave in _CACHE: return _CACHE[chave]
     p=parametros(civ,nome,genero); pele=p['pele']; cabelo=p['cabelo']
     veste,metal=p['veste']; sombra=tuple(max(0,c-30) for c in pele)
@@ -54,13 +54,15 @@ def retrato(civ,nome,genero=None,tamanho=(120,150)):
     if p['barba']:
         d.polygon(s,cabelo,[(60-rw+2,70),(46,79),(60,84),(74,79),(60+rw-2,70),(77,90),(60,99),(43,90)])
     # Sobrancelhas, olhos e nariz.
-    e=p['olhos']; exp=p['expressao']
+    e=p['olhos']; exp={'feliz':-2,'brava':3}.get(postura,p['expressao'])
     for x in (60-e,60+e):
         d.line(s,cabelo,(x-5,53+exp),(x+5,53-exp),2)
         d.ellipse(s,(246,230,207),(x-5,58,10,5))
         d.circle(s,(41,36,32),(x,60),2)
     d.lines(s,sombra,False,[(60,60),(60-p['nariz']//2,69),(63,71)],2)
-    d.line(s,(111,63,54),(54,79),(66,79+exp//2),2)
+    if postura=='feliz': d.arc(s,(111,63,54),(53,73,14,11),0.15,2.99,2)
+    elif postura=='brava': d.arc(s,(111,63,54),(53,77,14,8),3.25,6.05,2)
+    else: d.line(s,(111,63,54),(54,79),(66,79+exp//2),2)
     # Adornos de fantasia inspirados na civilização, não reconstruções históricas.
     if p['adorno']==0:
         d.arc(s,metal,(30,20,60,35),0.2,2.94,4)

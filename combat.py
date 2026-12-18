@@ -4,6 +4,13 @@ from events import ON_COMBAT_END
 from modifiers import MotorModificadores
 import diplomacy
 
+def _som(nome):
+    try:
+        import audio
+        audio.efeito(nome)
+    except (ImportError,ModuleNotFoundError):
+        pass
+
 CURA_REPOUSO = 15
 
 
@@ -118,6 +125,7 @@ def executar(jogo,a,b):
     resultado,motivo = prever(jogo,a,b)
     if resultado is None:
         return False,motivo
+    _som('inicio_combate')
     golpe_base,contra_base=_danos(jogo,a,b)
     golpe=min(b.vida,variar_dano(golpe_base,jogo.random))
     contra=min(a.vida,variar_dano(contra_base,jogo.random))
@@ -152,6 +160,10 @@ def executar(jogo,a,b):
                         atacante_pv_antes=vida_a,defensor_pv_antes=vida_b,
                         atacante_pv_depois=max(0,a.vida),defensor_pv_depois=max(0,b.vida))
     jogo.atualizar_visibilidade_todos()
+    jogo.efeito_batalha={'x':b.x,'y':b.y,'ate':__import__('pygame').time.get_ticks()+520,'distancia':a_distancia(a)}
+    humano=jogo.jogador_humano.id
+    if b.id in baixas: _som('vitoria_combate' if a.dono_id==humano else 'derrota_combate')
+    elif a.id in baixas: _som('derrota_combate' if a.dono_id==humano else 'vitoria_combate')
     if jogo.jogador_humano.id in (a.dono_id,b.dono_id):
         if hasattr(jogo,'adicionar_notificacao_combate'):
             jogo.adicionar_notificacao_combate(texto,a.tipo,b.tipo)
@@ -205,8 +217,21 @@ def limpar_acampamento(jogo,u,camp):
     u.movimento=0
     u.fortificada=False
     u.cancelar_rota()
-    texto='Acampamento bárbaro desativado.'
+    jogador=jogo.jogador_por_id(u.dono_id)
+    premio=jogo.random.choice(('ouro','ouro','mapa','ciencia','nada'))
+    if premio=='ouro':
+        valor=jogo.random.randint(8,22); jogador.ouro+=valor; retorno=f'Encontrado um tesouro de {valor} ouro.'
+    elif premio=='ciencia':
+        valor=jogo.random.randint(5,12); jogador.ciencia+=valor; retorno=f'Conhecimentos recuperados: +{valor} ciência.'
+    elif premio=='mapa':
+        raio=4
+        jogador.explorado.update((x,y) for y in range(max(0,camp.y-raio),min(jogo.mundo.altura,camp.y+raio+1))
+                                 for x in range(max(0,camp.x-raio),min(jogo.mundo.largura,camp.x+raio+1)))
+        retorno='Mapas da região foram encontrados.'
+    else: retorno='O acampamento estava abandonado e não havia espólio.'
+    texto=f'Acampamento bárbaro desativado. {retorno}'
     jogo.eventos.emitir(ON_COMBAT_END,jogo.turno,atacante_id=u.id,acampamento_id=camp.id)
     if u.dono_id==jogo.jogador_humano.id:
         jogo.adicionar_notificacao(texto)
+        _som('vitoria_combate')
     return True,texto

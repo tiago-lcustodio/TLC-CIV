@@ -1,6 +1,7 @@
 """Prévia e confirmação de modernização, sem compras implícitas."""
 import pygame
 import modernization
+import audio
 import panel_ui as ui
 from data import UNIDADES
 
@@ -54,6 +55,7 @@ def tratar_evento(jogo,e):
             ok,texto=modernization.executar(jogo,jogo.jogador_humano,jogo.unidade_selecionada)
             jogo.modernizar_msg=jogo.mensagem=texto
             if ok:
+                audio.efeito('upgrade')
                 jogo.adicionar_notificacao(texto,'unidade')
                 jogo.modal=None
         return

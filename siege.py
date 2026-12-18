@@ -88,12 +88,15 @@ def conquistar(jogo,u,c):
                          ocupacao_ate=c.ocupacao_ate)
     texto=f'{c.nome} conquistada por {novo.civilizacao}! Ocupação até T{c.ocupacao_ate}.'
     if novo.humano or antigo.humano: jogo.adicionar_notificacao(texto)
+    if novo.humano: combat._som('cidade_ganha')
+    elif antigo.humano: combat._som('cidade_perdida')
     return texto
 
 
 def executar(jogo,u,c):
     resultado,motivo=prever(jogo,u,c)
     if resultado is None: return False,motivo
+    combat._som('inicio_combate')
     golpe,contra,captura=resultado
     u.movimento=0
     u.fortificada=False

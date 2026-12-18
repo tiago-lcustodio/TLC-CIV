@@ -66,14 +66,15 @@ def desenhar(jogo):
         ui.cartao(jogo,pygame.Rect(x-4,caixa.y+55,util+8,170),outro.cor)
         txt(outro.nome if outro.tipo=='cidade_estado' else outro.civilizacao,caixa.y+62,jogo.fonte_grande)
         txt(f'Líder: {outro.lider_nome or "—"}',caixa.y+99,limite=util-110)
+        humor=outro.humor_com(j.uid)
+        postura='feliz' if humor>=25 else 'brava' if humor<=-20 or diplomacy.em_guerra(j,outro) else 'neutra'
         if util>=440:
-            jogo.tela.blit(leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(88,110)),(caixa.right-119,caixa.y+65))
+            jogo.tela.blit(leader_art.retrato(outro.civilizacao,outro.lider_nome or outro.nome,outro.lider_genero,(88,110),postura),(caixa.right-119,caixa.y+65))
         ui.texto(jogo,leaders.descricao(outro),x,caixa.y+118,util-125 if util>=440 else util,cor=ui.SUAVE)
         if outro.tipo=='civilizacao':
             ui.texto(jogo,'Agendas: '+agendas.resumo(outro),x,caixa.y+137,util-125 if util>=440 else util,cor=(220,198,150))
         else:
             ui.texto(jogo,agendas.resumo(outro),x,caixa.y+137,util-125 if util>=440 else util,cor=(220,198,150))
-        humor=outro.humor_com(j.uid)
         txt(f'Relação conosco: {Jogador.texto_humor(humor)} ({humor:+d})',caixa.y+156,limite=util-125 if util>=440 else util)
         # Escala visual de relação, não probabilidade de aceitar acordos.
         if util>=480:
@@ -92,14 +93,18 @@ def desenhar(jogo):
             botao(pygame.Rect(x,y+34,util,32),'Confirmar declaração de guerra','guerra',outro.uid)
             botao(pygame.Rect(x,y+73,util,32),'Cancelar','cancelar')
         else:
+            detalhes=agendas.detalhes(outro)
+            if detalhes: txt('Como age: '+(' '.join(detalhes)),y,cor=(220,198,150)); y+=38
+            txt('Sua agenda: '+agendas.agenda_jogador(j),y,cor=ui.SUAVE); y+=25
             ok,motivo=diplomacy.pode_presentear(jogo,j,outro)
             botao(pygame.Rect(x,y,util,30),'Enviar presente (10 ouro, +15 relação)','presente',outro.uid,ok)
             if not ok: txt(motivo,y+31,cor=(230,190,140))
             ativo=diplomacy.fronteiras_abertas(j,outro)
             botao(pygame.Rect(x,y+38,util,30),'Encerrar acordo' if ativo else 'Propor fronteiras abertas','encerrar' if ativo else 'propor',outro.uid)
             botao(pygame.Rect(x,y+76,util,30),'Trocar mapas conhecidos','trocar_mapas',outro.uid)
-            botao(pygame.Rect(x,y+114,util,30),'Comprar tecnologia disponível (20 ouro)','comprar_tecnologia',outro.uid,j.ouro>=20)
-            botao(pygame.Rect(x,y+152,util,30),'Comprar recurso estratégico (10 ouro)','comprar_recurso',outro.uid,j.ouro>=10)
+            ct=diplomatic_trade.custo_por_poder(j,outro,20); cr=diplomatic_trade.custo_por_poder(j,outro,10)
+            botao(pygame.Rect(x,y+114,util,30),f'VOCÊ fornece {ct} ouro  ⇄  ELES fornecem tecnologia','comprar_tecnologia',outro.uid,j.ouro>=ct)
+            botao(pygame.Rect(x,y+152,util,30),f'VOCÊ fornece {cr} ouro  ⇄  ELES fornecem recurso','comprar_recurso',outro.uid,j.ouro>=cr)
             pode,_=diplomacy.pode_declarar(jogo,j,outro)
             botao(pygame.Rect(x,y+190,util,30),'Declarar guerra','confirmar',outro.uid,pode)
         txt(jogo.dip_msg,y+226,cor=(245,210,150))

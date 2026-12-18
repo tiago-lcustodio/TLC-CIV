@@ -367,18 +367,18 @@ POLITICAS.update({
 })
 
 GOVERNOS = {
-    "Organização tribal": {"nome":"Organização tribal","vagas":1,"efeito":"Estrutura inicial; sem bônus adicionais.","icone":"alimento","requisitos":[],"modificadores":[]},
-    "Monarquia": {"nome":"Monarquia","vagas":2,"efeito":"+1 produção por cidade/turno","icone":"producao","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Cerimonial"}],"modificadores":[{"atributo":"producao_por_turno","valor":1,"escopo":"jogador","operacao":"somar"}]},
-    "Oligarquia": {"nome":"Oligarquia","vagas":2,"efeito":"+2 defesa das unidades militares","icone":"lealdade","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Arco e Flecha"}],"modificadores":[{"atributo":"defesa","valor":2,"escopo":"unidade","operacao":"somar","tags_alvo":["militar"]}]},
-    "República": {"nome":"República","vagas":2,"efeito":"+1 ouro por cidade/turno","icone":"ouro","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Comércio"}],"modificadores":[{"atributo":"ouro_por_turno","valor":1,"escopo":"jogador","operacao":"somar"}]},
+    "Organização tribal": {"nome":"Organização tribal","vagas":1,"efeito":"Comunidades flexíveis e apenas uma política; não impõe uma direção econômica.","icone":"alimento","requisitos":[],"modificadores":[]},
+    "Monarquia": {"nome":"Monarquia","vagas":2,"efeito":"Coroa e obras: +1 produção e +1 lealdade por cidade.","icone":"producao","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Cerimonial"}],"modificadores":[{"atributo":"producao_por_turno","valor":1,"escopo":"jogador","operacao":"somar"},{"atributo":"lealdade_por_turno","valor":1,"escopo":"jogador","operacao":"somar"}]},
+    "Oligarquia": {"nome":"Oligarquia","vagas":2,"efeito":"Elite guerreira: +2 defesa, +1 força militar e −1 felicidade.","icone":"lealdade","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Arco e Flecha"}],"modificadores":[{"atributo":"defesa","valor":2,"escopo":"unidade","operacao":"somar","tags_alvo":["militar"]},{"atributo":"forca","valor":1,"escopo":"unidade","operacao":"somar","tags_alvo":["militar"]},{"atributo":"felicidade_por_turno","valor":-1,"escopo":"jogador","operacao":"somar"}]},
+    "República": {"nome":"República","vagas":2,"efeito":"Cidadania comercial: +1 ouro e +1 cultura por cidade.","icone":"ouro","requisitos":[{"tipo":"tecnologia","id":"Organização Cívica"},{"tipo":"tecnologia","id":"Comércio"}],"modificadores":[{"atributo":"ouro_por_turno","valor":1,"escopo":"jogador","operacao":"somar"},{"atributo":"cultura_por_turno","valor":1,"escopo":"jogador","operacao":"somar"}]},
 }
 
 CRENCAS = {
-    'Colheitas sagradas': {'recurso': 'alimento', 'bonus': 1, 'efeito': '+1 alimento/cidade'},
-    'Ofícios devocionais': {'recurso': 'producao', 'bonus': 1, 'efeito': '+1 produção/cidade'},
-    'Tradição do conhecimento': {'recurso': 'ciencia', 'bonus': 1, 'efeito': '+1 ciência/cidade'},
-    'Oferendas comunitárias': {'recurso': 'fe', 'bonus': 1, 'efeito': '+1 fé/cidade'},
-    'Hospitalidade': {'recurso': 'ouro', 'bonus': 1, 'efeito': '+1 ouro/cidade'},
+    'Colheitas sagradas': {'recurso':'alimento','bonus':1,'efeito':'+1 alimento/cidade; fundação começa com maior pressão','pressao_inicial':10},
+    'Ofícios devocionais': {'recurso':'producao','bonus':1,'efeito':'+1 produção/cidade; difusão ativa +8','difusao':8},
+    'Tradição do conhecimento': {'recurso':'ciencia','bonus':1,'efeito':'+1 ciência/cidade; alcance ativo +2','alcance':2},
+    'Oferendas comunitárias': {'recurso':'fe','bonus':1,'efeito':'+1 fé/cidade; difusão custa 5 fé a menos','custo_difusao':-5},
+    'Hospitalidade': {'recurso':'ouro','bonus':1,'efeito':'+1 ouro/cidade; difusão ativa custa 3 fé a menos','custo_difusao':-3},
 }
 
 # Recursos que pertencem à civilização inteira, e não a uma cidade específica.

@@ -2,6 +2,14 @@
 from data import TECNOLOGIAS, RECURSOS_ESTRATEGICOS, ERAS
 import diplomacy
 
+def custo_por_poder(comprador,vendedor,base):
+    """Uma parte mais forte exige mais; uma parte mais fraca concede desconto."""
+    poder_c=max(1,len(comprador.cidades)*12+sum(getattr(u,'forca',0) for u in comprador.unidades))
+    poder_v=max(1,len(vendedor.cidades)*12+sum(getattr(u,'forca',0) for u in vendedor.unidades))
+    relacao=vendedor.humor_com(comprador.uid)
+    fator=max(.65,min(1.65,poder_v/poder_c)) * max(.8,min(1.25,1-relacao/250))
+    return max(1,round(base*fator))
+
 
 def normalizar(termos):
     termos=termos if isinstance(termos,dict) else {}
@@ -66,15 +74,17 @@ def trocar_mapas(jogo,a,b):
     return executar(jogo,a,b,{'mapa':True},{'mapa':True},True)
 
 
-def comprar_tecnologia(jogo,comprador,vendedor,custo=20):
+def comprar_tecnologia(jogo,comprador,vendedor,custo=None):
     if vendedor.humor_com(comprador.uid)<0:return False,'O parceiro não aceita vender tecnologia nesta relação.'
+    custo=custo_por_poder(comprador,vendedor,20) if custo is None else custo
     opcoes=tecnologias_transferiveis(vendedor,comprador)
     if not opcoes:return False,'Nenhuma tecnologia compatível disponível.'
     return executar(jogo,comprador,vendedor,{'ouro':custo},{'tecnologias':[opcoes[0]]},True)
 
 
-def comprar_recurso(jogo,comprador,vendedor,custo=10):
+def comprar_recurso(jogo,comprador,vendedor,custo=None):
     if vendedor.humor_com(comprador.uid)<0:return False,'O parceiro não aceita vender recursos nesta relação.'
+    custo=custo_por_poder(comprador,vendedor,10) if custo is None else custo
     opcoes=sorted(r for r,q in vendedor.recursos_estrategicos.items() if q>0)
     if not opcoes:return False,'O parceiro não possui recurso estratégico disponível.'
     return executar(jogo,comprador,vendedor,{'ouro':custo},{'recursos':{opcoes[0]:1}},True)
