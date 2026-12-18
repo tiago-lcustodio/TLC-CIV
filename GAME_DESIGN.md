@@ -234,3 +234,7 @@ A trilha usa o canal reservado 0, enquanto efeitos utilizam o conjunto de canais
 ### Orientação e trilha v0.50.4
 
 O minimapa é uma referência espacial permanente no canto inferior direito, independentemente da seleção de unidades. A música procedural evita uma única textura genérica: cada era combina escala, andamento, baixo e percussão coerentes com sua atmosfera, sem reutilizar gravações externas.
+
+### Trilha renderizada v0.50.5
+
+A trilha principal passa a ser formada por seis composições OGG originais e determinísticas, renderizadas offline. Menu, Antiguidade, Medieval, Renascimento, Industrial e Contemporânea diferem em andamento, instrumentação sintetizada, desenho melódico e padrão rítmico. O motor mantém transição automática por era, repetição contínua e a composição procedural em tempo real como contingência, nunca como primeira escolha quando os arquivos estão disponíveis.

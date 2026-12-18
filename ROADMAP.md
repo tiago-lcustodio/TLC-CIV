@@ -54,6 +54,7 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.50.2 (publicada) | Temas musicais por era, visão urbana arquitetônica, florestas configuráveis e conselhos não repetitivos |
 | 0.50.3 (publicada) | Loading, dez civilizações, oponentes por tamanho, minimapa no rodapé, agendas e áudio corrigidos |
 | 0.50.4 (publicada) | Minimap sempre no canto inferior direito e trilhas rítmicas temáticas para cada era |
+| 0.50.5 (publicada) | Seis composições originais em OGG, com arranjos por era e síntese procedural como fallback |
 
 ## Regras de entrega
 

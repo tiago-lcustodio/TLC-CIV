@@ -2,16 +2,17 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** **Alpha v0.50.4**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Alpha v0.50.5**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
-Florestas agrupadas cobrem parte da Grama e da Neve, concedem +1 Produção e podem ser configuradas como Poucas, Média ou Muitas no início da campanha. A visão urbana desenha a cidade no tile central com arquitetura correspondente à civilização, era, população, capital e muralhas. A trilha procedural muda em cada era, e conselhos já lidos não voltam a interromper turnos futuros.
+Florestas agrupadas cobrem parte da Grama e da Neve, concedem +1 Produção e podem ser configuradas como Poucas, Média ou Muitas no início da campanha. A visão urbana desenha a cidade no tile central com arquitetura correspondente à civilização, era, população, capital e muralhas. A trilha renderizada muda em cada era, e conselhos já lidos não voltam a interromper turnos futuros.
 
 Romanos, Egípcios, Gregos, Persas, Fenícios, Celtas, Chineses, Indianos, Japoneses e Astecas formam o catálogo de dez civilizações. Mapas 36/72/144/288 admitem respectivamente até 3/5/7/9 adversários. Uma tela de loading cobre a geração; o minimapa ocupa o canto inferior direito ao lado da ficha da unidade. A música usa canal reservado e volume próprio para não ser abafada pelos efeitos.
 
-<img width="1095" height="742" alt="image" src="https://github.com/user-attachments/assets/059cd240-6b4a-496f-b273-5bf4d2573196" />
+<img width="1095" height="742" alt="TLC CIV em jogo" src="https://github.com/user-attachments/assets/059cd240-6b4a-496f-b273-5bf4d2573196" />
 
+<img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
 
 ## Executar
 
@@ -26,7 +27,7 @@ python -m venv .venv
 No Linux, utilize `.venv/bin/python` no lugar do executável acima.
 O projeto utiliza Pygame Community Edition (`import pygame`); o jogo já foi iniciado com Python 3.14 no Windows. Não instale pygame e pygame-ce no mesmo ambiente.
 
-Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. Música e efeitos são gerados pelo próprio código. Clique em “Som” para silenciar e use a roda do mouse no menu principal para ajustar o volume.
+Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. A música usa composições OGG originais incluídas no projeto, com síntese procedural como fallback; os efeitos continuam gerados pelo código. Clique em “Som” para silenciar e use a roda do mouse no menu principal para ajustar o volume.
 
 ## Testes
 

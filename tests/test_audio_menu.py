@@ -35,6 +35,8 @@ def test_audio_procedural_e_figuras_finais_renderizam():
         temas=[audio.SISTEMA._trilha(audio.tema_era(era)).get_raw()
                for era in ('Antiga','Medieval','Renascentista','Industrial','Contemporânea')]
         assert len(set(temas))==5
+        assert all((audio.PASTA_MUSICA/nome).is_file() for nome in
+                   ('menu.ogg','antiga.ogg','medieval.ogg','renascimento.ogg','industrial.ogg','contemporanea.ogg'))
         sistema=audio.SistemaAudio()
         assert sistema.musica('menu')
         assert sistema._canal.get_busy() and sistema._canal.get_sound() is sistema._musica

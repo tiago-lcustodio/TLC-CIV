@@ -2396,7 +2396,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.4 — Alpha',['Dez civilizações, até nove adversários conforme o mapa, loading dedicado e minimapa sempre no canto inferior direito.','Trilhas temáticas e rítmicas por era, atividades contextuais não repetitivas, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.5 — Alpha',['Dez civilizações, até nove adversários conforme o mapa, loading dedicado e minimapa sempre no canto inferior direito.','Seis composições originais renderizadas, atividades contextuais não repetitivas, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

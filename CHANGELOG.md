@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.50.5 Alpha — trilha sonora renderizada
+
+- Seis composições instrumentais originais em OGG: menu, Antiguidade, Medieval, Renascimento, Industrial e Contemporânea.
+- Arranjos em camadas com melodia, harmonia, baixo, percussão, panorama estéreo e reverberação; cada era possui instrumentação e andamento próprios.
+- Reprodução contínua por arquivo, com emenda curta para looping e troca automática na mudança de era.
+- Síntese procedural anterior preservada como fallback quando um arquivo de música estiver ausente ou inválido.
+- Gerador determinístico incluído em `tools/generate_music.py`, permitindo reproduzir e evoluir as composições sem arquivos-fonte proprietários.
+
 ## 0.50.4 Alpha — orientação e identidade musical
 
 - O minimapa permanece ancorado no canto inferior direito mesmo sem uma unidade selecionada.

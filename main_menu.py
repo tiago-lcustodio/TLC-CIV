@@ -48,7 +48,7 @@ class MenuPrincipal:
                     if e.type==pygame.VIDEORESIZE:self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30); continue
             nome=self.titulo.render('TLC CIV',True,(244,226,173)); self.tela.blit(nome,(max(35,w//2-330),46))
-            self.tela.blit(self.subtitulo.render('ALPHA 0.50.4  •  Construa uma civilização através de cinco eras',True,(211,222,224)),(max(37,w//2-328),104))
+            self.tela.blit(self.subtitulo.render('ALPHA 0.50.5  •  Construa uma civilização através de cinco eras',True,(211,222,224)),(max(37,w//2-328),104))
             retrato=leader_art.retrato('Romanos','Augusto','M',(150,190)); self.tela.blit(retrato,(w-205,35))
             largura=min(660,w-70); x=(w-largura)//2; y=max(155,h//2-100); gap=12; ch=82
             rapido=pygame.Rect(x,y,largura,ch); personalizado=pygame.Rect(x,y+ch+gap,largura,ch); carregar=pygame.Rect(x,y+2*(ch+gap),largura,ch)
