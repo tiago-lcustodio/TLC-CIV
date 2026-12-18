@@ -71,14 +71,14 @@ def _no(jogo,nome,rect,taxa):
     desloc=24 if tem_icone else 15
     texto(jogo,nome,jogo.fonte_negrito,(246,244,237),x+desloc,y,rect.width-18-desloc)
     texto(jogo,situacao,jogo.fonte_pequena,borda,x,y+22,rect.width-18)
-    custo = dados['custo_ciencia']
+    custo = research.custo_ciencia(nome,jogo)
     if situacao == 'Em pesquisa':
         progresso = j.progresso_pesquisa
         detalhe = f'{progresso}/{custo} ciência'
     elif situacao == 'Concluída':
         detalhe = f'{custo} ciência | concluída'
     else:
-        eta = research.estimativa(j,nome,taxa) if situacao=='Disponível' else None
+        eta = research.estimativa(j,nome,taxa,jogo) if situacao=='Disponível' else None
         detalhe = f'{custo} ciência' + (f' | ~{eta}t' if eta is not None else '')
     texto(jogo,detalhe,jogo.fonte_pequena,(222,226,230),x,y+40,rect.width-18)
     barra = pygame.Rect(x,rect.bottom-12,rect.width-18,5)
@@ -102,7 +102,7 @@ def desenhar(jogo):
     texto(jogo,'Árvore tecnológica',jogo.fonte_grande,(245,235,190),x,caixa.y+12,util-76)
     texto(jogo,f'Era {j.era} | Ciência: {j.ciencia} | {taxa:+g}/turno',jogo.fonte_negrito,(225,225,230),x,caixa.y+43,util)
     atual = j.pesquisa_atual
-    atual_txt = f'{atual} — {j.progresso_pesquisa}/{TECNOLOGIAS.get(atual,{}).get("custo_ciencia","?")}' if atual else 'Nenhuma pesquisa ativa'
+    atual_txt = f'{atual} — {j.progresso_pesquisa}/{research.custo_ciencia(atual,jogo)}' if atual else 'Nenhuma pesquisa ativa'
     texto(jogo,atual_txt,jogo.fonte_pequena,(170,202,237),x,caixa.y+64,util)
     fechar = pygame.Rect(caixa.right-76,caixa.y+12,62,27)
     jogo.botao(fechar,'Fechar')
@@ -169,7 +169,7 @@ def desenhar(jogo):
     if dados:
         situacao = estado(jogo,foco)
         ok,motivo = research.verificar_pesquisa(j,foco,jogo)
-        texto(jogo,f'{foco}  |  {situacao}  |  {dados["custo_ciencia"]} ciência',
+        texto(jogo,f'{foco}  |  {situacao}  |  {research.custo_ciencia(foco,jogo)} ciência',
               jogo.fonte_negrito,CORES[situacao][1],x,y,util)
         prereqs = dependencias(dados)
         texto(jogo,'Pré-requisitos: '+(', '.join(prereqs) or 'nenhum'),jogo.fonte_pequena,(220,222,225),x,y+23,util)

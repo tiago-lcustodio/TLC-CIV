@@ -18,6 +18,7 @@ class MenuConfiguracao:
                 'largura_mapa':tam,'altura_mapa':tam,'civilizacao':civ,'nome_cor_jogador':cor,
                 'lider_id':leaders.opcoes(civ)[0]['id'],'cor_jogador':CORES_JOGADOR[cor],
                 'numero_cpus':3,'dificuldade':'Padrão','limite_turnos':LIMITE_PADRAO,
+                'ritmo_partida':'Padrão',
                 'conselheiros_auto':True,'densidade_rios':'Médio','densidade_florestas':'Média','densidade_cidades_estado':'Média',
                 'densidade_barbaros':'Médio','seed':random.SystemRandom().randrange(1,2_147_483_647)}
 
@@ -36,6 +37,7 @@ class MenuConfiguracao:
         self.aba='civ'
         self.dificuldades = list(DIFICULDADES); self.indice_dif = self.dificuldades.index('Padrão') if 'Padrão' in self.dificuldades else 0
         self.numero_cpus = 3
+        self.ritmos=['Rápido','Padrão','Épico']; self.indice_ritmo=1
         self.conselheiros_auto = True
         self.limites_turnos=[50,LIMITE_PADRAO,150,200,0]
         self.indice_limite=1
@@ -94,7 +96,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.50.6 ALPHA', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.51.0 ALPHA', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
@@ -115,6 +117,7 @@ class MenuConfiguracao:
                 ('Cor do jogador',self.cores[self.indice_cor],'cor'),
                 ('Adversários CPU',f'{self.numero_cpus} (máx. {limite_oponentes_mapa(self.tamanhos[self.indice_tamanho])})','cpu'),
                 ('Dificuldade',self.dificuldades[self.indice_dif],'dif'),
+                ('Ritmo da partida',self.ritmos[self.indice_ritmo],'ritmo'),
                 ('Tamanho do mapa',f'{self.tamanhos[self.indice_tamanho]} x {self.tamanhos[self.indice_tamanho]}','tam'),
                 ('Densidade de rios',self.densidades_rios[self.indice_rios],'rios'),
                 ('Quantidade de florestas',self.densidades_florestas[self.indice_florestas],'florestas'),
@@ -124,7 +127,7 @@ class MenuConfiguracao:
                 ('Limite de turnos',str(self.limites_turnos[self.indice_limite]) if self.limites_turnos[self.indice_limite] else 'Sem limite','limite'),
                 ('Dicas dos conselheiros','Sim' if self.conselheiros_auto else 'Não','conselheiros'),
             ]
-            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite','conselheiros'},'mapa':{'tam','rios','florestas','cidades_estado','barbaros'},'terrenos':set()}
+            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','ritmo','seed','limite','conselheiros'},'mapa':{'tam','rios','florestas','cidades_estado','barbaros'},'terrenos':set()}
             for rotulo,valor,chave in linhas:
                 if chave not in grupos[self.aba]: continue
                 self.tela.blit(self.fonte_pequena.render(f'{rotulo}: {valor}',True,(230,230,230)),(x,y+8))
@@ -181,6 +184,7 @@ class MenuConfiguracao:
                         elif chave=='cor': self.indice_cor=(self.indice_cor+d)%len(self.cores)
                         elif chave=='cpu': self.numero_cpus=max(0,min(limite_oponentes_mapa(self.tamanhos[self.indice_tamanho]),self.numero_cpus+d))
                         elif chave=='dif': self.indice_dif=(self.indice_dif+d)%len(self.dificuldades)
+                        elif chave=='ritmo': self.indice_ritmo=(self.indice_ritmo+d)%len(self.ritmos)
                         elif chave=='tam':
                             self.indice_tamanho=(self.indice_tamanho+d)%len(self.tamanhos)
                             self.numero_cpus=min(self.numero_cpus,limite_oponentes_mapa(self.tamanhos[self.indice_tamanho]))
@@ -198,6 +202,7 @@ class MenuConfiguracao:
                                 'lider_id':leaders.opcoes(self.civilizacoes[self.indice_civ])[self.indice_lider]['id'],
                                 'cor_jogador':CORES_JOGADOR[nome_cor],'numero_cpus':self.numero_cpus,
                                 'dificuldade':self.dificuldades[self.indice_dif],
+                                'ritmo_partida':self.ritmos[self.indice_ritmo],
                                 'limite_turnos':self.limites_turnos[self.indice_limite],
                                 'conselheiros_auto':self.conselheiros_auto,
                                 'densidade_rios':self.densidades_rios[self.indice_rios],

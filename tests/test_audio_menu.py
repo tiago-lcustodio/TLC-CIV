@@ -12,6 +12,7 @@ def test_jogo_rapido_gera_configuracao_completa():
     assert c['numero_cpus']==3
     assert c['dificuldade']=='Padrão'
     assert c['limite_turnos']==100
+    assert c['ritmo_partida']=='Padrão'
     assert sum(c['percentuais'].values())==100
     assert c['conselheiros_auto'] is True
 

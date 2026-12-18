@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.51.0 Alpha — ritmo histórico e passagem de eras
+
+- Nova opção independente de dificuldade: ritmo Rápido, Padrão ou Épico. O Padrão alonga a Antiguidade em 70% e aumenta progressivamente os custos posteriores para conter o crescimento da ciência urbana.
+- Avançar para a era seguinte exige ao menos 65% das tecnologias da era atual, preservando caminhos diferentes sem permitir saltos históricos excessivos.
+- Mudança de era recebe tela vetorial própria, anúncio “Uma nova era se inicia”, marco tecnológico, nova música e alinhamento do calendário ao período alcançado.
+- Calendário recalibrado em cinco faixas históricas; saves anteriores assumem ritmo Padrão e conservam tecnologias e ciência investida.
+- Civilizações começam em uma região proporcional ao número de povos, reduzindo as distâncias artificiais dos mapas grandes; Batedores passam a revelar raio 3.
+- Árvore tecnológica, estimativas, IA e processamento utilizam o mesmo custo efetivo do ritmo escolhido.
+
 ## 0.50.6 Alpha — variações musicais e fluxo de registros
 
 - As seis músicas passam por introdução, tema completo, variação harmônica, respiro, clímax com contramelodia e reprise, alternando dedilhados, baixos, percussão e densidade.

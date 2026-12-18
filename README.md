@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** **Alpha v0.50.6**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Alpha v0.51.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
@@ -27,7 +27,7 @@ python -m venv .venv
 No Linux, utilize `.venv/bin/python` no lugar do executável acima.
 O projeto utiliza Pygame Community Edition (`import pygame`); o jogo já foi iniciado com Python 3.14 no Windows. Não instale pygame e pygame-ce no mesmo ambiente.
 
-Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. A música usa composições OGG originais incluídas no projeto, com síntese procedural como fallback; os efeitos continuam gerados pelo código. Clique em “Som” para silenciar e use a roda do mouse no menu principal para ajustar o volume.
+Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. O ritmo Rápido, Padrão ou Épico controla o custo histórico sem alterar a inteligência da IA. A música usa composições OGG originais incluídas no projeto, com síntese procedural como fallback; os efeitos continuam gerados pelo código. Clique em “Som” para silenciar e use a roda do mouse no menu principal para ajustar o volume.
 
 ## Testes
 

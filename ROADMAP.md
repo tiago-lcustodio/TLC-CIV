@@ -56,6 +56,7 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.50.4 (publicada) | Minimap sempre no canto inferior direito e trilhas rítmicas temáticas para cada era |
 | 0.50.5 (publicada) | Seis composições originais em OGG, com arranjos por era e síntese procedural como fallback |
 | 0.50.6 (publicada) | Trilhas divididas em movimentos, Registros fecháveis por turno e minimapa sem título sobreposto |
+| 0.51.0 (publicada) | Ritmo histórico configurável, custos progressivos, domínio mínimo por era, transição solene e contatos mais próximos |
 
 ## Regras de entrega
 

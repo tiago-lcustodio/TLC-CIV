@@ -29,7 +29,8 @@ class TestIndustrialContent(unittest.TestCase):
 
     def test_primeira_pesquisa_avanca_era(self):
         self.j.era='Renascentista'
-        self.j.tecnologias.update(['Humanismo','Imprensa'])
+        renascentistas=[n for n,d in TECNOLOGIAS.items() if d['era']=='Renascentista']
+        self.j.tecnologias.update(renascentistas[:7]+['Humanismo','Imprensa'])
         self.assertTrue(research.selecionar(self.j,'Iluminismo')[0])
         self.j.ciencia=TECNOLOGIAS['Iluminismo']['custo_ciencia']
         self.assertEqual(research.processar(self.j,20),'Iluminismo')

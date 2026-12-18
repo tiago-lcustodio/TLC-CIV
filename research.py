@@ -1,8 +1,33 @@
 """Motor de pesquisa compartilhado pelo humano e pela IA, sem Pygame."""
+import math
 from data import TECNOLOGIAS, ERAS
 from requirements import MotorRequisitos
 from events import ON_TECH_RESEARCHED
 from economy import estimar_turnos
+
+RITMOS={
+    'Rápido': {'Antiga':1.0,'Medieval':1.1,'Renascentista':1.2,'Industrial':1.3,'Contemporânea':1.4},
+    'Padrão': {'Antiga':1.7,'Medieval':1.9,'Renascentista':2.1,'Industrial':2.3,'Contemporânea':2.5},
+    'Épico': {'Antiga':2.5,'Medieval':2.8,'Renascentista':3.1,'Industrial':3.4,'Contemporânea':3.7},
+}
+COBERTURA_ERA=.65
+
+
+def ritmo(jogo=None):
+    return getattr(jogo,'configuracao',{}).get('ritmo_partida','Padrão') if jogo is not None else 'Rápido'
+
+
+def custo_ciencia(nome,jogo=None):
+    dados=TECNOLOGIAS[nome]
+    if jogo is None:return dados['custo_ciencia']
+    multiplicador=RITMOS.get(ritmo(jogo),RITMOS['Padrão'])[dados['era']]
+    return int(math.ceil(dados['custo_ciencia']*multiplicador))
+
+
+def progresso_era(jogador,era):
+    catalogo=[n for n,d in TECNOLOGIAS.items() if d['era']==era]
+    concluidas=sum(n in jogador.tecnologias for n in catalogo)
+    return concluidas,len(catalogo)
 
 
 def validar_catalogo(catalogo=None):
@@ -53,6 +78,11 @@ def verificar_pesquisa(jogador, nome, jogo=None):
         return False, 'Requer: ' + ', '.join(faltam)
     if ERAS.index(dados['era']) > ERAS.index(jogador.era) + 1:
         return False, 'Requer avanço para a era anterior.'
+    if ERAS.index(dados['era']) > ERAS.index(jogador.era):
+        concluidas,total=progresso_era(jogador,jogador.era)
+        minimo=math.ceil(total*COBERTURA_ERA)
+        if concluidas<minimo:
+            return False, f'Requer domínio da Era {jogador.era}: {concluidas}/{minimo} tecnologias.'
     return MotorRequisitos.verificar(dados, jogador, jogo=jogo)
 
 
@@ -82,17 +112,16 @@ def escolher_ia(jogador, jogo=None):
     opcoes = disponiveis(jogador, jogo)
     if not opcoes:
         return None
-    ordenadas=sorted(opcoes,key=lambda n:(TECNOLOGIAS[n]['custo_ciencia']+leaders.prioridade_pesquisa(jogador,n),n))
+    ordenadas=sorted(opcoes,key=lambda n:(custo_ciencia(n,jogo)+leaders.prioridade_pesquisa(jogador,n),n))
     nome=ai_quality.escolher(jogo,jogador,ordenadas,critica=True)
     selecionar(jogador, nome, jogo)
     return nome
 
 
-def estimativa(jogador, nome, taxa):
-    dados = TECNOLOGIAS[nome]
+def estimativa(jogador, nome, taxa, jogo=None):
     investido = jogador.progresso_pesquisa if jogador.pesquisa_atual == nome else 0
     saldo = max(0, jogador.ciencia)
-    restante = max(0, dados['custo_ciencia'] - investido - saldo)
+    restante = max(0, custo_ciencia(nome,jogo) - investido - saldo)
     eta = estimar_turnos(restante, 0, taxa)
     return max(1, eta) if eta is not None else None
 
@@ -102,7 +131,7 @@ def processar(jogador, turno, eventos=None, jogo=None):
     if nome is None or not verificar_pesquisa(jogador, nome, jogo)[0]:
         return None
     dados = TECNOLOGIAS[nome]
-    custo = dados['custo_ciencia']
+    custo = custo_ciencia(nome,jogo)
     falta = max(0, custo - jogador.progresso_pesquisa)
     investimento = min(falta, max(0, jogador.ciencia))
     jogador.ciencia -= investimento

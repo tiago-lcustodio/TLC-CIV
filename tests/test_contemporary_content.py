@@ -27,7 +27,8 @@ class TestContemporaryContent(unittest.TestCase):
 
     def test_primeira_pesquisa_avanca_era_final(self):
         self.j.era='Industrial'
-        self.j.tecnologias.update(['Industrialização','Ferrovias'])
+        industriais=[n for n,d in TECNOLOGIAS.items() if d['era']=='Industrial']
+        self.j.tecnologias.update(industriais[:7]+['Industrialização','Ferrovias'])
         self.assertTrue(research.selecionar(self.j,'Combustão')[0])
         self.j.ciencia=TECNOLOGIAS['Combustão']['custo_ciencia']
         self.assertEqual(research.processar(self.j,20),'Combustão')

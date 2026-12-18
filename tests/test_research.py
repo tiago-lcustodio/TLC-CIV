@@ -120,6 +120,16 @@ class TestResearch(unittest.TestCase):
         self.j.ciencia = 10
         self.assertEqual(research.estimativa(self.j, 'Agricultura', 0), 1)
 
+    def test_ritmo_padrao_e_cobertura_minima_da_era(self):
+        jogo=SimpleNamespace(configuracao={'ritmo_partida':'Padrão'})
+        self.assertEqual(research.custo_ciencia('Agricultura',jogo),11)
+        self.j.tecnologias.update(['Organização Cívica','Montaria'])
+        ok,motivo=research.verificar_pesquisa(self.j,'Feudalismo',jogo)
+        self.assertFalse(ok); self.assertIn('domínio da Era Antiga',motivo)
+        antigas=[n for n,d in TECNOLOGIAS.items() if d['era']=='Antiga']
+        self.j.tecnologias.update(antigas[:12])
+        self.assertTrue(research.verificar_pesquisa(self.j,'Feudalismo',jogo)[0])
+
 
 if __name__ == '__main__':
     unittest.main()

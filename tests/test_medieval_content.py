@@ -28,7 +28,8 @@ class TestMedievalContent(unittest.TestCase):
         self.assertEqual(ERAS[1],'Medieval')
 
     def test_primeira_pesquisa_avanca_era(self):
-        self.j.tecnologias.update(['Organização Cívica','Montaria'])
+        antigas=[n for n,d in TECNOLOGIAS.items() if d['era']=='Antiga']
+        self.j.tecnologias.update(antigas[:12]+['Organização Cívica','Montaria'])
         self.assertTrue(research.selecionar(self.j,'Feudalismo')[0])
         self.j.ciencia=TECNOLOGIAS['Feudalismo']['custo_ciencia']
         self.assertEqual(research.processar(self.j,20),'Feudalismo')

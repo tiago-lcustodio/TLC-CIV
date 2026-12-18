@@ -101,11 +101,15 @@ def sequencia_proximo_turno(self):
         if not jogador.humano:
             research.escolher_ia(jogador, self)
         antes = diario.desbloqueios(jogador,self) if jogador.humano and jogador.pesquisa_atual else set()
+        era_anterior=jogador.era
         nome = research.processar(jogador, self.turno, self.eventos, self)
         if nome:
             texto=f'{jogador.civilizacao}: pesquisa concluída — {nome}.'
             self._mensagens_processamento_turno.append(texto)
             if jogador.humano:
+                if jogador.era!=era_anterior:
+                    self.calendario.alinhar_era(jogador.era)
+                    self._nova_era_pendente={'era':jogador.era,'tecnologia':nome}
                 sugestao=' Escolha a próxima pesquisa em Atividades.' if research.disponiveis(jogador,self) else ' Todas as tecnologias disponíveis foram pesquisadas.'
                 novos=diario.desbloqueios(jogador,self)-antes
                 desbloqueados=diario.texto_desbloqueios(novos)

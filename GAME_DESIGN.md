@@ -242,3 +242,9 @@ A trilha principal passa a ser formada por seis composições OGG originais e de
 ### Variação e controle v0.50.6
 
 Cada composição possui seis movimentos de quatro compassos: introdução esparsa, exposição do tema, variação harmônica com dedilhado, respiro grave, clímax com contramelodia e reprise transformada. As camadas entram e saem para evitar a repetição contínua do mesmo motivo. Registros com autoabertura podem ser dispensados pelo restante do turno; pendências persistentes voltam somente na preparação do turno seguinte. O minimapa deixa de ter título externo, preservando espaço no rodapé.
+
+### Ritmo histórico v0.51.0
+
+Dificuldade define a qualidade decisória da IA; ritmo define separadamente o custo da pesquisa. Rápido se aproxima dos custos originais, Padrão aplica multiplicadores de 1,7 a 2,5 ao longo das eras e Épico, de 2,5 a 3,7. A progressão exige 65% do catálogo da era corrente antes de iniciar a seguinte. O calendário avança por faixas e nunca permanece anterior ao marco da era conquistada: Medieval 500, Renascentista 1400, Industrial 1750 e Contemporânea 1945.
+
+Em novas partidas, o humano começa no centro e os adversários em um anel cuja distância cresce com a quantidade de civilizações, não com toda a extensão do mapa. Isso mantém espaço exterior para expansão, bárbaros e cidades-estado sem adiar o primeiro contato por dezenas de turnos. Batedores revelam raio 3; outras unidades preservam raio 2.

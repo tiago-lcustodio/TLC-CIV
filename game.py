@@ -65,6 +65,7 @@ import map_ui
 import advisors
 import advisors_ui
 import audio
+import era_ui
 import leaders
 import agendas
 import leader_art
@@ -109,6 +110,7 @@ class Jogo:
         self.configuracao['numero_cpus']=max(0,min(int(self.configuracao.get('numero_cpus',0)),
                                                    limite_oponentes_mapa(tamanho),len(CIVILIZACOES)-1))
         self.configuracao.setdefault('limite_turnos',victory.LIMITE_PADRAO)
+        self.configuracao.setdefault('ritmo_partida','Padrão')
         self.resultado_partida=None
         self.fonte = pygame.font.SysFont('arial', 16)
         self.fonte_pequena = pygame.font.SysFont('arial', 13)
@@ -232,13 +234,12 @@ class Jogo:
 
     def _criar_posicoes_iniciais(self):
         import math
-        n=len(self.jogadores); colunas=max(1,math.ceil(math.sqrt(n*self.mundo.largura/max(1,self.mundo.altura))))
-        linhas=max(1,math.ceil(n/colunas))
-        grade=[((2*x+1)*self.mundo.largura//(2*colunas),(2*y+1)*self.mundo.altura//(2*linhas))
-               for y in range(linhas) for x in range(colunas)]
+        n=len(self.jogadores)
         centro=(self.mundo.largura//2,self.mundo.altura//2)
-        grade.sort(key=lambda p:self.mundo.distancia(p,centro))
-        alvos=grade[:n]
+        raio=min(min(self.mundo.largura,self.mundo.altura)//3,max(10,3*n))
+        alvos=[centro]+[(round(centro[0]+raio*math.cos(2*math.pi*i/max(1,n-1)))%self.mundo.largura,
+                         max(0,min(self.mundo.altura-1,round(centro[1]+raio*math.sin(2*math.pi*i/max(1,n-1))))))
+                        for i in range(max(0,n-1))]
         ocupadas = set()
         for jogador, alvo in zip(self.jogadores, alvos):
             x, y = self._posicao_passavel_proxima(*alvo, ocupadas)
@@ -460,6 +461,7 @@ class Jogo:
 
     def _aplicar_save(self, dados):
         self.configuracao=dict(dados['configuracao'])
+        self.configuracao.setdefault('ritmo_partida','Padrão')
         md=dados['mundo']
         self.mundo=Mundo(md['largura'],md['altura'],md['percentuais'],seed=md['seed'],densidade_rios=md.get('densidade_rios','Médio'),densidade_florestas=md.get('densidade_florestas','Média'))
         self.mundo.tiles=md['tiles']
@@ -683,7 +685,7 @@ class Jogo:
         jogador.visivel = set()
         for u in jogador.unidades:
             if not u.esta_embarcada:
-                self.revelar_area(u.x, u.y, 2, jogador.visivel)
+                self.revelar_area(u.x, u.y,3 if u.tipo=='Batedor' else 2,jogador.visivel)
         for c in jogador.cidades:
             self.revelar_area(c.x, c.y, 3, jogador.visivel)
             jogador.visivel.update(self.territorio_cidade(c))
@@ -1411,10 +1413,13 @@ class Jogo:
             audio.efeito('vitoria' if self.resultado_partida.get('vitoria') else 'derrota')
             return
         self.selecionar_proxima_unidade(preservar_mensagem=True)
-        if self.modal is None:
-            self._abrir_proxima_saudacao()
         advisors.preparar_turno(self)
         audio.musica(audio.tema_era(self.jogador_humano.era))
+        nova=getattr(self,'_nova_era_pendente',None)
+        if nova:
+            self._nova_era_pendente=None; era_ui.abrir(self,nova['era'],nova.get('tecnologia'))
+        elif self.modal is None:
+            self._abrir_proxima_saudacao()
         self._solicitar_atividades_auto()
         qtd=len(activities.listar(self))
         if qtd: self.mensagem+=f' | Atividades: {qtd} pendência(s).'
@@ -2207,6 +2212,9 @@ class Jogo:
         if self.modal=='atividades':
             activities_ui.tratar_evento(self,e)
             return
+        if self.modal=='nova_era':
+            era_ui.tratar_evento(self,e)
+            return
         if self.modal=='conselheiros':
             advisors_ui.tratar_evento(self,e)
             return
@@ -2395,11 +2403,12 @@ class Jogo:
             elif self.modal=='vista_cidade': city_view_ui.desenhar(self)
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
             elif self.modal=='atividades': activities_ui.desenhar(self)
+            elif self.modal=='nova_era': era_ui.desenhar(self)
             elif self.modal=='conselheiros': advisors_ui.desenhar(self)
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.6 — Alpha',['Dez civilizações, até nove adversários conforme o mapa, loading dedicado e minimapa limpo no canto inferior direito.','Trilhas em seis movimentos, Registros dispensáveis no turno e reabertos no seguinte se necessário, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.51.0 — Alpha',['Ritmos Rápido, Padrão e Épico, progressão histórica recalibrada e apresentação de mudança de era.','Exploração e contatos mais proporcionais ao mapa, trilhas em seis movimentos, IA, diplomacia, guerra, comércio, religião, cultura e save/load.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

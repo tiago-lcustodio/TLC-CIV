@@ -30,7 +30,8 @@ class TestRenaissanceContent(unittest.TestCase):
 
     def test_primeira_pesquisa_avanca_era(self):
         self.j.era='Medieval'
-        self.j.tecnologias.update(['Escolástica','Administração Real'])
+        medievais=[n for n,d in TECNOLOGIAS.items() if d['era']=='Medieval']
+        self.j.tecnologias.update(medievais[:6]+['Escolástica','Administração Real'])
         self.assertTrue(research.selecionar(self.j,'Humanismo')[0])
         self.j.ciencia=TECNOLOGIAS['Humanismo']['custo_ciencia']
         self.assertEqual(research.processar(self.j,20),'Humanismo')

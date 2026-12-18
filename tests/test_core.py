@@ -56,9 +56,11 @@ class TestCore(unittest.TestCase):
     def test_calendario(self):
         calendario = CalendarioJogo()
         self.assertEqual(calendario.ano, -4000)
-        self.assertEqual(calendario.avancar(), -3950)
+        self.assertEqual(calendario.avancar(), -3925)
         calendario.ano = -25
-        self.assertEqual(calendario.avancar(), 1)
+        self.assertEqual(calendario.avancar(), 50)
+        calendario.alinhar_era('Medieval')
+        self.assertEqual(calendario.ano,500)
 
     def test_versoes_save(self):
         with tempfile.TemporaryDirectory() as pasta:
