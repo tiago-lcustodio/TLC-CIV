@@ -27,6 +27,9 @@ def test_audio_procedural_e_figuras_finais_renderizam():
     try:
         assert audio.SISTEMA._efeito('cidade').get_length()>.4
         assert audio.SISTEMA._trilha('menu').get_length()>11
+        temas=[audio.SISTEMA._trilha(audio.tema_era(era)).get_raw()
+               for era in ('Antiga','Medieval','Renascentista','Industrial','Contemporânea')]
+        assert len(set(temas))==5
         tela=pygame.Surface((200,200))
         jogo=type('J',(),{'tela':tela})()
         victory_ui._emblema(jogo,(60,60),True)

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.50.2 Alpha — acabamento final da campanha
+
+- Menu preserva sua trilha própria e cada uma das cinco eras recebe um tema procedural original, trocado automaticamente quando o jogador avança historicamente.
+- A visão urbana mostra a cidade no tile central; arquitetura, porte, capital e muralhas acompanham o estado real, enquanto terrenos vizinhos ganham leitura visual de água, relevo, recursos, melhorias e cobertura florestal.
+- Florestas passam a ser cobertura natural agrupada sobre Grama e Neve, com +1 Produção. A criação personalizada oferece Poucas, Média ou Muitas; o Jogo simples usa Média.
+- O mapa, o minimapa, o tooltip, a economia urbana, a auditoria e o save/load reconhecem a nova camada florestal.
+- Cada conselho recebe identidade persistente. Uma orientação já exibida automaticamente ou marcada como lida continua acessível no Conselho, mas não volta a abrir sozinha.
+- Formato de save 4 preservado; saves anteriores carregam sem florestas retroativas e sem histórico de conselhos. Metadado atualizado para 0.50.2.
+- Validação automatizada ampliada para 350 testes.
+
 ## 0.50.1 Alpha — mundo cilíndrico
 
 - As bordas leste e oeste do mapa agora se conectam; norte e sul permanecem limitados.

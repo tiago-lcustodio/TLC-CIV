@@ -10,6 +10,10 @@ def abrir(jogo,area='administracao',automatico=False):
     jogo.cons_area=area if area in advisors.AREAS else 'administracao'
     jogo.cons_acoes=[]; jogo.cons_automatico=automatico
     jogo._conselho_auto_pendente=False
+    if automatico:
+        dica=next((d for d in advisors.dicas(jogo,jogo.cons_area)
+                   if d['id'] not in jogo.conselhos_lidos and d['prioridade']>=70),None)
+        if dica: advisors.marcar_lido(jogo,dica['id'])
 
 
 def desenhar(jogo):
@@ -41,6 +45,8 @@ def desenhar(jogo):
         rotulo='Prioridade' if dica['prioridade']>=90 else 'Atenção' if dica['prioridade']>=70 else 'Orientação'
         ui.texto(jogo,rotulo,dx+12,yy+8,largura-24,jogo.fonte_negrito,d['cor'])
         jogo.desenhar_texto_quebrado(dica['texto'],jogo.fonte_pequena,ui.TEXTO,dx+12,yy+29,largura-24,2,yy+66)
+        lida=dica['id'] in jogo.conselhos_lidos
+        botao(pygame.Rect(dx+largura-92,yy+7,80,22),'Lida' if lida else 'Marcar lida','lida',dica['id'],ativo=not lida)
         yy+=80
         if yy+72>r.bottom-34:break
     if jogo.cons_automatico:
@@ -57,4 +63,5 @@ def tratar_evento(jogo,e):
         elif acao=='auto':
             jogo.conselheiros_auto=not jogo.conselheiros_auto
             jogo.configuracao['conselheiros_auto']=jogo.conselheiros_auto
+        elif acao=='lida': advisors.marcar_lido(jogo,valor)
         return

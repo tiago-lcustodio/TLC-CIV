@@ -21,6 +21,7 @@ def verificar(jogo):
     exigir(len(uids)==len(jogo.jogadores),'UIDs de jogador duplicados')
     exigir(type(getattr(jogo,'ativ_auto',True)) is bool,'Autoabertura de atividades inválida')
     exigir(type(getattr(jogo,'conselheiros_auto',True)) is bool,'Preferência dos conselheiros inválida')
+    exigir(isinstance(getattr(jogo,'conselhos_lidos',set()),set),'Histórico de conselhos inválido')
     for nome,lista in [('cidade',jogo.cidades),('unidade',jogo.unidades)]:
         ids=[e.id for e in lista]
         exigir(all(ids) and len(ids)==len(set(ids)),f'ID ausente ou duplicado: {nome}')
@@ -159,11 +160,13 @@ def estado_comparavel(jogo):
     # listas/tuplas e a ordem das coleções de coordenadas.
     mundo=d['mundo']
     mapa={k:mundo[k] for k in ('largura','altura','seed','tiles','estradas')}
+    mapa['florestas']=mundo.get('florestas',[])
     for k in ('variantes','melhorias'):
         mapa[k]=sorted(mundo[k],key=lambda v:(v['x'],v['y']))
     mapa['rios']=sorted(sorted(e) for e in mundo['rios'])
     estado={k:d[k] for k in ('turno','ano','configuracao','jogadores','cidades','unidades',
                             'acampamentos_barbaros','resultado_partida','id_counters','rng_state',
                             'ativ_auto','conselheiros_auto','notificacoes','cronicas')}
+    estado['conselhos_lidos']=d.get('conselhos_lidos',[])
     estado['mapa']=mapa
     return json.loads(json.dumps(estado,ensure_ascii=False))

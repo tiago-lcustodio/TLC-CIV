@@ -130,6 +130,7 @@ class Jogo:
         self.mundo = Mundo(
             configuracao['largura_mapa'], configuracao['altura_mapa'], configuracao['percentuais'],
             densidade_rios=configuracao.get('densidade_rios', 'Médio'),
+            densidade_florestas=configuracao.get('densidade_florestas','Média'),
             seed=configuracao.get('seed')
         )
         self.random = random.Random(self.mundo.seed)
@@ -159,7 +160,7 @@ class Jogo:
         self.mapa_cultura = False
         self.rect_minimapa = None
         self.mensagem = (
-            f'Mapa seed {self.mundo.seed}: {self.mundo.rios_criados} bacia(s) e {self.mundo.afluentes_criados} afluente(s) — densidade {self.mundo.densidade_rios}. '
+            f'Mapa seed {self.mundo.seed}: {self.mundo.rios_criados} bacia(s), {self.mundo.afluentes_criados} afluente(s) e {len(self.mundo.florestas)} tile(s) florestal(is). '
             f'Dica: valor = estoque; (+X/t) = ganho por turno; Produção = +X/t.'
         )
         self.ajuda_contexto = None
@@ -455,8 +456,9 @@ class Jogo:
     def _aplicar_save(self, dados):
         self.configuracao=dict(dados['configuracao'])
         md=dados['mundo']
-        self.mundo=Mundo(md['largura'],md['altura'],md['percentuais'],seed=md['seed'],densidade_rios=md.get('densidade_rios','Médio'))
+        self.mundo=Mundo(md['largura'],md['altura'],md['percentuais'],seed=md['seed'],densidade_rios=md.get('densidade_rios','Médio'),densidade_florestas=md.get('densidade_florestas','Média'))
         self.mundo.tiles=md['tiles']
+        self.mundo.florestas={self._tupla_ponto(p) for p in md.get('florestas',[])}
         self.mundo.variantes={(v['x'],v['y']):v['valor'] for v in md.get('variantes',[])}
         self.mundo.melhorias={(m['x'],m['y']):m['tipo'] for m in md.get('melhorias',[])}
         self.mundo.estradas={self._tupla_ponto(p) for p in md.get('estradas',[])}
@@ -1404,6 +1406,7 @@ class Jogo:
         if self.modal is None:
             self._abrir_proxima_saudacao()
         advisors.preparar_turno(self)
+        audio.musica(audio.tema_era(self.jogador_humano.era))
         self._solicitar_atividades_auto()
         qtd=len(activities.listar(self))
         if qtd: self.mensagem+=f' | Atividades: {qtd} pendência(s).'
@@ -1651,6 +1654,7 @@ class Jogo:
                     pygame.draw.rect(self.tela,cor,r)
                 pygame.draw.rect(self.tela,COR_GRADE,r,1)
                 map_ui.detalhe_terreno(self,terreno,r,visivel)
+                if self.mundo.floresta_em(x,y): map_ui.floresta(self,r,visivel)
                 if visivel:
                     if not tem_arte:
                         simbolo_terreno=ICONES_TERRENO.get(terreno,'')
@@ -2387,7 +2391,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.1 — Alpha',['Partida completa através de cinco eras, agora em um mundo cilíndrico: leste e oeste se conectam, enquanto os polos permanecem limitados.','IA por decisões, conselheiros, minimapa, diplomacia, guerra, comércio, religião, cultura, áudio procedural, save/load e encerramento ilustrado.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.50.2 — Alpha',['Partida completa através de cinco eras, com mundo cilíndrico, florestas configuráveis e visão urbana arquitetônica.','Trilha própria por era, conselhos não repetitivos, IA por decisões, diplomacia, guerra, comércio, religião, cultura e save/load.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

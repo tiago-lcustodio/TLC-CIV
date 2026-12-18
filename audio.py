@@ -43,13 +43,18 @@ class SistemaAudio:
         except pygame.error:return False
 
     def _trilha(self,tema):
-        # Sequência modal lenta: 12 s no menu, 16 s no mapa. Sem samples externos.
-        acordes_menu=[(220,277,330),(196,247,294),(174,220,262),(196,247,330)]
-        acordes_jogo=[(147,220,294),(131,196,262),(165,220,330),(147,196,294)]
-        acordes=acordes_menu if tema=='menu' else acordes_jogo
-        bloco=3 if tema=='menu' else 4; dados=array('h')
+        """Temas originais: menu e uma identidade harmônica para cada era."""
+        receitas={
+            'menu':([(220,277,330),(196,247,294),(174,220,262),(196,247,330)],3,.13,.8,1.2),
+            'era_antiga':([(147,220,294),(131,196,262),(165,220,330),(147,196,294)],4,.13,.8,1.2),
+            'era_medieval':([(110,165,220),(98,147,196),(123,165,247),(110,147,220)],4,.14,.25,.9),
+            'era_renascentista':([(196,247,330),(220,277,349),(174,262,330),(196,247,392)],4,.12,.45,1.0),
+            'era_industrial':([(82,123,165),(92,138,185),(73,110,147),(82,123,196)],3,.15,.08,.55),
+            'era_contemporanea':([(165,247,330),(147,220,294),(185,277,370),(196,294,392)],3,.11,.18,.75),
+        }
+        acordes,bloco,volume,ataque,soltura=receitas.get(tema,receitas['era_antiga']); dados=array('h')
         for acorde in acordes:
-            som=self._onda(bloco,acorde,.13,.8,1.2)
+            som=self._onda(bloco,acorde,volume,ataque,soltura)
             dados.frombytes(som.get_raw())
         return pygame.mixer.Sound(buffer=dados.tobytes())
 
@@ -81,4 +86,8 @@ SISTEMA=SistemaAudio()
 
 def efeito(nome='clique'):return SISTEMA.efeito(nome)
 def musica(tema):return SISTEMA.musica(tema)
+
+def tema_era(era):
+    return {'Antiga':'era_antiga','Medieval':'era_medieval','Renascentista':'era_renascentista',
+            'Industrial':'era_industrial','Contemporânea':'era_contemporanea'}.get(era,'era_antiga')
 

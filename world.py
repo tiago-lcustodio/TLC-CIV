@@ -2,7 +2,8 @@ import heapq
 import random
 from collections import deque
 
-from data import VARIANTES_TERRENO, RENDIMENTOS_TERRENO, MELHORIAS, CONFIG_RIOS
+from data import (VARIANTES_TERRENO, RENDIMENTOS_TERRENO, RENDIMENTO_FLORESTA,
+                  MELHORIAS, CONFIG_RIOS, DENSIDADES_FLORESTAS)
 
 PASSAVEIS_TERRA = {'Grama', 'Deserto', 'Neve'}
 PASSAVEIS_MAR = {'Água Rasa', 'Água Profunda'}
@@ -21,15 +22,17 @@ def normalizar_aresta(a, b):
 
 
 class Mundo:
-    def __init__(self, largura, altura, percentuais, seed=None, densidade_rios='Médio'):
+    def __init__(self, largura, altura, percentuais, seed=None, densidade_rios='Médio',densidade_florestas='Média'):
         self.largura = largura
         self.altura = altura
         self.percentuais = percentuais
         self.seed = seed if seed is not None else random.SystemRandom().randrange(1, 2_147_483_647)
         self.densidade_rios = densidade_rios if densidade_rios in CONFIG_RIOS.get('densidades', {}) else 'Médio'
+        self.densidade_florestas = densidade_florestas if densidade_florestas in DENSIDADES_FLORESTAS else 'Média'
         self.random = random.Random(self.seed)
         self.tiles = self.gerar_mapa()
         self._classificar_aguas()
+        self.florestas = self._gerar_florestas()
         self.variantes = self._gerar_variantes()
         self.melhorias = {}
         self.estradas = set()
@@ -41,8 +44,9 @@ class Mundo:
         self.afluentes_criados = 0
         self._gerar_rios()
 
-    def _campo_ruido(self, suavizacoes=5):
-        campo = [[self.random.random() for _ in range(self.largura)] for _ in range(self.altura)]
+    def _campo_ruido(self, suavizacoes=5, rng=None):
+        rng=rng or self.random
+        campo = [[rng.random() for _ in range(self.largura)] for _ in range(self.altura)]
         for _ in range(suavizacoes):
             novo = [[0.0] * self.largura for _ in range(self.altura)]
             for y in range(self.altura):
@@ -56,6 +60,15 @@ class Mundo:
                     novo[y][x] = total / qtd
             campo = novo
         return campo
+
+    def _gerar_florestas(self):
+        """Bosques agrupados e determinísticos, independentes do RNG das demais camadas."""
+        elegiveis=[(x,y) for y in range(self.altura) for x in range(self.largura)
+                   if self.tiles[y][x] in ('Grama','Neve')]
+        qtd=round(len(elegiveis)*DENSIDADES_FLORESTAS[self.densidade_florestas])
+        rng=random.Random(self.seed ^ 0xF10E57A)
+        campo=self._campo_ruido(4,rng)
+        return set(sorted(elegiveis,key=lambda p:(campo[p[1]][p[0]],rng.random()),reverse=True)[:qtd])
 
     def gerar_mapa(self):
         total = self.largura * self.altura
@@ -133,6 +146,7 @@ class Mundo:
     def adjacentes(self,a,b): return self.distancia(a,b)==1
     def terreno(self,x,y): return self.tiles[y][x] if self.dentro(x,y) else None
     def variante_em(self,x,y): return self.variantes.get((x,y))
+    def floresta_em(self,x,y): return (x,y) in getattr(self,'florestas',set())
     def melhoria_em(self,x,y): return self.melhorias.get((x,y))
     def tem_estrada(self,x,y): return (x,y) in self.estradas
     def construir_estrada(self,x,y):
@@ -582,6 +596,8 @@ class Mundo:
     def rendimentos_base_tile(self,x,y):
         base=dict(RENDIMENTOS_TERRENO.get(self.terreno(x,y),{}))
         for r in ('alimento','producao','ouro','ciencia','fe'): base.setdefault(r,0)
+        if self.floresta_em(x,y):
+            for recurso,valor in RENDIMENTO_FLORESTA.items(): base[recurso]+=valor
         return base
 
     def bonus_melhoria_tile(self,x,y):

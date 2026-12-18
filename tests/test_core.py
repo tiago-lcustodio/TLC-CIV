@@ -75,8 +75,18 @@ class TestCore(unittest.TestCase):
         a = Mundo(36, 36, percentuais, seed=42)
         b = Mundo(36, 36, percentuais, seed=42)
         self.assertEqual(a.tiles, b.tiles)
+        self.assertEqual(a.florestas, b.florestas)
         self.assertEqual(a.variantes, b.variantes)
         self.assertEqual(a.rios, b.rios)
+
+    def test_florestas_configuraveis_e_produtivas(self):
+        percentuais={'Grama':70,'Água':10,'Montanha':5,'Deserto':10,'Neve':5}
+        poucas=Mundo(36,36,percentuais,seed=17,densidade_florestas='Poucas')
+        muitas=Mundo(36,36,percentuais,seed=17,densidade_florestas='Muitas')
+        self.assertLess(len(poucas.florestas),len(muitas.florestas))
+        x,y=next(iter(muitas.florestas))
+        self.assertIn(muitas.terreno(x,y),('Grama','Neve'))
+        self.assertGreaterEqual(muitas.rendimentos_base_tile(x,y)['producao'],1)
 
     def test_quebra_texto(self):
         fonte = FonteFake()

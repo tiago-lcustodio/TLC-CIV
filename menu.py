@@ -6,7 +6,8 @@ import agendas
 import audio
 from savegame import ARQUIVO_SAVE_PADRAO, existe_save
 from victory import LIMITE_PADRAO
-from data import CORES_JOGADOR, CIVILIZACOES, DIFICULDADES, DENSIDADES_CIDADES_ESTADO, DENSIDADES_BARBAROS
+from data import (CORES_JOGADOR, CIVILIZACOES, DIFICULDADES, DENSIDADES_CIDADES_ESTADO,
+                  DENSIDADES_BARBAROS, DENSIDADES_FLORESTAS)
 
 
 class MenuConfiguracao:
@@ -17,7 +18,7 @@ class MenuConfiguracao:
                 'largura_mapa':tam,'altura_mapa':tam,'civilizacao':civ,'nome_cor_jogador':cor,
                 'lider_id':leaders.opcoes(civ)[0]['id'],'cor_jogador':CORES_JOGADOR[cor],
                 'numero_cpus':3,'dificuldade':'Padrão','limite_turnos':LIMITE_PADRAO,
-                'conselheiros_auto':True,'densidade_rios':'Médio','densidade_cidades_estado':'Média',
+                'conselheiros_auto':True,'densidade_rios':'Médio','densidade_florestas':'Média','densidade_cidades_estado':'Média',
                 'densidade_barbaros':'Médio','seed':random.SystemRandom().randrange(1,2_147_483_647)}
 
     def __init__(self, tela):
@@ -40,6 +41,8 @@ class MenuConfiguracao:
         self.indice_limite=1
         self.densidades_rios = ['Poucos', 'Médio', 'Alto']
         self.indice_rios = 1
+        self.densidades_florestas = list(DENSIDADES_FLORESTAS)
+        self.indice_florestas = 1
         self.densidades_cidades_estado = list(DENSIDADES_CIDADES_ESTADO)
         self.indice_cidades_estado = 1
         self.densidades_barbaros = list(DENSIDADES_BARBAROS)
@@ -91,7 +94,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.50.1 ALPHA', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.50.2 ALPHA', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
@@ -114,13 +117,14 @@ class MenuConfiguracao:
                 ('Dificuldade',self.dificuldades[self.indice_dif],'dif'),
                 ('Tamanho do mapa',f'{self.tamanhos[self.indice_tamanho]} x {self.tamanhos[self.indice_tamanho]}','tam'),
                 ('Densidade de rios',self.densidades_rios[self.indice_rios],'rios'),
+                ('Quantidade de florestas',self.densidades_florestas[self.indice_florestas],'florestas'),
                 ('Cidades-estado',self.densidades_cidades_estado[self.indice_cidades_estado],'cidades_estado'),
                 ('Acampamentos bárbaros',self.densidades_barbaros[self.indice_barbaros],'barbaros'),
                 ('Seed do mapa',str(self.seed),'seed'),
                 ('Limite de turnos',str(self.limites_turnos[self.indice_limite]) if self.limites_turnos[self.indice_limite] else 'Sem limite','limite'),
                 ('Dicas dos conselheiros','Sim' if self.conselheiros_auto else 'Não','conselheiros'),
             ]
-            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite','conselheiros'},'mapa':{'tam','rios','cidades_estado','barbaros'},'terrenos':set()}
+            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','seed','limite','conselheiros'},'mapa':{'tam','rios','florestas','cidades_estado','barbaros'},'terrenos':set()}
             for rotulo,valor,chave in linhas:
                 if chave not in grupos[self.aba]: continue
                 self.tela.blit(self.fonte_pequena.render(f'{rotulo}: {valor}',True,(230,230,230)),(x,y+8))
@@ -179,6 +183,7 @@ class MenuConfiguracao:
                         elif chave=='dif': self.indice_dif=(self.indice_dif+d)%len(self.dificuldades)
                         elif chave=='tam': self.indice_tamanho=(self.indice_tamanho+d)%len(self.tamanhos)
                         elif chave=='rios': self.indice_rios=(self.indice_rios+d)%len(self.densidades_rios)
+                        elif chave=='florestas': self.indice_florestas=(self.indice_florestas+d)%len(self.densidades_florestas)
                         elif chave=='cidades_estado': self.indice_cidades_estado=(self.indice_cidades_estado+d)%len(self.densidades_cidades_estado)
                         elif chave=='barbaros': self.indice_barbaros=(self.indice_barbaros+d)%len(self.densidades_barbaros)
                         elif chave=='seed': self.seed=max(1,min(2_147_483_646,self.seed+d))
@@ -194,6 +199,7 @@ class MenuConfiguracao:
                                 'limite_turnos':self.limites_turnos[self.indice_limite],
                                 'conselheiros_auto':self.conselheiros_auto,
                                 'densidade_rios':self.densidades_rios[self.indice_rios],
+                                'densidade_florestas':self.densidades_florestas[self.indice_florestas],
                                 'densidade_cidades_estado':self.densidades_cidades_estado[self.indice_cidades_estado],
                                 'densidade_barbaros':self.densidades_barbaros[self.indice_barbaros], 'seed':self.seed}
                     if carregar.collidepoint(pos) and existe_save():

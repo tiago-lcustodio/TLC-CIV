@@ -214,3 +214,11 @@ Paisagem, retrato e emblemas finais são vetoriais e procedurais. Música e efei
 O mapa é limitado ao norte e ao sul, mas conecta as bordas leste e oeste. Coordenadas horizontais que atravessam a borda são normalizadas para a coluna oposta; distâncias usam o menor percurso horizontal. A regra vale para movimento e busca de caminhos, visão, combate e cerco, ocupação territorial, posicionamento da IA e dos bárbaros, comércio, influência cultural e difusão religiosa.
 
 Estradas, rotas e fluxos que cruzam a emenda são desenhados como segmentos curtos nas duas bordas, nunca como uma diagonal sobre todo o mapa. O minimapa continua representando o mundo como uma faixa retangular e respeita a exploração individual. Não existe passagem norte–sul nem conexão entre os polos. O formato de save permanece 4 porque todas as posições armazenadas continuam canônicas dentro da largura do mapa.
+
+### Acabamento de mundo e apresentação v0.50.2
+
+Floresta é uma cobertura natural independente do terreno: ocorre em agrupamentos sobre Grama e Neve, preserva movimento e compatibilidade territorial e acrescenta +1 Produção ao rendimento básico. A densidade escolhida no início seleciona aproximadamente 10%, 20% ou 32% dos tiles elegíveis, com gerador próprio derivado da seed para não alterar as demais camadas aleatórias. Saves anteriores permanecem sem florestas retroativas; partidas novas persistem a camada explicitamente.
+
+A grade urbana continua representando coordenadas e rendimentos reais. O tile central passa a conter a miniatura procedural da cidade, cujo porte, estilo histórico, telhados, bandeira e defesas derivam de população, era, civilização, capital e construções. Tiles vizinhos distinguem visualmente água, montanha, deserto, neve, floresta, recursos, melhorias e estradas.
+
+O menu e as cinco eras possuem temas harmônicos procedurais diferentes. A troca ocorre no fechamento do turno em que a era do jogador muda, sem interromper regras ou salvar estado de áudio. Conselhos de prioridade alta recebem identificador estável; a exibição automática marca o conselho mostrado como lido, e a ação manual permite fazer o mesmo com qualquer orientação. O histórico persiste no save e afeta apenas a abertura automática.

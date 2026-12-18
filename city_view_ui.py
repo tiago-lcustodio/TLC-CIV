@@ -26,11 +26,30 @@ def linhas(v,aba):
     if aba=='territorio':
         return [('melhoria',t.melhoria or 'Vazio',
                  f'({t.x},{t.y}) {t.terreno} • {t.melhoria or "vazio"}'+
-                 (' • estrada' if t.estrada else '')+' • '+
+                 (' • floresta' if t.floresta else '')+(' • estrada' if t.estrada else '')+' • '+
                  (' '.join(f'{RECURSOS[k]}{q:+d}' for k,q in t.rendimentos) or 'sem rendimento'))
                 for t in v.tiles]
     return [('unidade',nome,f'{nome} × {n}'+(' • fortificada' if fort else ' • não fortificada'))
             for nome,fort,n in v.guarnicao]
+
+def _detalhar_terreno(tela,tr,t):
+    """Leitura visual compacta do terreno real, sem substituir seus dados."""
+    if t.terreno in ('Água Rasa','Água Profunda'):
+        for yy in (tr.y+tr.height//3,tr.y+2*tr.height//3):
+            pygame.draw.arc(tela,(130,195,220),(tr.x+4,yy,tr.width-8,6),3.2,6.1,1)
+    elif t.terreno=='Montanha':
+        pygame.draw.polygon(tela,(82,77,72),[(tr.left+4,tr.bottom-5),(tr.centerx,tr.top+5),(tr.right-4,tr.bottom-5)])
+        pygame.draw.polygon(tela,(215,215,205),[(tr.centerx,tr.top+5),(tr.centerx-5,tr.top+14),(tr.centerx+5,tr.top+13)])
+    elif t.terreno=='Deserto':
+        pygame.draw.arc(tela,(218,183,105),(tr.x+4,tr.centery,tr.width-8,8),3.2,6.1,1)
+    elif t.terreno=='Neve':
+        pygame.draw.line(tela,(235,245,250),(tr.centerx,tr.top+5),(tr.centerx,tr.top+16),1)
+        pygame.draw.line(tela,(235,245,250),(tr.centerx-5,tr.top+10),(tr.centerx+5,tr.top+10),1)
+    if t.floresta:
+        for px,py in ((.25,.54),(.5,.38),(.72,.58)):
+            cx=tr.x+round(tr.width*px); cy=tr.y+round(tr.height*py)
+            pygame.draw.rect(tela,(75,55,35),(cx-1,cy,3,max(3,tr.height//7)))
+            pygame.draw.circle(tela,(29,91,47),(cx,cy),max(3,tr.width//9))
 
 def desenhar(jogo):
     c=jogo.cidade_modal
@@ -68,15 +87,23 @@ def desenhar(jogo):
             tr=pygame.Rect(ox+(t.x-minx)*tam,oy+(t.y-miny)*tam,tam-3,tam-3)
             pygame.draw.rect(jogo.tela,CORES_TERRENO.get(t.terreno,CORES_TERRENO['Desconhecido']),tr,border_radius=5)
             pygame.draw.rect(jogo.tela,ui.OURO if t.central else (35,38,42),tr,3 if t.central else 1,border_radius=5)
-            if t.melhoria:
+            _detalhar_terreno(jogo.tela,tr,t)
+            if t.central:
+                tamanho=max(20,min(tr.width-6,tr.height-12))
+                cidade=city_art.sprite(m,tamanho)
+                jogo.tela.blit(cidade,cidade.get_rect(center=(tr.centerx,tr.centery-3)))
+            elif t.melhoria:
                 s=jogo.fonte_negrito.render(SIGLAS.get(t.melhoria,t.melhoria[:2].upper()),True,(250,250,245))
                 jogo.tela.blit(s,s.get_rect(center=(tr.centerx,tr.centery-5)))
+            elif t.variante:
+                s=jogo.fonte_mini.render(t.variante[:2].upper(),True,(250,236,174))
+                jogo.tela.blit(s,s.get_rect(center=(tr.centerx,tr.centery-4)))
             if t.estrada: pygame.draw.line(jogo.tela,(196,151,86),(tr.left+4,tr.bottom-7),(tr.right-4,tr.top+7),3)
             rend=' '.join(f'{RECURSOS[k]}{q:+d}' for k,q in t.rendimentos)
             if rend:
                 s=jogo.fonte_pequena.render(rend,True,(245,245,235)); jogo.tela.blit(s,s.get_rect(midbottom=(tr.centerx,tr.bottom-2)))
-    ui.texto(jogo,'Tiles reais: borda dourada = centro; F/M/S/P = melhoria; diagonal = estrada.',quadro.x+8,quadro.bottom-48,quadro.width-16,cor=ui.SUAVE)
-    ui.texto(jogo,'O rendimento exibido combina terreno e melhoria; tiles sem letra estão vazios.',quadro.x+8,quadro.bottom-27,quadro.width-16,cor=ui.SUAVE)
+    ui.texto(jogo,'Tiles reais: cidade no centro; árvores = floresta; letras = melhoria/recurso; diagonal = estrada.',quadro.x+8,quadro.bottom-48,quadro.width-16,cor=ui.SUAVE)
+    ui.texto(jogo,'Arquitetura e porte acompanham civilização, era, população, capital e muralhas.',quadro.x+8,quadro.bottom-27,quadro.width-16,cor=ui.SUAVE)
     rx=quadro.right+12
     for i,(aba,rot) in enumerate(ABAS):
         bw=direita//3

@@ -96,6 +96,7 @@ COR_BARBAROS = (95, 55, 50)
 
 DENSIDADES_CIDADES_ESTADO = {'Poucas': 1.5, 'Média': 3.0, 'Muitas': 5.0}
 DENSIDADES_BARBAROS = {'Poucos': 1.0, 'Médio': 1.5, 'Muitos': 2.5}
+DENSIDADES_FLORESTAS = {'Poucas': 0.10, 'Média': 0.20, 'Muitas': 0.32}
 
 # Quantidade fixa de Guerreiros por acampamento conforme o perfil escolhido.
 GUERREIROS_POR_ACAMPAMENTO = {'Poucos': 1, 'Médio': 3, 'Muitos': 5}
@@ -377,6 +378,10 @@ RENDIMENTOS_TERRENO = {
     'Água Rasa': {'alimento': 0, 'producao': 0, 'ouro': 1, 'ciencia': 0, 'fe': 0},
     'Água Profunda': {'alimento': 0, 'producao': 0, 'ouro': 0, 'ciencia': 0, 'fe': 0},
 }
+
+# Floresta é uma cobertura natural, não um terreno: preserva Grama/Neve e
+# acrescenta produção sem exigir melhoria ou tecnologia.
+RENDIMENTO_FLORESTA = {'producao': 1}
 
 # Recursos especiais só dão seus bônus se o tile tiver uma melhoria compatível.
 VARIANTES_TERRENO = {

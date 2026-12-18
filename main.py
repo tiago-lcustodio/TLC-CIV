@@ -33,7 +33,7 @@ def main():
                 continue
         else:
             jogo = Jogo(tela, configuracao)
-        audio.musica('jogo')
+        audio.musica(audio.tema_era(jogo.jogador_humano.era))
         resultado = jogo.executar()
         if resultado == 'sair':break
     pygame.quit()

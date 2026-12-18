@@ -22,6 +22,17 @@ def detalhe_terreno(jogo,terreno,rect,visivel=True):
         pygame.draw.line(jogo.tela,(174,199,215),(x+17,y+13),(x+27,y+13),1)
 
 
+def floresta(jogo,rect,visivel=True):
+    """Cobertura florestal vetorial, legível sem ocultar terreno e recursos."""
+    tronco=(74,51,31) if visivel else (34,31,27)
+    copa=(30,96,48) if visivel else (20,43,28)
+    x,y,w,h=rect
+    for px,py,raio in ((.24,.58,5),(.49,.38,6),(.72,.61,5),(.55,.69,4)):
+        cx=x+round(w*px); cy=y+round(h*py)
+        pygame.draw.rect(jogo.tela,tronco,(cx-1,cy,3,7))
+        pygame.draw.circle(jogo.tela,copa,(cx,cy),raio)
+
+
 def fronteiras(jogo,territorios):
     explorado=jogo.jogador_humano.explorado
     for (x,y),lado,dono in map_view.bordas_territorio(territorios,explorado,jogo.mundo.largura):
@@ -51,6 +62,7 @@ def desenhar_minimapa(jogo):
             x0=x*r.width//mundo.largura; x1=(x+1)*r.width//mundo.largura
             y0=y*r.height//mundo.altura; y1=(y+1)*r.height//mundo.altura
             cor=tuple(max(10,int(v*.48)) for v in cores.get(mundo.terreno(x,y),(70,70,70)))
+            if hasattr(mundo,'floresta_em') and mundo.floresta_em(x,y): cor=(22,58,32)
             pygame.draw.rect(base,cor,(x0,y0,max(1,x1-x0),max(1,y1-y0)))
         jogo._minimapa_cache=(chave,base)
     jogo.tela.blit(jogo._minimapa_cache[1],r)
@@ -58,7 +70,8 @@ def desenhar_minimapa(jogo):
     for x,y in j.visivel:
         x0=r.x+x*r.width//mundo.largura; x1=r.x+(x+1)*r.width//mundo.largura
         y0=r.y+y*r.height//mundo.altura; y1=r.y+(y+1)*r.height//mundo.altura
-        pygame.draw.rect(jogo.tela,cores.get(mundo.terreno(x,y),(70,70,70)),(x0,y0,max(1,x1-x0),max(1,y1-y0)))
+        cor=(34,100,49) if hasattr(mundo,'floresta_em') and mundo.floresta_em(x,y) else cores.get(mundo.terreno(x,y),(70,70,70))
+        pygame.draw.rect(jogo.tela,cor,(x0,y0,max(1,x1-x0),max(1,y1-y0)))
     for cidade in jogo.cidades:
         if (cidade.x,cidade.y) not in j.visivel:continue
         dono=jogo.jogador_por_id(cidade.dono_id)
@@ -98,6 +111,7 @@ def tooltip(jogo):
     itens=map_view.linhas_no_tile(jogo,jogo.jogador_humano,tile)
     cidade=jogo.cidade_dona_tile(*tile)
     partes=[jogo.mundo.terreno(*tile)]
+    if hasattr(jogo.mundo,'floresta_em') and jogo.mundo.floresta_em(*tile):partes.append('Floresta (+1 Produção)')
     if cidade:partes.append('Fronteira: '+jogo.jogador_por_id(cidade.dono_id).civilizacao)
     partes.extend(f'{nome} ({cor})' for nome,cor in itens)
     texto='  •  '.join(partes)

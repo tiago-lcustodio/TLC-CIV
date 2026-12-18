@@ -1,5 +1,6 @@
 """Conselheiros contextuais: diagnósticos do estado conhecido, sem alterar regras."""
 from data import UNIDADES
+import hashlib
 import activities
 import diplomatic_offers
 import research
@@ -20,10 +21,13 @@ def inicializar(jogo,dados=None):
     jogo.conselheiros_auto=dados.get('conselheiros_auto',padrao) is not False
     jogo._conselho_auto_pendente=False
     jogo._conselho_ultimo_turno=None
+    jogo.conselhos_lidos=set(dados.get('conselhos_lidos',[]))
 
 
 def _add(lista,prioridade,texto):
-    if texto and texto not in (d['texto'] for d in lista):lista.append({'prioridade':prioridade,'texto':texto})
+    if texto and texto not in (d['texto'] for d in lista):
+        identificador=hashlib.sha1(texto.encode('utf-8')).hexdigest()[:12]
+        lista.append({'id':identificador,'prioridade':prioridade,'texto':texto})
 
 
 def dicas(jogo,area,jogador=None):
@@ -70,17 +74,24 @@ def dicas(jogo,area,jogador=None):
         instaveis=[c.nome for c in cidades if c.lealdade<0]
         if instaveis:_add(lista,90,'Pressão de lealdade afeta '+', '.join(instaveis[:3])+'. Consulte Cultura e fronteiras.')
         if j.religiao_fundada:_add(lista,40,'Acompanhe a pressão religiosa e use Fé para difundir sua crença em cidades próximas.')
-    return sorted(lista,key=lambda d:(-d['prioridade'],d['texto'])) or [{'prioridade':0,'texto':'Nenhuma urgência nesta área. Continue acompanhando sua estratégia.'}]
+    return sorted(lista,key=lambda d:(-d['prioridade'],d['texto'])) or [{'id':'sem-urgencia','prioridade':0,'texto':'Nenhuma urgência nesta área. Continue acompanhando sua estratégia.'}]
 
 
 def resumo_turno(jogo):
     resultado=[]
     for area in AREAS:
-        dica=dicas(jogo,area)[0]
-        if dica['prioridade']>=70:resultado.append((dica['prioridade'],area,dica['texto']))
+        dica=next((d for d in dicas(jogo,area)
+                   if d.get('id',hashlib.sha1(d['texto'].encode('utf-8')).hexdigest()[:12])
+                   not in getattr(jogo,'conselhos_lidos',set())),None)
+        if dica and dica['prioridade']>=70:resultado.append((dica['prioridade'],area,dica['texto']))
     return sorted(resultado,key=lambda x:(-x[0],x[1]))
 
 
 def preparar_turno(jogo):
     jogo._conselho_auto_pendente=bool(jogo.conselheiros_auto and resumo_turno(jogo))
     jogo._conselho_ultimo_turno=jogo.turno
+
+
+def marcar_lido(jogo,identificador):
+    if not hasattr(jogo,'conselhos_lidos'): jogo.conselhos_lidos=set()
+    if identificador and identificador!='sem-urgencia': jogo.conselhos_lidos.add(identificador)

@@ -39,6 +39,7 @@ class TileUrbano:
     variante: str
     melhoria: str
     estrada: bool
+    floresta: bool
     central: bool
     rendimentos: tuple
 
@@ -77,7 +78,9 @@ def descrever(jogo,c):
         rend=tuple((k,base.get(k,0)+bonus.get(k,0)) for k in
                    ('alimento','producao','ouro','ciencia','fe') if base.get(k,0)+bonus.get(k,0))
         tiles.append(TileUrbano(x,y,terreno,(variante or {}).get('nome',''),melhoria or '',
-                               bool(jogo.mundo.tem_estrada(x,y)),(x,y)==(c.x,c.y),rend))
+                               bool(jogo.mundo.tem_estrada(x,y)),
+                               bool(jogo.mundo.floresta_em(x,y)) if hasattr(jogo.mundo,'floresta_em') else False,
+                               (x,y)==(c.x,c.y),rend))
     return Vista(miniatura(c,dono),c.populacao,tuple(sorted(set(c.construcoes))),
                  tuple(sorted(melhorias.items())),estradas,
                  tuple((tipo,fortificada,n) for (tipo,fortificada),n in sorted(guarnicao.items())),

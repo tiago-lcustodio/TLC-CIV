@@ -88,6 +88,16 @@ def test_preparar_turno_respeita_desativacao(monkeypatch):
     assert g._conselho_ultimo_turno==1
 
 
+def test_conselho_lido_nao_reaparece_automaticamente(monkeypatch):
+    g=jogo(); advisors.inicializar(g)
+    monkeypatch.setattr(advisors,'dicas',lambda _g,area:[
+        {'id':'ouro-baixo','prioridade':90 if area=='economia' else 20,'texto':'Poupe ouro.'}
+    ])
+    assert advisors.resumo_turno(g)==[(90,'economia','Poupe ouro.')]
+    advisors.marcar_lido(g,'ouro-baixo')
+    assert advisors.resumo_turno(g)==[]
+
+
 def test_retratos_das_seis_areas_renderizam():
     import pytest
     pygame=pytest.importorskip('pygame')

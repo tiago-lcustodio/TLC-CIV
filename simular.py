@@ -32,6 +32,7 @@ def configuracao(seed,turnos=100,cpus=3,mapa=36,dificuldade='Padrão'):
                 percentuais={'Grama':40,'Água':30,'Montanha':10,'Deserto':10,'Neve':10},
                 civilizacao=next(iter(CIVILIZACOES)),nome_cor_jogador=cor,cor_jogador=CORES_JOGADOR[cor],
                 numero_cpus=cpus,dificuldade=dificuldade,densidade_rios='Médio',
+                densidade_florestas='Média',
                 densidade_cidades_estado='Média',densidade_barbaros='Médio',limite_turnos=turnos)
 
 

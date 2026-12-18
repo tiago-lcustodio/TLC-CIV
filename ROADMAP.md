@@ -51,6 +51,7 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.49.0 (homologada) | Integração, desempenho, auditoria, testes e correções finais |
 | 0.50.0 (homologada) | Alpha jogável do início ao fim; abertura e encerramento ilustrados, música e efeitos procedurais |
 | 0.50.1 (publicada) | Mundo cilíndrico: travessia leste–oeste integrada a movimento, visão, IA e sistemas territoriais |
+| 0.50.2 (publicada) | Temas musicais por era, visão urbana arquitetônica, florestas configuráveis e conselhos não repetitivos |
 
 ## Regras de entrega
 

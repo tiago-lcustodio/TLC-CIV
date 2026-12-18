@@ -133,11 +133,12 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.50.1',
+        'game_version': '0.50.2',
         'propostas_diplomaticas':[dict(r) for r in getattr(jogo,'propostas_diplomaticas',[])],
         'ultimas_propostas':dict(getattr(jogo,'ultimas_propostas',{})),
         'ativ_auto': getattr(jogo,'ativ_auto',False),
         'conselheiros_auto': getattr(jogo,'conselheiros_auto',True),
+        'conselhos_lidos': sorted(getattr(jogo,'conselhos_lidos',set())),
         'notificacoes': getattr(jogo,'notificacoes',[]),
         'cronicas': getattr(jogo,'cronicas',[]),
         'configuracao': jogo.configuracao,
@@ -154,7 +155,9 @@ def serializar_jogo(jogo):
             'largura': mundo.largura, 'altura': mundo.altura,
             'percentuais': mundo.percentuais, 'seed': mundo.seed,
             'densidade_rios': mundo.densidade_rios,
+            'densidade_florestas': getattr(mundo,'densidade_florestas','Média'),
             'tiles': mundo.tiles,
+            'florestas': _set_points(getattr(mundo,'florestas',set())),
             'variantes': variantes,
             'melhorias': [{'x': x, 'y': y, 'tipo': tipo} for (x, y), tipo in mundo.melhorias.items()],
             'estradas': _set_points(mundo.estradas),
