@@ -22,6 +22,8 @@ class TestMapView(unittest.TestCase):
     def test_minimapa_cabe_no_viewport(self):
         viewport=(0,102,1100,560)
         r=map_view.retangulo_minimapa(viewport,72,36)
+        self.assertEqual(r[0]+r[2],viewport[0]+viewport[2]-10)
+        self.assertEqual(r[1]+r[3],viewport[1]+viewport[3]-10)
         self.assertGreaterEqual(r[0],viewport[0])
         self.assertGreaterEqual(r[1],viewport[1])
         self.assertLessEqual(r[0]+r[2],viewport[0]+viewport[2])

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.50.4 Alpha — orientação e identidade musical
+
+- O minimapa permanece ancorado no canto inferior direito mesmo sem uma unidade selecionada.
+- As trilhas procedurais ganharam melodias, baixos e ritmos próprios: Antiguidade tribal, Medieval modal, Renascimento dançante, Industrial mecânica e Contemporânea pulsante.
+- O menu conserva uma peça mais lenta e solene; efeitos e música continuam em canais separados.
+
 ## 0.50.3 Alpha — escala do mundo e acabamento de interface
 
 - Nova tela de loading aparece antes da geração de mundo ou restauração de save, mantendo feedback visual durante as etapas bloqueantes.

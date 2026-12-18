@@ -43,19 +43,57 @@ class SistemaAudio:
         except pygame.error:return False
 
     def _trilha(self,tema):
-        """Temas originais: menu e uma identidade harmônica para cada era."""
+        """Pequenas peças originais: melodia modal, baixo e pulso próprios por era."""
         receitas={
-            'menu':([(220,277,330),(196,247,294),(174,220,262),(196,247,330)],3,.28,.8,1.2),
-            'era_antiga':([(147,220,294),(131,196,262),(165,220,330),(147,196,294)],4,.28,.8,1.2),
-            'era_medieval':([(110,165,220),(98,147,196),(123,165,247),(110,147,220)],4,.29,.25,.9),
-            'era_renascentista':([(196,247,330),(220,277,349),(174,262,330),(196,247,392)],4,.27,.45,1.0),
-            'era_industrial':([(82,123,165),(92,138,185),(73,110,147),(82,123,196)],3,.30,.08,.55),
-            'era_contemporanea':([(165,247,330),(147,220,294),(185,277,370),(196,294,392)],3,.27,.18,.75),
+            # bpm, melodia (MIDI), baixo, caráter rítmico
+            'menu':(72,(57,None,64,None,60,None,67,None,65,None,60,None,64,None,57,None),
+                    (45,45,41,41,43,43,40,40),'solene'),
+            'era_antiga':(96,(62,65,67,69,67,65,62,None,62,65,69,67,65,62,60,None),
+                          (38,38,36,36,41,41,38,38),'tribal'),
+            'era_medieval':(106,(62,64,65,67,69,67,65,64,62,65,67,71,69,67,64,None),
+                            (38,38,43,43,36,36,38,38),'medieval'),
+            'era_renascentista':(126,(67,71,74,71,69,72,76,72,67,69,71,74,72,71,69,None),
+                                 (43,43,45,45,40,40,43,43),'danca'),
+            'era_industrial':(116,(52,None,52,55,52,None,58,55,52,None,59,58,55,52,50,None),
+                              (28,28,31,31,27,27,28,28),'maquina'),
+            'era_contemporanea':(128,(69,72,76,74,72,76,79,None,69,72,76,81,79,76,74,None),
+                                 (33,33,36,36,29,29,31,31),'pulso'),
         }
-        acordes,bloco,volume,ataque,soltura=receitas.get(tema,receitas['era_antiga']); dados=array('h')
-        for acorde in acordes:
-            som=self._onda(bloco,acorde,volume,ataque,soltura)
-            dados.frombytes(som.get_raw())
+        bpm,melodia,baixos,estilo=receitas.get(tema,receitas['era_antiga'])
+        passo=30/bpm; passos=32; total=int(TAXA*passo*passos); dados=array('h')
+        batida=60/bpm
+
+        def hz(midi):return 440*2**((midi-69)/12)
+        for i in range(total):
+            t=i/TAXA; indice=min(passos-1,int(t/passo)); local=t-indice*passo
+            nota=melodia[indice%len(melodia)]; baixo=baixos[(indice//4)%len(baixos)]
+            # Timbres macios e deliberadamente simples: sopro nas eras antigas,
+            # corda dedilhada no medievo/Renascimento e pulso nas eras modernas.
+            if nota is None:voz=0
+            else:
+                freq=hz(nota); fase=2*math.pi*freq*local
+                queda=math.exp(-local/(passo*(2.8 if estilo in ('tribal','solene') else .85)))
+                voz=(math.sin(fase)+.18*math.sin(2*fase))*queda
+            grave=.48*math.sin(2*math.pi*hz(baixo)*t)
+            pulso=t%batida; ruido=math.sin((i*12.9898)%6.28318)
+            perc=0
+            if estilo=='tribal':
+                perc=.75*math.sin(2*math.pi*(78-25*pulso)*pulso)*math.exp(-12*pulso)
+                if indice%2:perc+=.07*ruido*math.exp(-22*(local%passo))
+            elif estilo=='medieval':
+                perc=.26*math.sin(2*math.pi*92*pulso)*math.exp(-16*pulso)
+            elif estilo=='danca':
+                perc=.32*math.sin(2*math.pi*105*pulso)*math.exp(-18*pulso)
+                if indice%2:perc+=.08*math.sin(2*math.pi*1250*local)*math.exp(-25*local)
+            elif estilo=='maquina':
+                perc=.42*math.sin(2*math.pi*72*pulso)*math.exp(-20*pulso)
+                if indice%2:perc+=.12*math.sin(2*math.pi*980*local)*math.exp(-30*local)
+            elif estilo=='pulso':
+                perc=.35*math.sin(2*math.pi*84*pulso)*math.exp(-20*pulso)
+                if indice%2:perc+=.06*ruido*math.exp(-35*local)
+            amostra=max(-1,min(1,.27*voz+.20*grave+.22*perc))
+            # Uma abertura estéreo discreta dá espaço à melodia sem atrapalhar a UI.
+            dados.extend((int(32767*amostra*.96),int(32767*amostra)))
         return pygame.mixer.Sound(buffer=dados.tobytes())
 
     def musica(self,tema):

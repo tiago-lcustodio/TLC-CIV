@@ -230,3 +230,7 @@ O jogo oferece dez civilizações completas em identidade declarativa: seis líd
 A geração permanece síncrona, mas uma tela de loading é renderizada e entregue ao sistema operacional antes do trabalho pesado. Com unidade selecionada, a ficha ocupa o lado esquerdo do rodapé e o minimapa o lado direito; sem seleção, o minimapa retorna ao mapa. Agendas só são atribuídas a civilizações: cidades-estado são apresentadas como independentes e bárbaros como clãs.
 
 A trilha usa o canal reservado 0, enquanto efeitos utilizam o conjunto de canais não reservados. Volume da forma de onda e volume do canal são calibrados separadamente. A pendência “inimigo próximo” possui contexto formado pela unidade própria e pelo conjunto de hostis próximos; abrir Atividades marca esse contexto como visto. Ele é descartado quando a ameaça cessa, permitindo novo aviso apenas se a situação reaparecer.
+
+### Orientação e trilha v0.50.4
+
+O minimapa é uma referência espacial permanente no canto inferior direito, independentemente da seleção de unidades. A música procedural evita uma única textura genérica: cada era combina escala, andamento, baixo e percussão coerentes com sua atmosfera, sem reutilizar gravações externas.

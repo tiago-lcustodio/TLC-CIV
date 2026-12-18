@@ -17,7 +17,9 @@ def retangulo_minimapa(viewport,mundo_largura,mundo_altura):
     vw,vh=viewport[2],viewport[3]
     largura=max(112,min(190,vw//4))
     altura=max(72,min(130,round(largura*mundo_altura/max(1,mundo_largura))))
-    return viewport[0]+vw-largura-10,viewport[1]+25,largura,altura
+    # O mapa conhecido ocupa sempre o canto inferior direito, inclusive quando
+    # não existe uma ficha de unidade aberta no rodapé.
+    return viewport[0]+vw-largura-10,viewport[1]+vh-altura-10,largura,altura
 
 
 def mundo_no_minimapa(pos,rect,largura,altura):
