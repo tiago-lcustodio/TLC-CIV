@@ -12,8 +12,6 @@ Romanos, Egípcios, Gregos, Persas, Fenícios, Celtas, Chineses, Indianos, Japon
 
 <img width="1095" height="742" alt="TLC CIV em jogo" src="https://github.com/user-attachments/assets/059cd240-6b4a-496f-b273-5bf4d2573196" />
 
-<img width="1102" height="712" alt="Captura histórica do protótipo" src="https://github.com/user-attachments/assets/ece59045-c6ba-49bf-8ba7-76d6d13d9d80" />
-
 ## Executar
 
 No diretório do repositório:
