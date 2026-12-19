@@ -1641,6 +1641,8 @@ class Jogo:
                 if self.mundo.tem_rio_entre((x, y), viz):
                     mx = (centro[0] + destino[0]) // 2
                     my = (centro[1] + destino[1]) // 2
+                    dx = viz[0] - x
+                    dy = viz[1] - y
                     if dx != 0 and dy == 0:
                         pygame.draw.line(self.tela, cor_ponte, (mx-3, my-5), (mx-3, my+5), 2)
                         pygame.draw.line(self.tela, cor_ponte, (mx+3, my-5), (mx+3, my+5), 2)
