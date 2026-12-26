@@ -2,7 +2,7 @@
 import pygame
 from data import UNIDADES, CONSTRUCOES
 from requirements import MotorRequisitos
-from economy import estimar_turnos
+from economy import estimar_turnos, custo_producao
 import visual
 from catalog import descrever
 import trade_ui
@@ -43,7 +43,8 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
         dados=catalogo[nome]
         ok,motivo=cidade.verificar_producao(categoria,nome,jogo.jogador_humano,jogo)
         investido=cidade.progresso_pausado(categoria,nome)
-        eta=estimar_turnos(dados['custo_producao'],investido,taxa)
+        custo=custo_producao(categoria,nome,jogo.jogador_humano)
+        eta=estimar_turnos(custo,investido,taxa)
         ativa=(categoria,nome)==(cidade.producao_tipo,cidade.producao_nome)
         prefixo='Retomar ' if investido else ''
         label=f'{nome} — atual' if ativa else f'{prefixo}{nome} — {eta}t' if ok and eta is not None else f'{nome} — sem produção' if ok else f'{nome} — bloqueado'
@@ -52,7 +53,7 @@ def desenhar(jogo,cidade,caixa,x,y,taxa):
         jogo.producao_acoes.append((rect,'item',(categoria,nome,ok,motivo)))
         ui.texto(jogo,descrever(categoria,nome),x+4,rect.bottom+2,largura-8,cor=ui.SUAVE)
         if rect.collidepoint(pygame.mouse.get_pos()):
-            jogo._producao_hover=descrever(categoria,nome)
+            jogo._producao_hover=f'Custo atual: {custo} produção. '+descrever(categoria,nome)
     by=caixa.bottom-62
     for dx,label,passo,ativo in [(0,'<',-1,pagina>0),(largura-35,'>',1,pagina<ultima)]:
         rect=pygame.Rect(x+dx,by,35,25)

@@ -133,6 +133,17 @@ class TestAutomacaoModernizacao(unittest.TestCase):
         self.assertFalse(mod.executar(self.g,self.j,u)[0])
         self.assertEqual((self.j.ouro,u.tipo),(20,'Guerreiro'))
 
+    def test_modernizacao_consumo_estrategico_atomico(self):
+        u=self.unidade('Lanceiro')
+        self.j.tecnologias.update({'Metalurgia','Táticas Militares'})
+        self.j.ouro=100
+        self.assertFalse(mod.executar(self.g,self.j,u)[0])
+        self.assertEqual(self.j.ouro,100)
+        self.j.recursos_estrategicos={'Ferro':1}
+        self.assertTrue(mod.executar(self.g,self.j,u)[0])
+        self.assertEqual(u.tipo,'Espadachim')
+        self.assertEqual(self.j.recursos_estrategicos['Ferro'],0)
+
     def test_modernizacao_sem_barbaro_ou_movimento(self):
         u=self.unidade('Guerreiro Bárbaro',2,2,self.b)
         self.assertIsNone(mod.regra(u))

@@ -27,7 +27,8 @@ def ameacas(jogo,jogador):
 def executar_local(jogo,jogador,u,perigo):
     opcoes=[(estrategia.valor_obra(jogo,tile_tipo,p),tile_tipo,p)
             for tile_tipo,p,ok,_ in territory.opcoes(jogo,jogador,u)
-            if ok and tile_tipo!='Estrada' and p not in perigo]
+            if ok and tile_tipo!='Estrada' and p not in perigo
+            and estrategia.obra_justificada(jogo,jogador,tile_tipo,p)]
     if not opcoes: return None
     _,nome,p=max(opcoes)
     ok,texto=territory.executar(jogo,jogador,u,nome,p)

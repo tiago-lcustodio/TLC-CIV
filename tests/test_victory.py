@@ -18,7 +18,9 @@ class TestVictory(unittest.TestCase):
             calendario=CalendarioJogo(),jogadores=[self.a,self.b],
             jogador_humano=self.a,cidades=[self.c,self.d],
             territorio_cidade=lambda c:c.tiles_territorio,
-            mundo=SimpleNamespace(melhoria_em=lambda x,y:'Fazenda'),
+            mundo=SimpleNamespace(melhoria_em=lambda x,y:'Fazenda',
+                rendimentos_base_tile=lambda x,y:{'alimento':1},tile_adjacente_rio=lambda x,y:False,
+                bonus_melhoria_tile=lambda x,y:({'alimento':2},[])),
             eventos=GerenciadorEventos(),resultado_partida=None)
 
     def test_pontuacao_componentes(self):
@@ -32,9 +34,9 @@ class TestVictory(unittest.TestCase):
         self.a.religiao_fundada={'nome':'Tradição de Roma','crenca':'Hospitalidade','cidade_sagrada':'C1'}
         self.d.pressao_religiosa={self.a.uid:20}
         p=victory.componentes(self.g,self.a)
-        self.assertEqual(p,{'cidades':20,'populacao':30,'territorio':2,'tecnologias':8,
-            'edificios':4,'melhorias':3,'rotas':0,'religiao':4,'tesouro':30,'militar':2})
-        self.assertEqual(victory.classificacao(self.g)[0]['pontos'],103)
+        self.assertEqual(p,{'cidades':12,'populacao':24,'territorio':0,'tecnologias':10,
+            'edificios':3,'melhorias':2,'rotas':0,'religiao':5,'tesouro':20,'militar':2})
+        self.assertEqual(victory.classificacao(self.g)[0]['pontos'],78)
 
     def test_limite_e_vitoria(self):
         self.c.populacao=2
@@ -122,7 +124,7 @@ class TestVictory(unittest.TestCase):
         diplomacy.alterar_humor(self.b,self.a,15)
         self.assertTrue(diplomacy.propor_fronteiras(self.g,self.a,self.b)[0])
         self.a.rotas_comerciais=[dict(origem='C1',destino='C2',parceiro=self.b.uid,inicio=1,fim=21)]
-        self.assertEqual(victory.componentes(self.g,self.a)['rotas'],2)
+        self.assertEqual(victory.componentes(self.g,self.a)['rotas'],4)
         diplomacy.declarar_guerra(self.g,self.a,self.b)
         self.assertEqual(victory.componentes(self.g,self.a)['rotas'],0)
 

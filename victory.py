@@ -3,10 +3,11 @@ from data import TECNOLOGIAS
 from events import ON_GAME_END
 import religion
 import trade
+from economy import melhorias_trabalhadas
 
 LIMITE_PADRAO=100
-PESOS={'cidades':20,'populacao':10,'territorio':1,'tecnologias':8,
-       'edificios':4,'melhorias':3,'rotas':2,'religiao':4}
+PESOS={'cidades':12,'populacao':8,'territorio':1,'tecnologias':10,
+       'edificios':3,'melhorias':2,'rotas':4,'religiao':5}
 ROTULOS={'cidades':'Cidades','populacao':'População','territorio':'Território',
          'tecnologias':'Tecnologias','edificios':'Edifícios','melhorias':'Melhorias',
          'tesouro':'Tesouro','rotas':'Rotas comerciais','militar':'Força militar',
@@ -31,15 +32,13 @@ def componentes(jogo,j):
     for c in j.cidades:
         territorio=set(jogo.territorio_cidade(c))
         tiles.update(territorio)
-        for tipo,x,y in c.melhorias:
-            if (x,y) in territorio and jogo.mundo.melhoria_em(x,y)==tipo:
-                melhorias.add((x,y))
+        melhorias.update((x,y) for _,x,y,_ in melhorias_trabalhadas(jogo,c)[0])
     unidades=sum(max(0,u.forca)*max(0,u.vida)/max(1,u.vida_max)
                  for u in j.unidades if u.alcance>0 and not u.esta_embarcada)
     contagens={
         'cidades':len(j.cidades),
         'populacao':sum(c.populacao for c in j.cidades),
-        'territorio':len(tiles),
+        'territorio':len(tiles)//3,
         'tecnologias':len((j.tecnologias & TECNOLOGIAS.keys())-{'Conhecimento Inicial'}),
         'edificios':sum(len(set(c.construcoes)) for c in j.cidades),
         'melhorias':len(melhorias),
@@ -47,7 +46,7 @@ def componentes(jogo,j):
         'religiao':sum(religion.predominante(c)==j.uid for c in jogo.cidades) if j.religiao_fundada else 0,
     }
     pontos={k:v*PESOS[k] for k,v in contagens.items()}
-    pontos['tesouro']=min(30,max(0,j.ouro)//10)
+    pontos['tesouro']=min(20,max(0,j.ouro)//25)
     pontos['militar']=min(40,int(unidades/5))
     return pontos
 

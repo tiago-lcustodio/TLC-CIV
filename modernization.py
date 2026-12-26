@@ -1,5 +1,6 @@
 """Modernização explícita e transacional de unidades; mesma regra para humano/IA."""
 from data import UNIDADES
+from strategic_resources import verificar_unidade, consumir_unidade, descrever_custo
 from entities import Unidade
 from requirements import MotorRequisitos
 
@@ -34,6 +35,8 @@ def verificar(jogo,jogador,u):
         return False,'Destino de modernização incompatível.'
     ok,motivo=MotorRequisitos.verificar_item('unidade',destino,jogador,jogo,c)
     if not ok: return False,motivo
+    ok,motivo=verificar_unidade(jogador,destino)
+    if not ok: return False,motivo
     if jogador.ouro<r['custo_ouro']: return False,f'Requer {r["custo_ouro"]} ouro.'
     return True,''
 
@@ -45,9 +48,10 @@ def executar(jogo,jogador,u):
     vida=max(1,u.vida*novo.vida_max//u.vida_max)
     if not jogador.gastar_recurso_global('ouro',r['custo_ouro']):
         return False,'Ouro insuficiente.'
+    consumir_unidade(jogador,r['destino'])
     # Preserva identidade e referências, XP, nível, efeitos e fração de PV.
     for k in ('tipo','movimento_max','forca','defesa','vida_max','alcance','classe','melhorias_max'):
         setattr(u,k,getattr(novo,k))
     u.vida=min(u.vida_max,vida); u.movimento=0; u.fortificada=False
     u.aguardando=False; u.automatizada=False; u.cancelar_rota()
-    return True,f'{anterior} modernizado para {u.tipo} por {r["custo_ouro"]} ouro.'
+    return True,f'{anterior} modernizado para {u.tipo} por {r["custo_ouro"]} ouro.' + (f' Recursos: {descrever_custo(u.tipo)}.' if descrever_custo(u.tipo) else '')

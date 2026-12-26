@@ -1,7 +1,7 @@
 """Economia e planejamento de produção, sem dependência gráfica."""
 import math
 from catalog import manutencao_ouro
-from data import CONSTRUCOES, RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE
+from data import UNIDADES, CONSTRUCOES, RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE
 from modifiers import MotorModificadores
 import urban
 
@@ -15,11 +15,34 @@ def progresso_legado(custo, total, restantes, taxa):
     return min(max(0, custo), max(0, total - restantes) * max(1, taxa))
 
 
+def custo_administrativo(jogador):
+    """As duas primeiras cidades não têm custo de administração adicional."""
+    if jogador.tipo != 'civilizacao':
+        return 0
+    excesso=max(0,len(jogador.cidades)-2)
+    return excesso*(excesso+1)//2
+
+
+def custo_producao(categoria,nome,jogador):
+    base=(UNIDADES if categoria=='unidade' else CONSTRUCOES)[nome]['custo_producao']
+    # A logística de uma nova fundação aumenta ao longo da expansão. O custo
+    # contratado de projetos em andamento permanece intacto.
+    if categoria=='unidade' and nome=='Colono':
+        base=math.ceil(base*(1+.25*max(0,len(jogador.cidades)-2)))
+    return base
+
+
+def custo_infraestrutura_ociosa(jogador):
+    # Quatro melhorias excedentes custam 1 ouro/turno; uma reserva pequena é livre.
+    return sum(max(0,len({(x,y) for _,x,y in c.melhorias if (x,y) in c.tiles_territorio})-c.populacao)//4
+               for c in jogador.cidades)
+
+
 def custo_manutencao(jogador):
     militar = sum(manutencao_ouro('unidade', u.tipo) for u in jogador.unidades)
     militar=max(0,int(MotorModificadores.aplicar(
         militar,'manutencao_militar',jogador.modificadores(),'jogador',{'jogador':jogador})))
-    total = militar
+    total = militar + custo_administrativo(jogador) + custo_infraestrutura_ociosa(jogador)
     for cidade in jogador.cidades:
         total += sum(manutencao_ouro('construcao', n) for n in cidade.construcoes)
         total += sum(manutencao_ouro('melhoria', n) for n, x, y in cidade.melhorias
@@ -60,6 +83,24 @@ def bonus_producao_populacao(populacao):
     return min(3,max(0,populacao//3))
 
 
+def melhorias_trabalhadas(jogo,cidade):
+    """Fonte única para rendimentos, extração e pontuação."""
+    if not cidade.melhorias: return [],[]
+    alimento_base=RENDIMENTOS_BASE_CIDADE['alimento']+jogo.mundo.rendimentos_base_tile(cidade.x,cidade.y).get('alimento',0)
+    alimento_base+=int(jogo.mundo.tile_adjacente_rio(cidade.x,cidade.y))
+    territorio = jogo.territorio_cidade(cidade)
+    contabilizados = set()
+    candidatos=[]
+    for tipo, x, y in cidade.melhorias:
+        if (x,y) not in territorio or (x,y) in contabilizados or jogo.mundo.melhoria_em(x,y)!=tipo:
+            continue
+        contabilizados.add((x,y))
+        bonus, fontes = jogo.mundo.bonus_melhoria_tile(x, y)
+        candidatos.append((tipo,x,y,bonus))
+    ativos,inativos=urban.selecionar_melhorias(candidatos,cidade.populacao,alimento_base)
+    return ativos,inativos
+
+
 def detalhamento_rendimentos_cidade(self, cidade):
     jogador = self.jogador_por_id(cidade.dono_id)
     valores = dict(RENDIMENTOS_BASE_CIDADE)
@@ -80,16 +121,7 @@ def detalhamento_rendimentos_cidade(self, cidade):
         valores['alimento'] += 1
         detalhes.append(('Cidade ribeirinha', {'alimento': 1}))
 
-    territorio = self.territorio_cidade(cidade)
-    contabilizados = set()
-    candidatos=[]
-    for tipo, x, y in cidade.melhorias:
-        if (x,y) not in territorio or (x,y) in contabilizados or self.mundo.melhoria_em(x,y)!=tipo:
-            continue
-        contabilizados.add((x,y))
-        bonus, fontes = self.mundo.bonus_melhoria_tile(x, y)
-        candidatos.append((tipo,x,y,bonus))
-    ativos,inativos=urban.selecionar_melhorias(candidatos,cidade.populacao,valores['alimento'])
+    ativos,inativos=melhorias_trabalhadas(self,cidade)
     for tipo,x,y,bonus in ativos:
         for recurso, q in bonus.items():
             valores[recurso] = valores.get(recurso, 0) + q

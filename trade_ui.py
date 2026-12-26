@@ -2,6 +2,7 @@
 import pygame
 import panel_ui as ui
 import trade
+import strategic_resources
 
 
 def abrir(jogo):
@@ -27,20 +28,22 @@ def desenhar(jogo):
         if ativo: jogo.trade_acoes.append((r,acao,valor))
     botao(pygame.Rect(caixa.right-45,caixa.y+12,30,30),'X','fechar')
     texto('Economia e comércio',caixa.y+12,util-45,(245,235,190),jogo.fonte_grande)
-    estoques=', '.join(f'{r}: {q}' for r,q in sorted(j.recursos_estrategicos.items()) if q) or 'nenhum'
+    cap=strategic_resources.capacidade(j)
+    extracao=strategic_resources.producao(jogo,j)
+    estoques=', '.join(f'{r}: {j.recursos_estrategicos.get(r,0)}/{cap} (+{extracao.get(r,0)}/t)' for r in sorted(set(j.recursos_estrategicos)|set(extracao))) or f'nenhum (capacidade {cap} por recurso)'
     texto(f'Recursos estratégicos: {estoques}',caixa.y+38,util-45,ui.SUAVE)
     if altura<370 or largura<460:
         texto('Amplie a janela para administrar as rotas.',caixa.y+60)
         return
     ganhos=trade.rendimentos(jogo).get(j.id,0)
     itens=[('Tesouro',j.ouro),('Comércio',f'+{ganhos}/t'),('Manutenção',f'{jogo.custo_manutencao_jogador(j)}/t'),('Saldo líquido',f'{jogo.taxas_civilizacao(j)["ouro"]:+d}/t')]
-    for rect,(rotulo,valor) in zip(ui.grade(pygame.Rect(x,caixa.y+55,util,0),4,4,48),itens):
+    for rect,(rotulo,valor) in zip(ui.grade(pygame.Rect(x,caixa.y+72,util,0),4,4,48),itens):
         ui.cartao(jogo,rect)
         ui.texto(jogo,rotulo,rect.x+7,rect.y+5,rect.width-14,cor=ui.SUAVE)
         ui.texto(jogo,valor,rect.x+7,rect.y+23,rect.width-14,jogo.fonte_negrito,destaque)
     c=trade.contagens(jogo,j)
     for i,(aba,rotulo) in enumerate([('locais',f'Locais ({c["locais"]})'),('rotas',f'Caravanas ({c["internas"]+c["enviadas"]+c["recebidas"]+c["em_viagem"]})'),('criar','Despachar')]):
-        botao(pygame.Rect(x+i*(util//3),caixa.y+111,util//3-4,30),rotulo,'aba',aba)
+        botao(pygame.Rect(x+i*(util//3),caixa.y+126,util//3-4,30),rotulo,'aba',aba)
     registros=[]
     if jogo.trade_aba=='criar':
         registros=list(trade.candidatos(jogo,j))
@@ -56,10 +59,10 @@ def desenhar(jogo):
             if a is None or b is None: continue
             registros.append((dono,r,a,b,situacao,motivo))
         vazio='Nenhuma conexão local próxima.' if jogo.trade_aba=='locais' else 'Nenhuma caravana despachada ou recebida.'
-    linhas=max(1,(altura-225)//57)
+    linhas=max(1,(altura-242)//57)
     ultima=max(0,(len(registros)-1)//linhas)
     jogo.trade_pagina=min(ultima,max(0,jogo.trade_pagina))
-    y=caixa.y+151
+    y=caixa.y+168
     for reg in registros[jogo.trade_pagina*linhas:(jogo.trade_pagina+1)*linhas]:
         if jogo.trade_aba=='criar':
             a,b=reg

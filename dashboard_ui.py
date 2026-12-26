@@ -18,7 +18,12 @@ def origem_recurso(jogo,jogador,recurso):
         valor=jogo.rendimentos_cidade(cidade).get(recurso,0)
         partes.append(f'{cidade.nome}: {valor:+d}/t')
     if recurso=='ouro':
-        partes.append(f'Manutenção: -{jogo.custo_manutencao_jogador(jogador)}/t')
+        from economy import custo_administrativo, custo_infraestrutura_ociosa
+        admin=custo_administrativo(jogador)
+        ociosa=custo_infraestrutura_ociosa(jogador)
+        partes.append(f'Manutenção: -{jogo.custo_manutencao_jogador(jogador)-admin-ociosa}/t')
+        if ociosa: partes.append(f'Infraestrutura ociosa: -{ociosa}/t')
+        if admin: partes.append(f'Administração territorial: -{admin}/t')
         partes.append('Rotas e acordos já integram a taxa líquida quando ativos')
     return f'{RECURSOS_STATUS.get(recurso,recurso)} — '+(' • '.join(partes) if partes else 'nenhuma cidade')
 

@@ -181,7 +181,10 @@ def sequencia_proximo_turno(self):
         houve_rotas=True
         texto=movement.avancar(self,u)
         if not u.rota:
-            self.adicionar_notificacao(f'{u.tipo}: {texto}' if texto.startswith('Rota') else texto)
+            if texto.startswith(f'{u.tipo} chegou') and not u.fortificada:
+                diario.avisar_rotina(self,'rotas',f'{u.tipo}: {texto}')
+            else:
+                self.adicionar_notificacao(f'{u.tipo}: {texto}' if texto.startswith('Rota') else texto)
         self.atualizar_visibilidade_jogador(self.jogador_humano)
         yield
     if houve_rotas: self.verificar_primeiros_contatos()
@@ -190,7 +193,9 @@ def sequencia_proximo_turno(self):
         self.status_processamento_turno='Executando obras automatizadas...'
         anterior=getattr(u,'automacao_status','')
         texto=worker_automation.agir(self,self.jogador_humano,u)
-        if texto.startswith(('Fazenda:','Pasto:','Mina:')) or (texto.startswith('Automação pausada') and texto!=anterior):
+        if texto.startswith(('Fazenda:','Pasto:','Mina:')):
+            diario.avisar_rotina(self,'obras',f'Trabalhador: {texto}','unidade')
+        elif texto.startswith('Automação pausada') and texto!=anterior:
             self.adicionar_notificacao(f'Trabalhador: {texto}','unidade')
         self.verificar_primeiros_contatos()
         yield

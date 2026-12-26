@@ -37,6 +37,21 @@ class TestDiario(unittest.TestCase):
         self.assertEqual(self.g.notificacoes,[a,b])
         self.assertEqual(b['defensor'],'Arqueiro')
 
+    def test_rotina_agrupada_sem_ocultar_eventos_importantes(self):
+        a=diario.avisar_rotina(self.g,'obras','Fazenda em Roma','unidade')
+        diario.avisar(self.g,'Combate','combate')
+        b=diario.avisar_rotina(self.g,'obras','Mina em Roma','unidade')
+        self.assertIs(a,b)
+        self.assertEqual(diario.nao_lidos(self.g),2)
+        self.assertIn('Fazenda em Roma',a['texto'])
+        self.assertIn('Mina em Roma',a['texto'])
+        self.assertEqual(diario._carregar(json.loads(json.dumps(self.g.notificacoes)),100,True),self.g.notificacoes)
+        a['lido']=True
+        diario.avisar_rotina(self.g,'obras','Pasto em Roma','unidade')
+        self.g.turno+=1
+        diario.avisar_rotina(self.g,'obras','Mina em Atenas','unidade')
+        self.assertEqual(len(self.g.notificacoes),4)
+
     def test_limite_prioriza_nao_lidos(self):
         with patch('diario.LIMITE_AVISOS',2):
             a=diario.avisar(self.g,'1')

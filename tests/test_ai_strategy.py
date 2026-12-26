@@ -98,7 +98,18 @@ class TestAIStrategy(unittest.TestCase):
         self.j.tecnologias.update(TECNOLOGIAS)
         self.j.guerras={'rival':1}
         self.unidade('Trabalhador',1,1)
+        self.assertEqual(ai.escolher_producao(self.g,self.j,self.c),('unidade','Infantaria Mecanizada'))
+        self.j.recursos_estrategicos={'Petróleo':2,'Ferro':1}
         self.assertEqual(ai.escolher_producao(self.g,self.j,self.c),('unidade','Tanque'))
+
+    def test_automacao_nao_pavimenta_territorio_inutilmente(self):
+        self.c.populacao=1
+        for x,y in [(1,1),(1,2)]:
+            self.w.melhorias[(x,y)]='Fazenda'
+            self.c.melhorias.append(('Fazenda',x,y))
+        self.assertFalse(list(ai.alvos_obras(self.g,self.j)))
+        self.c.populacao=2
+        self.assertTrue(list(ai.alvos_obras(self.g,self.j)))
 
     def test_turno_incremental(self):
         self.unidade('Trabalhador',2,2)

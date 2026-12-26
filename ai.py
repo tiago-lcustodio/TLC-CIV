@@ -6,6 +6,7 @@ import siege
 import urban
 import modernization
 import ai_quality
+import strategic_resources
 
 
 class ControladorIA:
@@ -26,7 +27,9 @@ class ControladorIA:
                 yield f'unidade {indice}/{len(unidades)}: aguardando'
                 continue
             r=modernization.regra(u,jogador)
-            if not jogador.humano and r and jogador.ouro>=r['custo_ouro']+20:
+            if (not jogador.humano and r and jogador.ouro>=r['custo_ouro']+20
+                    and all(strategic_resources.saldo_livre_planejamento(jogador,k)>=q
+                            for k,q in strategic_resources.custo_unidade(r['destino']).items())):
                 ok,_=modernization.executar(jogo,jogador,u)
                 if ok:
                     yield f'unidade {indice}/{len(unidades)}: modernizada'
@@ -55,6 +58,10 @@ class ControladorIA:
         for indice,c in enumerate(cidades,1):
             if not jogador.humano and c.felicidade<=-3:
                 urban.celebrar(jogo,jogador,c)
+            if not jogador.humano and c.producao_tipo=='unidade' and c.producao_investida>=c.custo_producao_atual:
+                if not strategic_resources.verificar_unidade(jogador,c.producao_nome)[0]:
+                    # The original progress is retained in paused projects.
+                    c.cancelar_producao(jogador)
             escolha=estrategia.escolher_producao(jogo,jogador,c)
             if escolha:
                 c.iniciar_producao(*escolha,jogador,jogo.rendimentos_cidade(c)['producao'],jogo)

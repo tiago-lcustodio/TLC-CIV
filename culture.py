@@ -141,7 +141,8 @@ def processar(jogo):
         c.raio_territorio=max(c.raio_territorio,distancia(c,p,jogo.mundo))
         jogo.eventos.emitir(ON_BORDER_EXPANDED,jogo.turno,cidade_id=c.id,raio=c.raio_territorio,novos_tiles=1,tile=p,causa='cultura')
         if jogadores[c.dono_id].humano:
-            jogo.adicionar_notificacao(f'{c.nome}: cultura ampliou a fronteira em {p}.','cidade')
+            import diario
+            diario.avisar_rotina(jogo,'fronteiras',f'{c.nome}: cultura ampliou a fronteira em {p}.','cidade')
     # A pressão reflete a produção local + patrimônio, atenuada pela distância.
     novas={}
     for c in cidades:

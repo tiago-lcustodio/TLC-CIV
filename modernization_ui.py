@@ -14,7 +14,7 @@ def abrir(jogo):
 
 def desenhar(jogo):
     u=jogo.unidade_selecionada
-    r0=modernization.regra(u) if u else None
+    r0=modernization.regra(u,jogo.jogador_humano) if u else None
     if not r0:
         jogo.modal=None; return
     w=min(630,jogo.largura_tela-24); h=min(370,jogo.altura_tela-24)
@@ -39,7 +39,9 @@ def desenhar(jogo):
     j=jogo.jogador_humano
     ok,motivo=modernization.verificar(jogo,j,u)
     ui.texto(jogo,f'Tecnologia: {r0["tecnologia"]} | Custo: {r0["custo_ouro"]} ouro | Tesouro: {j.ouro}',x,r.y+173,util,cor=ui.OURO)
-    ui.texto(jogo,f'Preserva identidade, XP ({u.experiencia}), nível e proporção de PV.',x,r.y+195,util)
+    from strategic_resources import descrever_custo
+    insumos=descrever_custo(dest)
+    ui.texto(jogo,('Insumos: '+insumos) if insumos else f'Preserva identidade, XP ({u.experiencia}), nível e proporção de PV.',x,r.y+195,util)
     ui.texto(jogo,'Consome o movimento restante, encerra rota e fortificação.',x,r.y+218,util,cor=ui.SUAVE)
     ui.texto(jogo,jogo.modernizar_msg or ('Pronta para modernizar.' if ok else motivo),x,r.y+245,util,cor=ui.POSITIVO if ok else ui.ALERTA)
     botao(pygame.Rect(x,r.bottom-43,util,29),f'Confirmar — {r0["custo_ouro"]} ouro','confirmar',ok)

@@ -11,6 +11,8 @@ import leaders
 import siege
 import ai_quality
 import agendas
+import economy
+import strategic_resources
 
 RAIO_BUSCA=8
 DISTANCIA_CIDADES=4
@@ -127,9 +129,29 @@ def valor_obra(jogo,tipo,tile):
     return sum(pesos.get(k,1)*v for k,v in bonus.items())
 
 
+def obra_justificada(jogo,jogador,nome,p,cidade=None):
+    cidade=cidade or jogo.cidade_dona_tile(*p)
+    if not cidade or cidade.dono_id!=jogador.id: return False
+    territorio=jogo.territorio_cidade(cidade)
+    existentes={ (x,y) for tipo,x,y in cidade.melhorias
+                 if (x,y) in territorio and jogo.mundo.melhoria_em(x,y)==tipo }
+    limite=cidade.populacao+1
+    if len(existentes)<limite: return True
+    # Uma oportunidade estratégica recém-revelada pode justificar uma reserva extra.
+    variante=jogo.mundo.variante_em(*p) or {}
+    recurso=variante.get('recurso_estrategico')
+    from data import RECURSOS_ESTRATEGICOS
+    definicao=RECURSOS_ESTRATEGICOS.get(recurso,{})
+    return (len(existentes)==limite and definicao.get('melhoria')==nome
+            and definicao.get('tecnologia') in jogador.tecnologias
+            and jogador.recursos_estrategicos.get(recurso,0)<strategic_resources.capacidade(jogador)
+            and not any((jogo.mundo.variante_em(*q) or {}).get('recurso_estrategico')==recurso
+                        for q in existentes))
+
+
 def executar_obra_local(jogo,jogador,u):
     opcoes=[(valor_obra(jogo,n,p),n,p) for n,p,ok,_ in territory.opcoes(jogo,jogador,u)
-            if ok and n!='Estrada']
+            if ok and n!='Estrada' and obra_justificada(jogo,jogador,n,p)]
     if not opcoes: return False
     _,nome,p=max(opcoes)
     return territory.executar(jogo,jogador,u,nome,p)[0]
@@ -144,6 +166,7 @@ def alvos_obras(jogo,jogador,naval=False):
             if jogo.mundo.melhoria_em(*p) or jogo.acampamento_em(*p): continue
             for nome in nomes:
                 if not jogo.mundo.pode_construir_melhoria(*p,nome): continue
+                if not obra_justificada(jogo,jogador,nome,p,cidade): continue
                 if not MotorRequisitos.verificar_item('melhoria',nome,jogador,jogo,cidade,p)[0]: continue
                 if jogador.ouro<MELHORIAS[nome].get('custo_ouro',0) and MELHORIAS[nome].get('custo_ouro',0): continue
                 yield nome,p
@@ -257,11 +280,20 @@ def escolher_producao(jogo,jogador,cidade):
         dados=(UNIDADES if cat=='unidade' else CONSTRUCOES).get(nome)
         if dados is None or (cat=='construcao' and nome in cidade.construcoes): return
         if cidade.populacao<dados.get('populacao_min',0): return
+        if cat=='unidade':
+            # Considera os demais projetos já iniciados pela IA/governador.
+            if any(strategic_resources.saldo_livre_planejamento(jogador,r)<q
+                   for r,q in strategic_resources.custo_unidade(nome).items()): return
+        # Se o tesouro está em déficit, prioriza receita em vez de novas despesas.
+        if jogador.ouro<0 and dados.get('manutencao_ouro',0)>0 and score<100:
+            score-=30
+        if cat=='construcao' and 'ouro' in dados.get('tags',[]) and jogador.ouro<0:
+            score+=35
         if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
             # Necessidades concretas (trabalhador, defesa, fome) continuam acima
             # da personalidade; a agenda desempata o planejamento normal.
             agenda=min(5,agendas.bonus_producao(jogador,dados)) if score<70 else 0
-            opcoes.append((score+leaders.bonus_prioridade(jogador,nome)+agenda,-dados['custo_producao'],cat,nome))
+            opcoes.append((score+leaders.bonus_prioridade(jogador,nome)+agenda,-economy.custo_producao(cat,nome,jogador),cat,nome))
     def unidades_com(*tags):
         return [n for n,d in UNIDADES.items() if not d.get('somente_barbaros')
                 and all(t in d.get('tags',[]) for t in tags)]
@@ -280,7 +312,7 @@ def escolher_producao(jogo,jogador,cidade):
             if 'alimento' in d.get('tags',[]): oferecer('construcao',nome,140)
     colonos=unidades_com('expansao')
     if not jogador.guerras and nc+sum(cont[n] for n in colonos)<META_CIDADES and not any(cont[n] for n in colonos) and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
-        oferecer_grupo(colonos,100)
+        oferecer_grupo(colonos,max(0,100-10*max(0,nc-2)-(45 if jogador.ouro<0 else 0)))
     trabalhadores=unidades_com('trabalho')
     if terrestres and sum(cont[n] for n in trabalhadores)<max(1,min(nc,(terrestres+2)//3)):
         oferecer_grupo(trabalhadores,90)

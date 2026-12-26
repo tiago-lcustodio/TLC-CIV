@@ -4,6 +4,7 @@ from players import Jogador
 from entities import Cidade, Unidade
 from events import GerenciadorEventos, ON_BORDER_EXPANDED
 import culture
+from timeline import CalendarioJogo
 
 class TestCulture(unittest.TestCase):
     def setUp(self):
@@ -16,7 +17,7 @@ class TestCulture(unittest.TestCase):
         self.a.cidades=[self.c]; self.b.cidades=[self.d]
         self.g=SimpleNamespace(turno=1,jogadores=[self.a,self.b],cidades=[self.c,self.d],
             mundo=SimpleNamespace(dentro=lambda x,y:0<=x<9 and 0<=y<5,terreno=lambda x,y:'Grama'),
-            unidades=[],acampamentos_barbaros=[],eventos=GerenciadorEventos(),adicionar_notificacao=lambda *a:None)
+            unidades=[],acampamentos_barbaros=[],eventos=GerenciadorEventos(),notificacoes=[],calendario=CalendarioJogo(),adicionar_notificacao=lambda *a:None)
 
     def test_cultura_componentes(self):
         self.c.populacao=9

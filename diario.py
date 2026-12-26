@@ -40,6 +40,9 @@ def _carregar(raw, limite, avisos):
         registro['tipo'] = item.get('tipo') if isinstance(item.get('tipo'), str) else 'geral'
         if avisos:
             registro['lido'] = item.get('lido') is True
+            if isinstance(item.get('grupo'),str) and isinstance(item.get('itens'),list):
+                registro['grupo']=item['grupo']
+                registro['itens']=[x for x in item['itens'] if isinstance(x,str)]
             for k in ('atacante', 'defensor'):
                 if isinstance(item.get(k), str):
                     registro[k] = item[k]
@@ -61,6 +64,20 @@ def avisar(jogo, texto, tipo='geral', **extras):
         indice = next((i for i, a in enumerate(jogo.notificacoes) if a['lido']), 0)
         jogo.notificacoes.pop(indice)
     return registro
+
+
+ROTULOS_ROTINA={'obras':'Obras automatizadas','fronteiras':'Expansões de fronteira','rotas':'Deslocamentos concluídos'}
+
+
+def avisar_rotina(jogo,grupo,texto,tipo='geral'):
+    """Agrupa somente eventos rotineiros não lidos do mesmo turno."""
+    for aviso in reversed(jogo.notificacoes):
+        if aviso['turno']!=jogo.turno: continue
+        if aviso.get('grupo')==grupo and not aviso['lido']:
+            aviso['itens'].append(texto)
+            aviso['texto']=f"{ROTULOS_ROTINA[grupo]} ({len(aviso['itens'])})\n"+'\n'.join(aviso['itens'])
+            return aviso
+    return avisar(jogo,texto,tipo,grupo=grupo,itens=[texto])
 
 
 def nao_lidos(jogo):

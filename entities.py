@@ -324,7 +324,9 @@ class Cidade:
                 return False, motivo
             if self.populacao < dados.get('populacao_min', 0):
                 return False, f'População insuficiente para produzir {nome}.'
-            custo = dados['custo_producao']
+            from strategic_resources import verificar_unidade
+            ok,motivo=verificar_unidade(jogador,nome)
+            if not ok: return False,motivo
 
         else:
             dados = CONSTRUCOES.get(nome)
@@ -372,7 +374,8 @@ class Cidade:
     def iniciar_producao(self,categoria,nome,jogador,producao_por_turno=1,jogo=None):
         ok,motivo=self.verificar_producao(categoria,nome,jogador,jogo)
         if not ok: return False,motivo
-        custo=(UNIDADES if categoria=='unidade' else CONSTRUCOES)[nome]['custo_producao']
+        from economy import custo_producao
+        custo=custo_producao(categoria,nome,jogador)
         taxa=max(0,int(producao_por_turno))
         if self.producao_nome: self.cancelar_producao(jogador)
         self.producao_investida=min(custo,self.projetos_pausados.pop(f'{categoria}:{nome}',0))
@@ -385,7 +388,7 @@ class Cidade:
         self.turnos_producao_restantes = turnos
         return True, ''
 
-    def avancar_producao(self, taxa=None, pode_concluir=True):
+    def avancar_producao(self, taxa=None, pode_concluir=True, jogador=None):
         if self.producao_nome is None or self.em_revolta:
             return None
         taxa = max(0, int(self.producao_por_turno_inicio if taxa is None else taxa))
@@ -396,10 +399,15 @@ class Cidade:
 
         if self.producao_tipo=='unidade':
             dados=UNIDADES[self.producao_nome]
+            from strategic_resources import custo_unidade, consumir_unidade
             if not self.producao_populacao_paga:
                 consumo=dados.get('consome_populacao',0)
                 if self.populacao<max(dados.get('populacao_min',0),consumo+1):
                     return None
+            if custo_unidade(self.producao_nome):
+                if jogador is None or jogador.id!=self.dono_id or not consumir_unidade(jogador,self.producao_nome):
+                    return None
+            if not self.producao_populacao_paga:
                 self.populacao-=consumo
                 if consumo:
                     self.alimento=min(self.alimento,urban.limite_reserva(self))

@@ -1323,7 +1323,7 @@ class Jogo:
             self.adicionar_notificacao(f'{c.nome}: {escolha[0]} iniciou {escolha[1]}.','cidade')
         spawn = self._spawn(c,c.producao_nome) if c.producao_tipo=='unidade' else None
         antes = c.producao_investida
-        resultado=c.avancar_producao(taxa_producao, pode_concluir=c.producao_tipo!='unidade' or spawn is not None)
+        resultado=c.avancar_producao(taxa_producao, pode_concluir=c.producao_tipo!='unidade' or spawn is not None, jogador=jogador)
         if resultado:
             categoria,nome=resultado
             if categoria=='unidade':
@@ -1342,7 +1342,7 @@ class Jogo:
                 sufixo='' if not c.fila_suspensa and (c.fila_producao or c.governador) else ' Escolha a próxima produção em Atividades.'
                 self.adicionar_notificacao(texto+sufixo,'cidade')
         elif c.producao_nome and antes < c.custo_producao_atual <= c.producao_investida and c.producao_tipo=='unidade':
-            texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço ou população suficiente.'
+            texto=f'{c.nome}: {c.producao_nome} pronta, aguardando espaço, população ou recursos estratégicos suficientes.'
             mensagens.append(texto)
             if notificar: self.adicionar_notificacao(texto,"cidade")
         return mensagens
@@ -1872,7 +1872,7 @@ class Jogo:
         yinfo=self.desenhar_texto_quebrado(entorno,self.fonte_pequena,(190,210,230),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+205)
         if c.producao_nome:
             eta=economy.estimar_turnos(c.custo_producao_atual,c.producao_investida,r['producao'])
-            estado_prod='em revolta' if c.em_revolta else ('aguardando espaço' if eta==0 else ('paralisada' if eta is None else f'~{eta} turno(s)'))
+            estado_prod='em revolta' if c.em_revolta else ('aguardando espaço/população/insumos' if eta==0 else ('paralisada' if eta is None else f'~{eta} turno(s)'))
             prod=f'Produção: {c.producao_nome} | {c.producao_investida}/{c.custo_producao_atual} | {estado_prod}'
         else: prod='Produção atual: nenhuma'
         yinfo=self.desenhar_texto_quebrado(prod,self.fonte_pequena,(220,220,220),caixa.x+25,yinfo,caixa.width-50,1,caixa.y+225)
@@ -2426,7 +2426,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.51.2 — Alpha',['Conselheiros cadenciados, diplomacia e agendas explicadas, religiões aprofundadas e retorno variável de acampamentos.','Recursos revelados por tecnologia, combate audiovisual, produção destacada e líderes com expressão diplomática.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.52.0 — Alpha',['Expansão e manutenção progressivas; melhorias trabalhadas na economia e na pontuação.','Recursos estratégicos limitados e consumidos na produção/modernização; avisos de rotina agrupados.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

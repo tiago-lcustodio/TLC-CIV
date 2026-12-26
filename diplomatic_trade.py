@@ -1,6 +1,7 @@
 """Trocas diplomáticas atômicas de ouro, tecnologia, mapas e recursos estratégicos."""
 from data import TECNOLOGIAS, RECURSOS_ESTRATEGICOS, ERAS
 import diplomacy
+from strategic_resources import permite_saldo
 
 def custo_por_poder(comprador,vendedor,base):
     """Uma parte mais forte exige mais; uma parte mais fraca concede desconto."""
@@ -40,7 +41,13 @@ def verificar(jogo,a,b,oferta_a,oferta_b):
         return False,'A proposta está vazia.'
     ok,m=_validar_lado(a,b,ta)
     if not ok:return ok,m
-    return _validar_lado(b,a,tb)
+    ok,m=_validar_lado(b,a,tb)
+    if not ok:return ok,m
+    for jogador,saida,entrada in ((a,ta,tb),(b,tb,ta)):
+        for r in set(saida['recursos'])|set(entrada['recursos']):
+            saldo=jogador.recursos_estrategicos.get(r,0)-saida['recursos'].get(r,0)+entrada['recursos'].get(r,0)
+            if not permite_saldo(jogador,r,saldo): return False,f'{jogador.civilizacao}: sem capacidade para armazenar {r}.'
+    return True,''
 
 
 def executar(jogo,a,b,oferta_a,oferta_b,consentimento_humano=False):
@@ -85,6 +92,6 @@ def comprar_tecnologia(jogo,comprador,vendedor,custo=None):
 def comprar_recurso(jogo,comprador,vendedor,custo=None):
     if vendedor.humor_com(comprador.uid)<0:return False,'O parceiro não aceita vender recursos nesta relação.'
     custo=custo_por_poder(comprador,vendedor,10) if custo is None else custo
-    opcoes=sorted(r for r,q in vendedor.recursos_estrategicos.items() if q>0)
-    if not opcoes:return False,'O parceiro não possui recurso estratégico disponível.'
+    opcoes=sorted(r for r,q in vendedor.recursos_estrategicos.items() if q>0 and permite_saldo(comprador,r,comprador.recursos_estrategicos.get(r,0)+1))
+    if not opcoes:return False,'Nenhum recurso disponível para compra ou armazenamento.'
     return executar(jogo,comprador,vendedor,{'ouro':custo},{'recursos':{opcoes[0]:1}},True)

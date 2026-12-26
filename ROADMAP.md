@@ -1,4 +1,4 @@
-# Roadmap — TLC-CIV Alpha 0.50
+# Roadmap — TLC-CIV rumo à 1.0
 
 Princípio: completude antes de complexidade. Os intervalos abaixo são marcos indicativos, não prazos.
 
@@ -59,6 +59,16 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.51.0 (publicada) | Ritmo histórico configurável, custos progressivos, domínio mínimo por era, transição solene e contatos mais próximos |
 | 0.51.1 (publicada) | Visão urbana geográfica ampliada: terrenos, melhorias vetoriais, trajetos reais, edifícios, hover e tropas visíveis |
 | 0.51.2 (publicada) | Conselheiros cadenciados, agendas efetivas, diplomacia contextual, religiões, recursos e combate audiovisual |
+
+| 0.52.0 | Balanceamento estrutural de expansão, economia, pontuação, recursos estratégicos e notificações |
+| 0.55 | Inteligência e diplomacia: agendas, guerras, paz, alianças e decisões por contexto |
+| 0.60 | Profundidade estratégica: conteúdo, governos, religião, cultura e condições de vitória |
+| 0.65 | Refinamento audiovisual, interface e experiência de jogo |
+| 0.70 | Aprendizado, tutorial, enciclopédia e acessibilidade |
+| 0.75 | Identidade definitiva: nome oficial, logotipo e apresentação |
+| 0.80 | Beta: campanhas completas e ajustes de equilíbrio |
+| 0.90 | Release candidate: testes, desempenho, distribuição e correções |
+| 1.0 | Lançamento estável |
 
 ## Regras de entrega
 

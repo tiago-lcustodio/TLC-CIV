@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.52.0 Alpha — economia, expansão e pontuação
+
+- Colonos custam +25% da produção-base por cidade existente acima de duas, arredondado para cima. Projetos em andamento mantêm o custo contratado.
+- Administração custa 1/3/6/10 ouro por turno com 3/4/5/6 cidades; a cada quatro melhorias excedentes à população de uma cidade, mais 1 ouro/turno. Mesmas regras para humano e IA.
+- IA, governador e automação de trabalhadores preferem até população + 1 melhorias por cidade, com uma reserva extra para nova fonte estratégica. Controle manual permanece livre.
+- Recursos estratégicos só são extraídos por melhorias efetivamente trabalhadas em cidades estáveis, com tecnologia correspondente. Capacidade por tipo: 8 + 2 por cidade. Estoques de saves anteriores não são cortados, apenas deixam de crescer enquanto acima do limite.
+- Unidades especializadas consomem Ferro, Cavalos, Carvão e/ou Petróleo ao terminar produção ou modernização; há opções militares sem insumos raros. Projetos sem estoque aguardam, sem perder progresso. A IA considera os insumos comprometidos em outras cidades.
+- Economia informa estoques, capacidade e potencial de extração; diplomacia verifica o saldo líquido antes de efetivar trocas. O painel de Status Geral discrimina os novos custos.
+- Classificação valoriza tecnologia e comércio relativamente mais: 12/cidade, 8/habitante, 1/três tiles, 10/tecnologia, 3/edifício, 2/melhoria trabalhada, 4/rota e 5/cidade seguidora. Tesouro limitado a 20 pontos (1/25 ouro); força militar mantém o limite de 40.
+- Expansões culturais, obras automatizadas e chegadas de deslocamentos são agrupadas por turno em Registros, preservando detalhes. Combate, produção e outros eventos importantes continuam individuais.
+- Saves existentes seguem compatíveis; o resultado final de partidas já encerradas não é recalculado. Regras e coeficientes devem ser homologados em campanha humana.
+
+
 ## 0.51.2 Alpha — decisões, contexto e feedback
 
 - Conselheiros agora apresentam no máximo uma orientação automática por turno, alternam áreas, explicam conceitos e só reiteram recomendações ainda pertinentes depois de um intervalo.

@@ -72,6 +72,20 @@ class TestEconomy(unittest.TestCase):
         self.assertTrue(self.jogador.gastar_recurso_global('ouro', 2))
         self.assertEqual(self.jogador.ouro, 1)
 
+    def test_administracao_e_expansao_progressivas(self):
+        j=self.jogador
+        base=economy.custo_producao('unidade','Colono',j)
+        for n in range(2,7):
+            j.cidades.append(Cidade(str(n),n,1,j.id))
+        self.assertEqual(economy.custo_administrativo(j),10)
+        self.assertEqual(economy.custo_producao('unidade','Colono',j),base*2)
+        self.assertEqual(economy.custo_manutencao(j),10)
+        c=self.cidade
+        c.populacao=1
+        c.tiles_territorio={(x,2) for x in range(9)}
+        c.melhorias=[('Fazenda',x,2) for x in range(9)]
+        self.assertEqual(economy.custo_infraestrutura_ociosa(j),2)
+
     def test_politica_reduz_manutencao_militar(self):
         self.jogador.unidades=[SimpleNamespace(tipo='Cavalaria'),SimpleNamespace(tipo='Catapulta')]
         self.assertEqual(economy.custo_manutencao(self.jogador),2)

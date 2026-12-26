@@ -117,7 +117,7 @@ class TestTrade(unittest.TestCase):
         self.g.turno+=1; trade.processar(self.g)
         self.assertEqual(trade.contagens(self.g,self.a)['enviadas'],1)
         self.assertEqual(trade.contagens(self.g,self.b)['recebidas'],1)
-        self.assertEqual(victory.componentes(self.g,self.b)['rotas'],2)
+        self.assertEqual(victory.componentes(self.g,self.b)['rotas'],4)
 
     def test_local_automatico_sem_mercado(self):
         self.c.construcoes=[]

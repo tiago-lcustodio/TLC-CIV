@@ -53,7 +53,7 @@ def listar(jogo):
                 elif not c.governador:
                     add('cidade',f'{c.nome}: escolher produção','Retome um projeto ou escolha unidade/edifício.',c.id)
             elif c.producao_investida>=c.custo_producao_atual:
-                add('cidade',f'{c.nome}: produção aguardando','Verifique espaço livre ou população.',c.id)
+                add('cidade',f'{c.nome}: produção aguardando','Verifique espaço livre, população ou recursos estratégicos.',c.id)
     if j.cidades and j.ouro<0: add('economia','Tesouro deficitário',f'Saldo: {j.ouro} ouro.')
     hostis=[v for v in jogo.unidades if v.dono_id!=j.id and (v.x,v.y) in j.visivel and not v.esta_embarcada and combat.hostis(jogo,j.id,v.dono_id)]
     avisados=getattr(jogo,'atividades_contextos_lidos',set())

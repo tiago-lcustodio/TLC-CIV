@@ -2,15 +2,17 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
 
-**Estado:** **Alpha v0.51.2**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Alpha v0.52.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
-Florestas agrupadas cobrem parte da Grama e da Neve, concedem +1 Produção e podem ser configuradas como Poucas, Média ou Muitas no início da campanha. A visão urbana representa território e vizinhança explorada, arquitetura, edifícios, melhorias, estradas, rotas e tropas visíveis. A trilha renderizada muda em cada era, e conselhos já lidos não voltam a interromper turnos futuros.
+Florestas agrupadas cobrem parte da Grama e da Neve, concedem +1 Produção e podem ser configuradas como Poucas, Média ou Muitas no início da campanha. A visão urbana representa território e vizinhança explorada, arquitetura, edifícios, melhorias, estradas, rotas e tropas visíveis. A trilha renderizada muda em cada era, e conselheiros apresentam orientações contextualizadas, no máximo uma por turno.
 
 Romanos, Egípcios, Gregos, Persas, Fenícios, Celtas, Chineses, Indianos, Japoneses e Astecas formam o catálogo de dez civilizações. Mapas 36/72/144/288 admitem respectivamente até 3/5/7/9 adversários. Uma tela de loading cobre a geração; o minimapa ocupa o canto inferior direito ao lado da ficha da unidade. A música usa canal reservado e volume próprio para não ser abafada pelos efeitos.
 
 <img width="1095" height="742" alt="TLC CIV em jogo" src="https://github.com/user-attachments/assets/059cd240-6b4a-496f-b273-5bf4d2573196" />
+
+Na 0.52, cidades grandes e pequenas competem pelas mesmas regras: colonos ficam mais caros a partir da terceira cidade existente; a administração e a infraestrutura ociosa custam ouro. Melhorias trabalhadas geram pontos, rendimentos e, se reveladas e adequadamente exploradas, recursos estratégicos. Estoques têm capacidade por tipo e unidades especializadas gastam insumos ao concluir a produção ou modernização. Consulte Economia e os requisitos na produção.
 
 ## Executar
 
