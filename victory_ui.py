@@ -1,6 +1,7 @@
 """Classificação durante a partida e resultado final."""
 import pygame
 import victory
+import victory_paths
 import activities_ui
 
 
@@ -30,6 +31,8 @@ def abrir(jogo):
     jogo.ranking_foco=jogo.jogador_humano.uid
     jogo.ranking_acoes=[]
     jogo.ranking_msg=''
+    jogo.ranking_caminhos=False
+    jogo.ranking_caminho_pagina=0
 
 
 def desenhar(jogo):
@@ -46,6 +49,9 @@ def desenhar(jogo):
     def botao(r,t,acao,valor=None,ativo=True):
         jogo.botao(r,t,ativo)
         if ativo: jogo.ranking_acoes.append((r,acao,valor))
+    if not final and getattr(jogo,'ranking_caminhos',False):
+        desenhar_caminhos(jogo,caixa,botao)
+        return
     titulo='Classificação das civilizações'
     if final:
         titulo='Vitória compartilhada!' if final['vitoria'] and len(final['vencedores'])>1 else ('Vitória!' if final['vitoria'] else 'Derrota')
@@ -56,20 +62,23 @@ def desenhar(jogo):
     if final:
         motivo={'eliminacao':'Civilização sem cidades nem colonos.',
                 'dominio':'Última civilização viável.',
-                'pontuacao':'Limite de turnos atingido.'}[final['motivo']]
+                'pontuacao':'Limite de turnos atingido.',
+                'objetivos':'Múltiplos caminhos concluídos.',
+                **{k:'Vitória '+v.lower()+' — objetivo sustentado.' for k,v in victory_paths.ROTULOS.items()}}[final['motivo']]
         txt(f'{motivo} | Turno {final["turno"]}',caixa.y+50)
         vencedores=[l['nome'] for l in linhas if l['uid'] in final['vencedores']]
         txt('Vencedor(es): '+(', '.join(vencedores) if vencedores else 'indefinido(s)'),caixa.y+79,cor=(180,225,190))
     else:
         limite=victory.limite(jogo)
         txt(f'Turno {jogo.turno} / {limite}' if limite else f'Turno {jogo.turno} | Sem limite de turnos',caixa.y+50)
-        txt('Vitória por pontuação no prazo ou por eliminação dos rivais.',caixa.y+79)
+        txt('Vitórias estratégicas, domínio ou pontos no prazo.' if victory_paths.habilitadas(jogo) else 'Vitória por pontuação no prazo ou por eliminação dos rivais.',caixa.y+79)
     rodape=caixa.bottom-48
     if final:
         for i,(nome,acao) in enumerate([('Salvar resultado','salvar'),('Diário','diario'),('Nova partida','novo'),('Sair','sair')]):
             botao(pygame.Rect(x+i*(util//4),rodape,util//4-4,31),nome,acao)
     else:
         botao(pygame.Rect(x,rodape,110,31),'Fechar','fechar')
+        if victory_paths.habilitadas(jogo): botao(pygame.Rect(x+120,rodape,180,31),'Caminhos de vitória','caminhos')
     if altura<400 or largura<400:
         txt('Amplie a janela para consultar a classificação.',caixa.y+120)
         return
@@ -111,9 +120,33 @@ def desenhar(jogo):
         txt(jogo.ranking_msg,rodape-22,cor=(245,210,150))
 
 
+def desenhar_caminhos(jogo,caixa,botao):
+    x=caixa.x+18; util=caixa.width-36
+    def txt(t,y,fonte=None,cor=(225,225,225)):
+        jogo.desenhar_texto_quebrado(t,fonte or jogo.fonte_pequena,cor,x,y,util,0,y+38)
+    txt('Caminhos de vitória',caixa.y+14,jogo.fonte_grande,(245,235,190))
+    dados=list(victory_paths.objetivos(jogo,jogo.jogador_humano).items())
+    if not dados:
+        txt('Modo clássico: domínio ou pontuação.',caixa.y+65)
+    else:
+        i=min(len(dados)-1,max(0,jogo.ranking_caminho_pagina)); jogo.ranking_caminho_pagina=i
+        k,d=dados[i]
+        txt(f'{victory_paths.ROTULOS[k]} — {d["sequencia"]}/{victory_paths.DURACAO} turnos consecutivos',caixa.y+59,jogo.fonte_negrito)
+        txt('Todos os requisitos devem permanecer cumpridos em cada fechamento.',caixa.y+85)
+        y=caixa.y+122
+        for c in d['criterios']:
+            txt(f'{"✓" if c["ok"] else "○"} {c["nome"]}: {c["atual"]}/{c["meta"]}',y,cor=(165,224,177) if c['ok'] else (224,200,150))
+            y+=26
+        botao(pygame.Rect(x,caixa.bottom-90,48,28),'‹','pagina_caminho',-1,i>0)
+        botao(pygame.Rect(caixa.right-66,caixa.bottom-90,48,28),'›','pagina_caminho',1,i<len(dados)-1)
+        txt(f'{i+1}/{len(dados)}',caixa.bottom-84)
+    botao(pygame.Rect(x,caixa.bottom-45,160,30),'Voltar à classificação','voltar_caminhos')
+
+
 def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
-        if not jogo.resultado_partida: jogo.modal=None
+        if getattr(jogo,'ranking_caminhos',False): jogo.ranking_caminhos=False
+        elif not jogo.resultado_partida: jogo.modal=None
         return None
     if e.type==pygame.MOUSEWHEEL:
         jogo.ranking_pagina=max(0,jogo.ranking_pagina-e.y)
@@ -122,6 +155,9 @@ def tratar_evento(jogo,e):
     for rect,acao,valor in jogo.ranking_acoes:
         if not rect.collidepoint(e.pos): continue
         if acao=='fechar' and not jogo.resultado_partida: jogo.modal=None
+        elif acao=='caminhos': jogo.ranking_caminhos=True
+        elif acao=='voltar_caminhos': jogo.ranking_caminhos=False
+        elif acao=='pagina_caminho': jogo.ranking_caminho_pagina=max(0,jogo.ranking_caminho_pagina+valor)
         elif acao=='pagina': jogo.ranking_pagina=max(0,jogo.ranking_pagina+valor)
         elif acao=='foco': jogo.ranking_foco=valor
         elif acao=='diario': activities_ui.abrir(jogo,'cronicas')

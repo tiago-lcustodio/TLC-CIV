@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.65.0 Alpha — Deploy 1: profundidade estratégica
+
+- Doutrinas combinam povo e líder; direcionam pesquisas, produção, instituições, expansão, defesa, ofensivas e comércio. Dificuldade continua baseada em decisões, sem alterar rendimentos da IA.
+- Relações evoluem com comércio, fronteiras, religião, ambição, força e guerras; alianças defensivas explícitas e intervenções diretas, sem cascata de guerras.
+- Negociação bilateral de ouro, mapas, tecnologias e insumos; preço contextual, requisitos, estoques e intervalo de cinco turnos; IA negocia entre si.
+- Instituições afetam custos, alcance comercial, produção e influência; caravanas internacionais transportam prestígio e religiões disputam adeptos.
+- Cinco vitórias adicionais (científica, cultural, religiosa, econômica e diplomática), disponíveis de forma seletiva ou simultânea. Metas visíveis na classificação, mantidas por cinco turnos consecutivos. Domínio e pontuação permanecem; saves antigos preservam modo clássico.
+- Recursos estratégicos ocultos não revelam nome nem concedem bônus de melhorias antes da tecnologia.
+- O equilíbrio dos objetivos e coeficientes permanece sujeito à campanha humana de homologação.
+
 ## 0.52.0 Alpha — economia, expansão e pontuação
 
 - Colonos custam +25% da produção-base por cidade existente acima de duas, arredondado para cima. Projetos em andamento mantêm o custo contratado.

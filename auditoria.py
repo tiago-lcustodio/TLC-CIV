@@ -76,7 +76,7 @@ def verificar(jogo):
                f'{j.uid}: capital inconsistente')
         exigir(len(j.politicas)<=government.vagas(j),f'{j.uid}: excesso de políticas')
         exigir(j.politicas.issubset(set(policy.disponiveis(j,jogo))),f'{j.uid}: política indisponível')
-        for campo in ('contatos_diplomaticos','fronteiras_abertas','guerras','treguas'):
+        for campo in ('contatos_diplomaticos','fronteiras_abertas','aliancas','guerras','treguas'):
             colecao=getattr(j,campo)
             for uid in colecao:
                 outro=uids.get(uid)
@@ -84,6 +84,9 @@ def verificar(jogo):
                        f'{j.uid}: {campo} não recíproco com {uid}')
                 if outro and campo in ('guerras','treguas') and j.uid in getattr(outro,campo):
                     exigir(colecao[uid]==getattr(outro,campo)[j.uid],f'{j.uid}: prazo divergente {campo} {uid}')
+        exigir(j.aliancas.issubset(j.fronteiras_abertas),f'{j.uid}: aliança sem fronteiras abertas')
+        exigir(not(set(j.guerras)&j.aliancas),f'{j.uid}: guerra contra aliado')
+        exigir(all(type(v) is int and 0<=v<=5 for v in j.vitoria_sequencias.values()),f'{j.uid}: sequência de vitória inválida')
         exigir(not(set(j.guerras)&j.fronteiras_abertas),f'{j.uid}: guerra e fronteira aberta simultâneas')
         if j.tipo=='cidade_estado':
             exigir(all(uid in uids and uids[uid].tipo=='civilizacao' and type(v) is int and 0<=v<=100 for uid,v in j.influencia.items()),f'{j.uid}: influência inválida')
@@ -168,6 +171,7 @@ def estado_comparavel(jogo):
     estado={k:d[k] for k in ('turno','ano','configuracao','jogadores','cidades','unidades',
                             'acampamentos_barbaros','resultado_partida','id_counters','rng_state',
                             'ativ_auto','conselheiros_auto','notificacoes','cronicas')}
+    estado['vitoria_ultimo_turno']=d.get('vitoria_ultimo_turno')
     estado['conselhos_lidos']=d.get('conselhos_lidos',[])
     estado['atividades_contextos_lidos']=d.get('atividades_contextos_lidos',[])
     estado['mapa']=mapa

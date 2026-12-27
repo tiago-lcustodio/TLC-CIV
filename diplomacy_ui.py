@@ -8,6 +8,8 @@ import city_states
 import diplomatic_offers as ofertas
 import diplomatic_trade
 import agendas
+import strategy
+import negotiation_ui
 from players import Jogador
 
 
@@ -21,6 +23,8 @@ def abrir(jogo):
     jogo.dip_acoes=[]
     jogo.dip_caixa=False
     jogo.dip_proposta=None
+    jogo.dip_negociar=False
+    jogo.dip_pactos=False
 
 
 def abrir_propostas(jogo,id=None):
@@ -52,6 +56,12 @@ def desenhar(jogo):
         return
     outro=jogo.jogador_por_uid(jogo.dip_foco) if jogo.dip_foco else None
     if outro and diplomacy.conhecidos(j,outro):
+        if getattr(jogo,'dip_negociar',False):
+            negotiation_ui.desenhar(jogo,caixa,j,outro,botao)
+            return
+        if getattr(jogo,'dip_pactos',False):
+            desenhar_pactos(jogo,caixa,j,outro,botao)
+            return
         if altura<560 or largura<340:
             txt('Amplie a janela para negociar.',caixa.y+70)
             botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
@@ -94,20 +104,23 @@ def desenhar(jogo):
             botao(pygame.Rect(x,y+73,util,32),'Cancelar','cancelar')
         else:
             detalhes=agendas.detalhes(outro)
-            if detalhes: txt('Como age: '+(' '.join(detalhes)),y,cor=(220,198,150)); y+=38
-            txt('Sua agenda: '+agendas.agenda_jogador(j),y,cor=ui.SUAVE); y+=25
+            if detalhes:
+                for detalhe in detalhes:
+                    txt(detalhe,y,cor=(220,198,150)); y+=30
+            txt('Objetivo: '+strategy.descricao(outro)+' | Sua agenda: '+agendas.agenda_jogador(j),y,cor=ui.SUAVE); y+=30
             ok,motivo=diplomacy.pode_presentear(jogo,j,outro)
-            botao(pygame.Rect(x,y,util,30),'Enviar presente (10 ouro, +15 relação)','presente',outro.uid,ok)
-            if not ok: txt(motivo,y+31,cor=(230,190,140))
             ativo=diplomacy.fronteiras_abertas(j,outro)
-            botao(pygame.Rect(x,y+38,util,30),'Encerrar acordo' if ativo else 'Propor fronteiras abertas','encerrar' if ativo else 'propor',outro.uid)
-            botao(pygame.Rect(x,y+76,util,30),'Trocar mapas conhecidos','trocar_mapas',outro.uid)
-            ct=diplomatic_trade.custo_por_poder(j,outro,20); cr=diplomatic_trade.custo_por_poder(j,outro,10)
-            botao(pygame.Rect(x,y+114,util,30),f'VOCÊ fornece {ct} ouro  ⇄  ELES fornecem tecnologia','comprar_tecnologia',outro.uid,j.ouro>=ct)
-            botao(pygame.Rect(x,y+152,util,30),f'VOCÊ fornece {cr} ouro  ⇄  ELES fornecem recurso','comprar_recurso',outro.uid,j.ouro>=cr)
             pode,_=diplomacy.pode_declarar(jogo,j,outro)
-            botao(pygame.Rect(x,y+190,util,30),'Declarar guerra','confirmar',outro.uid,pode)
-        txt(jogo.dip_msg,y+226,cor=(245,210,150))
+            opcoes=[('Enviar presente (10 ouro)','presente',ok),
+                    ('Encerrar fronteiras' if ativo else 'Propor fronteiras abertas','encerrar' if ativo else 'propor',True),
+                    ('Negociar recursos, mapas e tecnologia','negociar',True),
+                    ('Relações e alianças','pactos',True),
+                    ('Declarar guerra','confirmar',pode)]
+            cw=(util-8)//2
+            for i,(rotulo,acao,habilitado) in enumerate(opcoes):
+                botao(pygame.Rect(x+(i%2)*(cw+8),y+(i//2)*38,cw,32),rotulo,acao,outro.uid,habilitado)
+            txt(jogo.dip_msg or (motivo if not ok else ''),y+119,cor=(245,210,150))
+        if guerra or jogo.dip_confirmar: txt(jogo.dip_msg,y+112,cor=(245,210,150))
         botao(pygame.Rect(x,caixa.bottom-47,120,30),'Voltar','voltar')
         if outro.tipo=='cidade_estado' and outro.cidades:
             botao(pygame.Rect(x+128,caixa.bottom-47,util-128,30),'Influência e vínculos','estado',outro.uid)
@@ -143,6 +156,8 @@ def tratar_evento(jogo,e):
     if e.type==pygame.KEYDOWN and e.key==pygame.K_ESCAPE:
         if jogo.dip_caixa and jogo.dip_proposta: jogo.dip_proposta=None; jogo.dip_msg=''
         elif jogo.dip_caixa: jogo.dip_caixa=False; jogo.dip_pagina=0; jogo.dip_msg=''
+        elif getattr(jogo,'dip_negociar',False): jogo.dip_negociar=False; jogo.dip_msg=''
+        elif getattr(jogo,'dip_pactos',False): jogo.dip_pactos=False; jogo.dip_msg=''
         elif jogo.dip_integrar: jogo.dip_integrar=False
         elif jogo.dip_estado: jogo.dip_estado=False; jogo.dip_msg=''
         elif jogo.dip_confirmar: jogo.dip_confirmar=False
@@ -181,6 +196,20 @@ def tratar_evento(jogo,e):
                 else: ok,jogo.dip_msg=city_states.firmar(jogo,jogo.jogador_humano,outro,acao)
                 if ok and acao=='integracao': jogo.dip_foco=None; jogo.dip_estado=False
             jogo.dip_integrar=False
+        elif acao=='negociar': negotiation_ui.abrir(jogo,jogo.jogador_por_uid(valor))
+        elif acao=='voltar_negociar': jogo.dip_negociar=False; jogo.dip_msg=''
+        elif acao=='termo':
+            negotiation_ui.alterar(jogo,jogo.jogador_humano,jogo.jogador_por_uid(jogo.dip_foco),valor)
+        elif acao=='confirmar_troca':
+            a=jogo.jogador_humano; b=jogo.jogador_por_uid(jogo.dip_foco)
+            ok,jogo.dip_msg=diplomatic_trade.negociar(jogo,a,b,*map(negotiation_ui.termos,jogo.dip_termos),True)
+            if ok: jogo.dip_negociar=False
+        elif acao=='pactos': jogo.dip_pactos=True; jogo.dip_msg=''
+        elif acao=='voltar_pactos': jogo.dip_pactos=False; jogo.dip_msg=''
+        elif acao in ('alianca','romper_alianca'):
+            outro=jogo.jogador_por_uid(valor)
+            fn=diplomacy.firmar_alianca if acao=='alianca' else diplomacy.romper_alianca
+            _,jogo.dip_msg=fn(jogo,jogo.jogador_humano,outro)
         elif acao=='confirmar': jogo.dip_confirmar=True; jogo.dip_msg=''
         elif acao=='cancelar': jogo.dip_confirmar=False
         elif acao in ('trocar_mapas','comprar_tecnologia','comprar_recurso'):
@@ -195,6 +224,26 @@ def tratar_evento(jogo,e):
             _,jogo.dip_msg=fn(jogo,jogo.jogador_humano,outro)
             jogo.dip_confirmar=False
         return
+
+
+def desenhar_pactos(jogo,caixa,j,b,botao):
+    x=caixa.x+20; util=caixa.width-40; y=caixa.y+58
+    ui.texto(jogo,'Relações com '+b.civilizacao,x,y,util,jogo.fonte_negrito)
+    ui.texto(jogo,f'Atitude deles: {b.humor_com(j.uid):+d} | Nossa: {j.humor_com(b.uid):+d}',x,y+27,util)
+    razoes=diplomacy.razoes_relacao(jogo,b,j)
+    ui.texto(jogo,'Fatores de atitude (a cada 5 turnos):',x,y+56,util,cor=ui.SUAVE)
+    yy=y+82
+    for nome,v in razoes.items():
+        ui.texto(jogo,f'{nome}: {v:+d}',x,yy,util,cor=ui.POSITIVO if v>0 else ui.ALERTA); yy+=21
+    if not razoes: ui.texto(jogo,'Nenhum fator ativo neste momento.',x,yy,util); yy+=21
+    yy+=12
+    jogo.desenhar_texto_quebrado('Aliança defensiva: ambos assumem compromisso automático de defender o aliado contra declaração de guerra de terceiro. Não obriga a participar de guerras ofensivas. Tréguas e alianças incompatíveis impedem intervenção.',
+                    jogo.fonte_pequena,ui.TEXTO,x,yy,util,0,caixa.bottom-115)
+    ok,motivo=diplomacy.verificar_alianca(jogo,j,b)
+    ativo=diplomacy.aliados(j,b)
+    ui.texto(jogo,jogo.dip_msg or ('Aliança ativa' if ativo else motivo or 'Elegível: confiança mútua e paz.'),x,caixa.bottom-105,util,cor=ui.SUAVE)
+    botao(pygame.Rect(x,caixa.bottom-82,util,29),'Encerrar aliança' if ativo else 'Firmar aliança defensiva','romper_alianca' if ativo else 'alianca',b.uid,ativo or ok)
+    botao(pygame.Rect(x,caixa.bottom-44,120,29),'Voltar','voltar_pactos')
 
 
 def desenhar_estado(jogo,caixa,j,b,botao):

@@ -3,6 +3,7 @@ from data import CRENCAS, TECNOLOGIAS
 from events import ON_RELIGION_FOUNDED, ON_RELIGION_SPREAD, ON_RELIGION_CHANGED
 import diplomacy
 import trade
+import institutions
 
 CUSTO_FUNDACAO=40
 CUSTO_DIFUSAO=20
@@ -132,7 +133,7 @@ def verificar_difusao(jogo,j,destino):
     if not j.religiao_fundada: return False,'Funde uma religião primeiro.'
     if destino not in jogo.cidades: return False,'Cidade inexistente.'
     if j.religiao_ultima_difusao==jogo.turno: return False,'Uma difusão por turno.'
-    custo=max(5,CUSTO_DIFUSAO+caracteristica(j).get('custo_difusao',0))
+    custo=max(5,CUSTO_DIFUSAO+caracteristica(j).get('custo_difusao',0)+institutions.efeito(j,'difusao_custo'))
     if j.fe<custo: return False,f'Requer {custo} de Fé.'
     if not estavel(jogo,destino): return False,'Cidade em revolta ou ocupação.'
     if destino.dono_id!=j.id:
@@ -148,7 +149,7 @@ def difundir(jogo,j,destino):
     ok,motivo=verificar_difusao(jogo,j,destino)
     if not ok: return False,motivo
     origem=origem_difusao(jogo,j,destino)
-    custo=max(5,CUSTO_DIFUSAO+caracteristica(j).get('custo_difusao',0))
+    custo=max(5,CUSTO_DIFUSAO+caracteristica(j).get('custo_difusao',0)+institutions.efeito(j,'difusao_custo'))
     if not j.gastar_recurso_global('fe',custo): return False,'Fé insuficiente.'
     anterior=predominante(destino)
     destino.pressao_religiosa=prever_difusao(j,destino)
@@ -160,7 +161,7 @@ def difundir(jogo,j,destino):
 
 def prever_difusao(j,destino):
     valores={k:max(0,v-10) if k!=j.uid else v for k,v in destino.pressao_religiosa.items()}
-    valores[j.uid]=min(MAX_PRESSAO,valores.get(j.uid,0)+25+caracteristica(j).get('difusao',0))
+    valores[j.uid]=min(MAX_PRESSAO,valores.get(j.uid,0)+25+caracteristica(j).get('difusao',0)+institutions.efeito(j,'difusao_ativa'))
     return {k:v for k,v in valores.items() if v>0}
 
 
@@ -207,7 +208,8 @@ def projecao(jogo,c,entradas=None):
         perto=min(4,2*sum(t=='proximidade' for _,t in fontes))
         comercio=min(2,2*sum(t=='caravana' for _,t in fontes))
         sagrada=2*sum(t=='sagrada' for _,t in fontes)
-        perda=0 if anterior==uid else 1
+        concorrencia=sum(1 for u,_,tipo in entradas if u!=uid and tipo in ('proximidade','caravana'))
+        perda=(0 if anterior==uid else 1)+min(2,concorrencia//2)
         futuro=max(0,min(MAX_PRESSAO,atual+perto+comercio+sagrada-perda)) if estavel(jogo,c) else atual
         resultado[uid]=dict(atual=atual,futuro=futuro,perto=perto,comercio=comercio,sagrada=sagrada,
                             perda=perda,fontes=fontes)
@@ -228,10 +230,11 @@ def processar(jogo):
 
 
 def escolher_crenca(j):
-    if j.ouro<10: return 'Hospitalidade'
-    if set(TECNOLOGIAS)-j.tecnologias: return 'Tradição do conhecimento'
-    if j.guerras: return 'Ofícios devocionais'
-    return 'Colheitas sagradas'
+    import strategy
+    if j.ouro<10:return 'Hospitalidade'
+    if j.guerras:return 'Ofícios devocionais'
+    return {'religiao':'Oferendas comunitárias','ciencia':'Tradição do conhecimento','ouro':'Hospitalidade',
+            'militar':'Ofícios devocionais','expansao':'Colheitas sagradas','cultura':'Tradição do conhecimento'}.get(strategy.objetivo(j),'Colheitas sagradas')
 
 
 def processar_cpu(jogo,jogadores=None,automatizado=False):
@@ -243,8 +246,16 @@ def processar_cpu(jogo,jogadores=None,automatizado=False):
             continue
         candidatos=[c for c in jogo.cidades if predominante(c)!=j.uid and verificar_difusao(jogo,j,c)[0]]
         if candidatos:
-            c=min(candidatos,key=lambda c:(c.dono_id!=j.id,-c.pressao_religiosa.get(j.uid,0),str(c.id)))
-            difundir(jogo,j,c)
+            import strategy
+            import ai_quality
+            def pontos(c):
+                atual=c.pressao_religiosa.get(j.uid,0)
+                futuro=prever_difusao(j,c)
+                converte=futuro.get(j.uid,0)>=LIMIAR and futuro.get(j.uid,0)>max((v for k,v in futuro.items() if k!=j.uid),default=0)
+                externo=c.dono_id!=j.id
+                return 40*int(converte)+c.populacao*2+atual*.1+(16 if externo and strategy.objetivo(j)=='religiao' else 10 if not externo else 0)
+            c=ai_quality.escolher(jogo,j,sorted(candidatos,key=lambda c:(-pontos(c),str(c.id))))
+            if c is not None: difundir(jogo,j,c)
 
 
 def carregar_fundacao(raw):

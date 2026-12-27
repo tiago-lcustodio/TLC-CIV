@@ -69,9 +69,9 @@ def desenhar(jogo):
             ok,motivo=trade.verificar(jogo,j,a,b)
             nome=f'{a.nome} → {b.nome}'
             if ok:
-                pts=trade.caminho(jogo,j,a,b,trade.LIMITE_CAMINHO)
+                pts=trade.caminho(jogo,j,a,b,trade.limite_caminho(j))
                 viagem=(len(pts)-1+trade.PASSOS_CARAVANA-1)//trade.PASSOS_CARAVANA
-                detalhe=f'~{viagem}t de viagem | {trade.OURO_ORIGEM+(trade.OURO_DESTINO if b.dono_id==j.id else 0)} ouro/t por 20t | 10 ouro'
+                detalhe=f'~{viagem}t de viagem | {trade.OURO_ORIGEM+trade.OURO_DESTINO if b.dono_id==j.id else trade.renda_externa(j)} ouro/t por {trade.duracao_rota(j)}t | {trade.custo_rota(j)} ouro'
             else: detalhe=motivo
             acao,valor,rotulo='criar',(a.id,b.id),'Despachar'
         else:

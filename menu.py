@@ -1,5 +1,6 @@
 import random
 import pygame
+import victory_paths
 import leaders
 import leader_art
 import agendas
@@ -18,7 +19,7 @@ class MenuConfiguracao:
                 'largura_mapa':tam,'altura_mapa':tam,'civilizacao':civ,'nome_cor_jogador':cor,
                 'lider_id':leaders.opcoes(civ)[0]['id'],'cor_jogador':CORES_JOGADOR[cor],
                 'numero_cpus':3,'dificuldade':'Padrão','limite_turnos':LIMITE_PADRAO,
-                'ritmo_partida':'Padrão',
+                'ritmo_partida':'Padrão','modo_vitoria':'Todas',
                 'conselheiros_auto':True,'densidade_rios':'Médio','densidade_florestas':'Média','densidade_cidades_estado':'Média',
                 'densidade_barbaros':'Médio','seed':random.SystemRandom().randrange(1,2_147_483_647)}
 
@@ -37,6 +38,7 @@ class MenuConfiguracao:
         self.aba='civ'
         self.dificuldades = list(DIFICULDADES); self.indice_dif = self.dificuldades.index('Padrão') if 'Padrão' in self.dificuldades else 0
         self.numero_cpus = 3
+        self.indice_vitoria=0
         self.ritmos=['Rápido','Padrão','Épico']; self.indice_ritmo=1
         self.conselheiros_auto = True
         self.limites_turnos=[50,LIMITE_PADRAO,150,200,0]
@@ -96,7 +98,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.52.0 ALPHA', True, (240,240,240))
+            titulo = self.fonte_titulo.render('TLC CIV 0.65.0 ALPHA', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)
@@ -125,9 +127,10 @@ class MenuConfiguracao:
                 ('Acampamentos bárbaros',self.densidades_barbaros[self.indice_barbaros],'barbaros'),
                 ('Seed do mapa',str(self.seed),'seed'),
                 ('Limite de turnos',str(self.limites_turnos[self.indice_limite]) if self.limites_turnos[self.indice_limite] else 'Sem limite','limite'),
+                ('Vitórias',victory_paths.MODOS[self.indice_vitoria],'vitoria'),
                 ('Dicas dos conselheiros','Sim' if self.conselheiros_auto else 'Não','conselheiros'),
             ]
-            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','ritmo','seed','limite','conselheiros'},'mapa':{'tam','rios','florestas','cidades_estado','barbaros'},'terrenos':set()}
+            grupos={'civ':{'civ','lider','cor'},'partida':{'cpu','dif','ritmo','seed','limite','conselheiros','vitoria'},'mapa':{'tam','rios','florestas','cidades_estado','barbaros'},'terrenos':set()}
             for rotulo,valor,chave in linhas:
                 if chave not in grupos[self.aba]: continue
                 self.tela.blit(self.fonte_pequena.render(f'{rotulo}: {valor}',True,(230,230,230)),(x,y+8))
@@ -194,6 +197,7 @@ class MenuConfiguracao:
                         elif chave=='barbaros': self.indice_barbaros=(self.indice_barbaros+d)%len(self.densidades_barbaros)
                         elif chave=='seed': self.seed=max(1,min(2_147_483_646,self.seed+d))
                         elif chave=='limite': self.indice_limite=(self.indice_limite+d)%len(self.limites_turnos)
+                        elif chave=='vitoria': self.indice_vitoria=(self.indice_vitoria+d)%len(victory_paths.MODOS)
                         elif chave=='conselheiros': self.conselheiros_auto=not self.conselheiros_auto
                     if iniciar.collidepoint(pos):
                         tam=self.tamanhos[self.indice_tamanho]; nome_cor=self.cores[self.indice_cor]
@@ -204,6 +208,7 @@ class MenuConfiguracao:
                                 'dificuldade':self.dificuldades[self.indice_dif],
                                 'ritmo_partida':self.ritmos[self.indice_ritmo],
                                 'limite_turnos':self.limites_turnos[self.indice_limite],
+                                'modo_vitoria':victory_paths.MODOS[self.indice_vitoria],
                                 'conselheiros_auto':self.conselheiros_auto,
                                 'densidade_rios':self.densidades_rios[self.indice_rios],
                                 'densidade_florestas':self.densidades_florestas[self.indice_florestas],

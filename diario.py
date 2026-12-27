@@ -191,6 +191,7 @@ def registrar_evento(jogo, evento):
         a, b = povo(d.get('origem')), povo(d.get('destino'))
         acao = {
             'guerra': 'declarou guerra a', 'paz': 'firmou paz com',
+            'alianca':'firmou aliança defensiva com','fim_alianca':'encerrou aliança com',
             'fronteiras_abertas': 'abriu fronteiras com', 'fronteiras_fechadas': 'fechou fronteiras com',
             'protecao': 'estabeleceu proteção sobre', 'vassalagem': 'estabeleceu vassalagem com',
             'rompimento_estado': 'rompeu vínculo com', 'defesa_estado': 'entrou na defesa de',

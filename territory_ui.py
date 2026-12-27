@@ -48,7 +48,8 @@ def desenhar(jogo):
         else:
             jogo.botao(rect,nome,ok)
         if ok and tipo!='Estrada':
-            bonus,fontes=jogo.mundo.prever_bonus_melhoria(*tile,tipo)
+            from strategic_resources import filtrar_bonus
+            bonus,fontes=filtrar_bonus(jogo.mundo,j,*tile,tipo,jogo.mundo.prever_bonus_melhoria(*tile,tipo))
             detalhe=', '.join(f'{v:+d} {ROTULOS.get(k,k)}/t' for k,v in bonus.items() if v)
             custo=MELHORIAS[tipo].get('custo_ouro',0)
             if custo: detalhe+=f' | Custo: {custo} ouro'

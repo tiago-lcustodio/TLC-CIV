@@ -60,15 +60,12 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.51.1 (publicada) | Visão urbana geográfica ampliada: terrenos, melhorias vetoriais, trajetos reais, edifícios, hover e tropas visíveis |
 | 0.51.2 (publicada) | Conselheiros cadenciados, agendas efetivas, diplomacia contextual, religiões, recursos e combate audiovisual |
 
-| 0.52.0 | Balanceamento estrutural de expansão, economia, pontuação, recursos estratégicos e notificações |
-| 0.55 | Inteligência e diplomacia: agendas, guerras, paz, alianças e decisões por contexto |
-| 0.60 | Profundidade estratégica: conteúdo, governos, religião, cultura e condições de vitória |
-| 0.65 | Refinamento audiovisual, interface e experiência de jogo |
-| 0.70 | Aprendizado, tutorial, enciclopédia e acessibilidade |
-| 0.75 | Identidade definitiva: nome oficial, logotipo e apresentação |
-| 0.80 | Beta: campanhas completas e ajustes de equilíbrio |
-| 0.90 | Release candidate: testes, desempenho, distribuição e correções |
-| 1.0 | Lançamento estável |
+| 0.52.0 (publicada) | Balanceamento estrutural de expansão, economia, pontuação, recursos estratégicos e notificações |
+| **0.65.0 — Deploy 1** | Doutrinas da IA, guerra e paz contextual, alianças, negociação bilateral, instituições, religião, cultura, comércio e novas vitórias |
+| **0.90.0 — Deploy 2** | Refinamento audiovisual, interface, tutorial, enciclopédia, acessibilidade, identidade definitiva (nome, logotipo), desempenho e distribuição |
+| **1.0.0 — Deploy 3** | Campanha final de homologação, correções de regressão, balanceamento final e lançamento estável |
+
+Após a 0.90, congelar escopo: nenhuma mecânica nova até a homologação da 1.0.
 
 ## Regras de entrega
 

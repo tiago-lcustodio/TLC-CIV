@@ -143,10 +143,10 @@ def integrar(jogo,a,b):
     for outro in jogo.jogadores:
         if outro is b: continue
         trade.cancelar_entre(jogo,b,outro)
-        for campo in ('contatos_diplomaticos','fronteiras_abertas'):
+        for campo in ('contatos_diplomaticos','fronteiras_abertas','aliancas'):
             getattr(outro,campo).discard(b.uid)
             getattr(b,campo).discard(outro.uid)
-        for campo in ('guerras','treguas','humor_relacoes','ultimos_presentes'):
+        for campo in ('guerras','treguas','humor_relacoes','ultimos_presentes','ultimas_trocas'):
             getattr(outro,campo).pop(b.uid,None)
             getattr(b,campo).pop(outro.uid,None)
     jogo.atualizar_visibilidade_todos()

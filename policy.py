@@ -114,8 +114,9 @@ def pontuacoes(jogo,jogador):
         'Complexo industrial-militar':20 if em_guerra and militares else 11,
         'Defesa integrada':19 if em_guerra and militares else 10,
     }
+    import strategy
     # Pequena preferência pela estratégia em curso, evitando trocas marginais.
-    return {n:pontos.get(n,0)+(2 if n in jogador.politicas else 0)
+    return {n:pontos.get(n,0)+strategy.bonus_instituicao(jogador,POLITICAS[n])+(2 if n in jogador.politicas else 0)
             for n in disponiveis(jogador,jogo)}
 
 

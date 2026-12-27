@@ -1060,3 +1060,40 @@ for _origem,_destino,_tecnologia,_custo in (
     ('Encouraçado','Cruzador','Globalização',86)):
     UNIDADES[_origem]['modernizacao']={'destino':_destino,'tecnologia':_tecnologia,'custo_ouro':_custo}
     UNIDADES[_origem]['obsolescencia']={'substituido_por':_destino,'tecnologia':_tecnologia}
+
+# 0.65: institutions alter real economic and institutional systems beyond city yields.
+# All effects are shared by human and AI and are listed in the corresponding UI.
+_EFEITOS_GOVERNOS={
+    'Monarquia':({'administracao_pct':-15},'−15% administração territorial'),
+    'Oligarquia':({'treinamento_pct':-10,'administracao_pct':10},'−10% custo militar; +10% administração'),
+    'República':({'comercio_externo':1},'+1 ouro por caravana internacional enviada'),
+    'Monarquia feudal':({'administracao_pct':-25,'comercio_externo':-1},'−25% administração; −1 ouro por caravana internacional enviada'),
+    'Teocracia':({'difusao_custo':-4,'difusao_ativa':5},'−4 fé por difusão; +5 pressão ativa'),
+    'República mercantil':({'comercio_externo':1,'caravana_custo':-2},'+1 ouro externo; −2 ouro para despachar'),
+    'Monarquia absoluta':({'administracao_pct':-25,'treinamento_pct':-10},'−25% administração; −10% custo militar'),
+    'República cívica':({'cultura_rota':3},'+3 influência cultural por rota internacional'),
+    'Império mercantil':({'comercio_externo':2,'caravana_custo':-2},'+2 ouro externo; −2 ouro para despachar'),
+    'Monarquia constitucional':({'administracao_pct':-15,'cultura_rota':2},'−15% administração; +2 cultura por rota internacional'),
+    'República industrial':({'comercio_externo':2},'+2 ouro por caravana internacional enviada'),
+    'Estado nacional':({'treinamento_pct':-15,'administracao_pct':-10},'−15% custo militar; −10% administração'),
+    'Democracia liberal':({'cultura_rota':4,'comercio_externo':1},'+4 influência por rota internacional; +1 ouro externo'),
+    'Estado social':({'administracao_pct':-20,'difusao_custo':-2},'−20% administração; −2 fé por difusão'),
+    'Tecnocracia':({'treinamento_pct':-10,'administracao_pct':-15},'−10% custo militar; −15% administração'),
+}
+_EFEITOS_POLITICAS={
+    'Mercantilismo':({'caravana_custo':-2},'−2 ouro para despachar'),
+    'Vassalagem':({'administracao_pct':-10},'−10% administração'),
+    'Companhias mercantis':({'comercio_externo':1},'+1 ouro por caravana internacional enviada'),
+    'Liberalismo econômico':({'caravana_custo':-2},'−2 ouro para despachar'),
+    'Economia global':({'comercio_externo':1,'cultura_rota':2},'+1 ouro externo; +2 influência por rota'),
+    'Cultos comunitários':({'difusao_custo':-2},'−2 fé por difusão'),
+    'Escolástica monástica':({'difusao_ativa':3},'+3 pressão na difusão ativa'),
+    'Mecenato':({'cultura_rota':2},'+2 influência cultural por rota internacional'),
+    'Liberdade de imprensa':({'cultura_rota':3},'+3 influência cultural por rota internacional'),
+    'Mobilização nacional':({'treinamento_pct':-10},'−10% custo de produção militar'),
+    'Complexo industrial-militar':({'treinamento_pct':-10},'−10% custo de produção militar'),
+}
+for _catalogo,_efeitos in ((GOVERNOS,_EFEITOS_GOVERNOS),(POLITICAS,_EFEITOS_POLITICAS)):
+    for _nome,(_mecanicas,_explicacao) in _efeitos.items():
+        _catalogo[_nome]['estrategia']=_mecanicas
+        _catalogo[_nome]['efeito']+='; '+_explicacao

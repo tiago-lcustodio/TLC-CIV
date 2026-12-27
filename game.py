@@ -17,6 +17,7 @@ from savegame import salvar_jogo, ler_save, ARQUIVO_SAVE_PADRAO
 from catalog import manutencao_ouro, nomes_cidade
 from ui_text import quebrar_texto
 import economy
+import strategic_resources
 import urban
 import urban_ui
 import turn_manager
@@ -49,6 +50,7 @@ import religion_map_ui
 import culture
 import culture_ui
 import victory
+import victory_paths
 import victory_ui
 import barbaros
 import activities
@@ -110,6 +112,8 @@ class Jogo:
         self.configuracao['numero_cpus']=max(0,min(int(self.configuracao.get('numero_cpus',0)),
                                                    limite_oponentes_mapa(tamanho),len(CIVILIZACOES)-1))
         self.configuracao.setdefault('limite_turnos',victory.LIMITE_PADRAO)
+        self.configuracao.setdefault('modo_vitoria','Todas')
+        self.vitoria_ultimo_turno=None
         self.configuracao.setdefault('ritmo_partida','Padrão')
         self.resultado_partida=None
         self.fonte = pygame.font.SysFont('arial', 16)
@@ -461,6 +465,8 @@ class Jogo:
 
     def _aplicar_save(self, dados):
         self.configuracao=dict(dados['configuracao'])
+        self.configuracao.setdefault('modo_vitoria','Clássica')
+        self.vitoria_ultimo_turno=dados.get('vitoria_ultimo_turno')
         self.configuracao.setdefault('ritmo_partida','Padrão')
         md=dados['mundo']
         self.mundo=Mundo(md['largura'],md['altura'],md['percentuais'],seed=md['seed'],densidade_rios=md.get('densidade_rios','Médio'),densidade_florestas=md.get('densidade_florestas','Média'))
@@ -527,12 +533,15 @@ class Jogo:
             j.ouro=jd.get('ouro',0); j.ciencia=jd.get('ciencia',0); j.fe=jd.get('fe',0)
             j.recursos_estrategicos={str(k):max(0,int(v)) for k,v in jd.get('recursos_estrategicos',{}).items()}
             j.capital_id=jd.get('capital_id')
+            j.vitoria_sequencias=victory_paths.carregar(jd.get('vitoria_sequencias',{}))
             j.explorado={self._tupla_ponto(p) for p in jd.get('explorado',[])}
             j.visivel={self._tupla_ponto(p) for p in jd.get('visivel',[])}
             j.modificadores_temporarios=list(jd.get('modificadores_temporarios',[]))
             j.contatos_diplomaticos=set(jd.get('contatos_diplomaticos',[]))
             j.humor_relacoes={str(k):int(v) for k,v in jd.get('humor_relacoes',{}).items()}
             j.fronteiras_abertas=set(jd.get('fronteiras_abertas',[]))
+            j.aliancas={u for u in jd.get('aliancas',[]) if isinstance(u,str)}
+            j.ultimas_trocas={u:t for u,t in jd.get('ultimas_trocas',{}).items() if isinstance(u,str) and type(t) is int and 0<=t<=self.turno}
             j.ultimos_presentes={str(k):int(v) for k,v in jd.get('ultimos_presentes',{}).items()}
             j.guerras={str(k):int(v) for k,v in jd.get('guerras',{}).items()}
             j.treguas={str(k):int(v) for k,v in jd.get('treguas',{}).items()}
@@ -596,6 +605,7 @@ class Jogo:
             self.acampamentos_barbaros.append(a)
 
         city_states.normalizar(self)
+        diplomacy.normalizar_aliancas(self)
         diplomatic_offers.carregar(self,dados)
         if self.resultado_partida is None:
             legadas={cd.get('id') for cd in dados.get('cidades',[]) if 'turnos_fome' not in cd}
@@ -1904,7 +1914,7 @@ class Jogo:
             self.tela.blit(self.fonte_negrito.render('Recursos ainda não explorados',True,(240,240,240)),(dx,yy2)); yy2+=23
             pendentes=0
             for tx,ty in sorted(self.territorio_cidade(c)):
-                var=self.mundo.variante_em(tx,ty)
+                var=strategic_resources.variante_conhecida(self.mundo,self.jogador_humano,tx,ty)
                 if not var: continue
                 mel=self.mundo.melhoria_em(tx,ty); ativo=mel in var.get('melhorias_ativadoras',[])
                 if ativo: continue
@@ -2008,7 +2018,7 @@ class Jogo:
             linhas.append(f'Melhoria: {melhoria}')
             linhas.append(f'Pertence à cidade: {cidade.nome if cidade else "não identificada"}')
             if dono: linhas.append(f'Civilização proprietária: {dono.civilizacao}')
-            bonus,_=self.mundo.bonus_melhoria_tile(x,y); ativos=[f'{nomes.get(k,k)} {v:+d}' for k,v in bonus.items() if v]
+            bonus,_=strategic_resources.filtrar_bonus(self.mundo,self.jogador_humano,x,y,melhoria,self.mundo.bonus_melhoria_tile(x,y)); ativos=[f'{nomes.get(k,k)} {v:+d}' for k,v in bonus.items() if v]
             linhas.append('Bônus efetivo da melhoria: '+(', '.join(ativos) if ativos else 'nenhum'))
         else:
             dona=self.cidade_dona_tile(x,y); linhas.append(f'Território: {dona.nome if dona else "não controlado"}')
@@ -2426,7 +2436,7 @@ class Jogo:
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.52.0 — Alpha',['Expansão e manutenção progressivas; melhorias trabalhadas na economia e na pontuação.','Recursos estratégicos limitados e consumidos na produção/modernização; avisos de rotina agrupados.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.65.0 — Alpha',['Doutrinas da IA, diplomacia bilateral e alianças defensivas.','Sete caminhos de vitória; instituições, comércio, cultura e religiões aprofundados.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

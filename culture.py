@@ -153,6 +153,22 @@ def processar(jogo):
                 uid=jogadores[fonte.dono_id].uid
                 valores[uid]=min(60,valores[uid]+v)
         novas[c.id]=dict(valores)
+    # Caravanas internacionais transportam prestígio de ambas as cidades,
+    # sem multiplicá-lo por rotas duplicadas. Instituições especializadas ampliam o efeito.
+    import trade
+    import institutions
+    cache={}; pares=set(); por_id={c.id:c for c in cidades}
+    for dono in jogadores.values():
+        for r in dono.rotas_comerciais:
+            if r.get('parceiro')==dono.uid or trade.estado(jogo,dono,r,cache)[0]!='ativa':continue
+            par=tuple(sorted((r['origem'],r['destino'])))
+            if par in pares:continue
+            pares.add(par)
+            if not all(i in por_id for i in par):continue
+            for origem,destino in ((par[0],par[1]),(par[1],par[0])):
+                c0=por_id[origem]; j0=jogadores[c0.dono_id]
+                bonus=min(12,taxa(jogo,c0)//2+max(0,institutions.efeito(j0,'cultura_rota')))
+                if bonus>0: novas[destino][j0.uid]=min(60,novas[destino].get(j0.uid,0)+bonus)
     for c in cidades:
         anterior=pressao(jogo,c)
         c.pressao_cultural=novas[c.id]

@@ -41,6 +41,7 @@ class Jogador:
         self.fe = 0
         self.recursos_estrategicos = {}
 
+        self.vitoria_sequencias = {}
         self.capital_id = None
         self.modificadores_temporarios = []
 
@@ -48,6 +49,8 @@ class Jogador:
         self.contatos_diplomaticos = set()
         self.humor_relacoes = {}
         self.fronteiras_abertas = set()
+        self.aliancas = set()  # pacto defensivo bilateral, consentimento explícito
+        self.ultimas_trocas = {}  # UID -> turno de última negociação comercial
         self.ultimos_presentes = {}
         self.guerras = {}  # UID adversário -> turno da declaração
         self.treguas = {}  # UID adversário -> primeiro turno permitido para nova guerra

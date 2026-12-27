@@ -76,6 +76,7 @@ def adotar(jogo,jogador,nome,manter=None):
 
 def escolher_ia(jogo,jogador,automatizado=False):
     import ai_quality
+    import strategy
     if (jogador.humano and not automatizado) or jogador.tipo!='civilizacao' or not jogador.cidades or restantes(jogo,jogador):
         return False
     def pontuar(nome):
@@ -91,7 +92,7 @@ def escolher_ia(jogo,jogador,automatizado=False):
             pontos+=5+4*sum(c.felicidade<=0 for c in jogador.cidades)/max(1,len(jogador.cidades))
         if jogador.guerras and any('militar' in m.get('tags_alvo',[]) for m in d.get('modificadores',[])):
             pontos+=5
-        return pontos
+        return pontos+strategy.bonus_instituicao(jogador,d)
     opcoes=disponiveis(jogador,jogo)
     if not opcoes: return False
     ordenadas=sorted(opcoes,key=lambda n:(pontuar(n)+(2 if n==jogador.governo else 0),n),reverse=True)

@@ -105,6 +105,7 @@ def selecionar(jogador, nome, jogo=None):
 def escolher_ia(jogador, jogo=None):
     import leaders
     import ai_quality
+    import strategy
     if jogador.pesquisa_atual is not None:
         if verificar_pesquisa(jogador, jogador.pesquisa_atual, jogo)[0]:
             return jogador.pesquisa_atual
@@ -112,7 +113,7 @@ def escolher_ia(jogador, jogo=None):
     opcoes = disponiveis(jogador, jogo)
     if not opcoes:
         return None
-    ordenadas=sorted(opcoes,key=lambda n:(custo_ciencia(n,jogo)+leaders.prioridade_pesquisa(jogador,n),n))
+    ordenadas=sorted(opcoes,key=lambda n:(strategy.prioridade_pesquisa(jogador,n,jogo)+leaders.prioridade_pesquisa(jogador,n),n))
     nome=ai_quality.escolher(jogo,jogador,ordenadas,critica=True)
     selecionar(jogador, nome, jogo)
     return nome

@@ -112,13 +112,14 @@ def descrever(jogo,c):
             if i:viz.append(pontos[i-1])
             if i+1<len(pontos):viz.append(pontos[i+1])
             caminhos.setdefault(p,[]).append(RotaUrbana(rota.get('tipo','local'),situacao,tuple(viz)))
+    from strategic_resources import variante_conhecida, filtrar_bonus
     tiles=[]
     for x,y in sorted(exibidos,key=lambda p:(p[1],p[0])):
         terreno=jogo.mundo.terreno(x,y) if hasattr(jogo.mundo,'terreno') else 'Desconhecido'
-        variante=jogo.mundo.variante_em(x,y) if hasattr(jogo.mundo,'variante_em') else None
+        variante=variante_conhecida(jogo.mundo,dono,x,y)
         melhoria=jogo.mundo.melhoria_em(x,y)
         base=jogo.mundo.rendimentos_base_tile(x,y) if hasattr(jogo.mundo,'rendimentos_base_tile') else {}
-        bonus=(jogo.mundo.bonus_melhoria_tile(x,y)[0]
+        bonus=(filtrar_bonus(jogo.mundo,dono,x,y,melhoria,jogo.mundo.bonus_melhoria_tile(x,y))[0]
                if melhoria and hasattr(jogo.mundo,'bonus_melhoria_tile') else {})
         rend=tuple((k,base.get(k,0)+bonus.get(k,0)) for k in
                    ('alimento','producao','ouro','ciencia','fe') if base.get(k,0)+bonus.get(k,0))

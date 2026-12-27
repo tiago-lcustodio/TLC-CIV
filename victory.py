@@ -3,6 +3,7 @@ from data import TECNOLOGIAS
 from events import ON_GAME_END
 import religion
 import trade
+import victory_paths
 from economy import melhorias_trabalhadas
 
 LIMITE_PADRAO=100
@@ -84,6 +85,10 @@ def avaliar(jogo):
     elif len(povos)>1 and len(vivos)==1:
         motivo='dominio'
         vencedores=[humano.uid]
+    elif (conquistas:=victory_paths.conquistas(jogo)):
+        vencedores=sorted(conquistas)
+        tipos={k for v in conquistas.values() for k in v}
+        motivo=next(iter(tipos)) if len(tipos)==1 else 'objetivos'
     elif limite(jogo) and jogo.turno>=limite(jogo):
         motivo='pontuacao'
         linhas=[l for l in classificacao(jogo) if l['ativa']]
@@ -93,11 +98,12 @@ def avaliar(jogo):
     ranking=classificacao(jogo)
     return {'turno':jogo.turno,'ano':jogo.calendario.ano,'motivo':motivo,
             'vencedores':vencedores,'vitoria':humano.uid in vencedores,
-            'classificacao':ranking}
+            'classificacao':ranking,'objetivos':victory_paths.conquistas(jogo)}
 
 
 def encerrar_se_necessario(jogo):
     if jogo.resultado_partida is not None: return True
+    victory_paths.atualizar(jogo)
     resultado=avaliar(jogo)
     if resultado is None: return False
     jogo.resultado_partida=resultado
@@ -108,7 +114,7 @@ def encerrar_se_necessario(jogo):
 
 def carregar_resultado(raw):
     if raw is None: return None
-    if not isinstance(raw,dict) or raw.get('motivo') not in ('eliminacao','dominio','pontuacao'):
+    if not isinstance(raw,dict) or raw.get('motivo') not in ('eliminacao','dominio','pontuacao','objetivos',*victory_paths.ROTULOS):
         raise ValueError('Resultado de partida inválido.')
     if not isinstance(raw.get('classificacao'),list) or not isinstance(raw.get('vencedores'),list):
         raise ValueError('Classificação final inválida.')

@@ -35,6 +35,8 @@ def serializar_jogo(jogo):
             'contatos_diplomaticos': sorted(j.contatos_diplomaticos),
             'humor_relacoes': dict(j.humor_relacoes),
             'fronteiras_abertas': sorted(j.fronteiras_abertas),
+            'aliancas': sorted(j.aliancas),
+            'ultimas_trocas': dict(j.ultimas_trocas),
             'ultimos_presentes': dict(j.ultimos_presentes),
             'guerras': dict(j.guerras),
             'treguas': dict(j.treguas),
@@ -57,6 +59,7 @@ def serializar_jogo(jogo):
             'fe': j.fe,
             'recursos_estrategicos': dict(j.recursos_estrategicos),
             'capital_id': j.capital_id,
+            'vitoria_sequencias':dict(j.vitoria_sequencias),
             'explorado': _set_points(j.explorado),
             'visivel': _set_points(j.visivel),
             'modificadores_temporarios': j.modificadores_temporarios,
@@ -133,7 +136,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.52.0',
+        'game_version': '0.65.0',
         'propostas_diplomaticas':[dict(r) for r in getattr(jogo,'propostas_diplomaticas',[])],
         'ultimas_propostas':dict(getattr(jogo,'ultimas_propostas',{})),
         'ativ_auto': getattr(jogo,'ativ_auto',False),
@@ -145,6 +148,7 @@ def serializar_jogo(jogo):
         'cronicas': getattr(jogo,'cronicas',[]),
         'configuracao': jogo.configuracao,
         'resultado_partida': getattr(jogo,'resultado_partida',None),
+        'vitoria_ultimo_turno':getattr(jogo,'vitoria_ultimo_turno',None),
         'turno': jogo.turno,
         'rng_state': jogo.random.getstate(),
         'ano': jogo.calendario.ano,

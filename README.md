@@ -1,8 +1,8 @@
 # TLC-CIV
 
-Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. O objetivo da Alpha 0.50 é permitir uma partida completa contra civilizações controladas por IA, da Era Antiga à Contemporânea.
+Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. A campanha percorre cinco eras, da Antiga à Contemporânea, contra civilizações controladas por IA.
 
-**Estado:** **Alpha v0.52.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Alpha v0.65.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
@@ -29,18 +29,25 @@ O projeto utiliza Pygame Community Edition (`import pygame`); o jogo já foi ini
 
 Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. O ritmo Rápido, Padrão ou Épico controla o custo histórico sem alterar a inteligência da IA. A música usa composições OGG originais incluídas no projeto, com síntese procedural como fallback; os efeitos continuam gerados pelo código. Clique em “Som” para silenciar e use a roda do mouse no menu principal para ajustar o volume.
 
+## Deploy 1 — 0.65
+
+A IA combina preferências do povo e do líder para decidir pesquisa, produção, guerra, defesa, religião e comércio. As alianças são defensivas: aceitar um pacto implica compromisso de defender o aliado em guerras novas. A negociação bilateral permite compor ofertas de ouro, mapas, tecnologias e insumos, sem transferências automáticas do jogador.
+
+No jogo personalizado, escolha Todas, Clássica, Científica, Cultural, Religiosa, Econômica ou Diplomática. Domínio e limite de turnos continuam em todos os modos. As vitórias adicionais têm requisitos simultâneos mantidos por cinco fechamentos consecutivos, consultáveis em Classificação → Caminhos de vitória. Saves anteriores conservam o modo clássico.
+
 ## Testes
 
 ```bash
 python -m compileall -q -x '[.]venv' .
-python -m unittest discover -s tests -v
+python -m pip install pytest
+python -m pytest -q
 ```
 
 Os testes do núcleo não exigem uma janela gráfica. A homologação manual do jogo continua necessária.
 
 ## Documentação
 
-- [ROADMAP.md](ROADMAP.md): plano até a Alpha.
+- [ROADMAP.md](ROADMAP.md): plano em três deploys até a 1.0.
 - [GAME_DESIGN.md](GAME_DESIGN.md): regras atuais e decisões em aberto.
 - [ARCHITECTURE.md](ARCHITECTURE.md): arquitetura e refatoração incremental.
 - [CHANGELOG.md](CHANGELOG.md): evolução das versões.

@@ -103,3 +103,24 @@ def conhecidos(jogo,jogador):
         if recurso and tile in jogador.explorado and RECURSOS_ESTRATEGICOS[recurso]['tecnologia'] in jogador.tecnologias:
             saida.append((recurso,tile))
     return sorted(saida)
+
+
+def variante_conhecida(mundo,jogador,x,y):
+    """Recursos estratégicos ocultos não aparecem nem concedem bônus."""
+    obter=getattr(mundo,'variante_em',None)
+    variante=obter(x,y) if obter else None
+    if variante and jogador is not None:
+        requisito=RECURSOS_ESTRATEGICOS.get(variante.get('recurso_estrategico'),{}).get('tecnologia')
+        if requisito and requisito not in jogador.tecnologias: return None
+    return variante
+
+
+def filtrar_bonus(mundo,jogador,x,y,melhoria,resultado):
+    bonus,fontes=resultado
+    obter=getattr(mundo,'variante_em',None)
+    variante=obter(x,y) if obter else None
+    if variante and not variante_conhecida(mundo,jogador,x,y) and melhoria in variante.get('melhorias_ativadoras',[]):
+        bonus=dict(bonus)
+        for k,v in variante.get('modificadores',{}).items(): bonus[k]=bonus.get(k,0)-v
+        fontes=[f for f in fontes if f!=variante['nome']]
+    return bonus,fontes

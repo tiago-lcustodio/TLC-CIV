@@ -1,6 +1,7 @@
 """Comércio terrestre: conexões locais gratuitas e caravanas com trajeto real."""
 from collections import deque
 import diplomacy
+import institutions
 from events import ON_TRADE
 from world import VIZINHOS_8
 
@@ -8,12 +9,36 @@ CUSTO_ROTA=10
 DURACAO_ROTA=20
 ALCANCE_ROTA=12
 LIMITE_CAMINHO=18
+LIMITE_MAXIMO=42
 ALCANCE_LOCAL=5
 LIMITE_LOCAL=7
 PASSOS_CARAVANA=2
 OURO_ORIGEM=3
 OURO_DESTINO=1
 OURO_LOCAL=1
+
+def alcance(j):
+    if 'Globalização' in j.tecnologias:return 28
+    if 'Ferrovias' in j.tecnologias:return 22
+    if 'Cartografia' in j.tecnologias:return 17
+    return ALCANCE_ROTA
+
+
+def limite_caminho(j):
+    return min(LIMITE_MAXIMO,alcance(j)*3//2)
+
+
+def custo_rota(j):
+    return max(5,CUSTO_ROTA+institutions.efeito(j,'caravana_custo'))
+
+
+def duracao_rota(j):
+    return 30 if 'Globalização' in j.tecnologias else 25 if 'Cartografia' in j.tecnologias else DURACAO_ROTA
+
+
+def renda_externa(j):
+    return max(1,OURO_ORIGEM+max(-1,min(3,institutions.efeito(j,'comercio_externo'))))
+
 
 def distancia(a,b,mundo=None):
     if hasattr(mundo,'distancia'): return mundo.distancia(a,b)
@@ -164,26 +189,26 @@ def verificar(jogo,j,a,b):
     if outro is None or (outro is not j and not diplomacy.fronteiras_abertas(j,outro)):
         return False,'Requer acordo bilateral de fronteiras abertas.'
     if _ocupada(a,jogo) or _ocupada(b,jogo): return False,'Cidade em revolta ou ocupação.'
-    if distancia(a,b,jogo.mundo)>ALCANCE_ROTA: return False,'Destino além de 12 quadrados.'
+    if distancia(a,b,jogo.mundo)>alcance(j): return False,f'Destino além de {alcance(j)} quadrados.'
     if outro is j and distancia(a,b,jogo.mundo)<=ALCANCE_LOCAL and caminho(jogo,j,a,b,LIMITE_LOCAL,True):
         return False,'Cidades próximas usam comércio local automático.'
     if any(r['origem']==a.id and estado(jogo,j,r)[0]!='encerrada' for r in j.rotas_comerciais):
         return False,'O Mercado desta cidade já possui uma caravana.'
     if outro is j and any(_par(r['origem'],r['destino'])==_par(a.id,b.id) and estado(jogo,j,r)[0]!='encerrada' for r in j.rotas_comerciais):
         return False,'Já existe caravana entre essas cidades.'
-    if j.ouro<CUSTO_ROTA: return False,'Requer 10 ouro para iniciar.'
-    if not caminho(jogo,j,a,b,LIMITE_CAMINHO): return False,'Sem trajeto terrestre explorado e permitido.'
+    if j.ouro<custo_rota(j): return False,f'Requer {custo_rota(j)} ouro para iniciar.'
+    if not caminho(jogo,j,a,b,limite_caminho(j)): return False,'Sem trajeto terrestre explorado e permitido.'
     return True,''
 
 def criar(jogo,j,a,b):
     ok,motivo=verificar(jogo,j,a,b)
     if not ok: return False,motivo
-    pts=caminho(jogo,j,a,b,LIMITE_CAMINHO)
+    pts=caminho(jogo,j,a,b,limite_caminho(j))
     outro=jogo.jogador_por_id(b.dono_id)
-    if not j.gastar_recurso_global('ouro',CUSTO_ROTA): return False,'Ouro insuficiente.'
+    if not j.gastar_recurso_global('ouro',custo_rota(j)): return False,'Ouro insuficiente.'
     viagem=(len(pts)-1+PASSOS_CARAVANA-1)//PASSOS_CARAVANA
     r=dict(tipo='caravana',origem=a.id,destino=b.id,parceiro=outro.uid,
-           inicio=jogo.turno,fim=jogo.turno+viagem+DURACAO_ROTA,
+           inicio=jogo.turno,fim=jogo.turno+viagem+duracao_rota(j),
            caminho=[list(p) for p in pts],passo=0)
     j.rotas_comerciais.append(r)
     _estrada(jogo,pts[:1])
@@ -216,7 +241,7 @@ def relacionadas(jogo,j):
 
 def ganho(j,dono,r):
     if r.get('tipo')=='local': return OURO_LOCAL
-    if dono is j: return OURO_ORIGEM+(OURO_DESTINO if r['parceiro']==j.uid else 0)
+    if dono is j: return OURO_ORIGEM+OURO_DESTINO if r['parceiro']==j.uid else renda_externa(j)
     return OURO_DESTINO
 
 def contagens(jogo,j):
@@ -239,8 +264,8 @@ def rendimentos(jogo):
             if r.get('tipo')=='local':
                 ganhos[j.id]=ganhos.get(j.id,0)+OURO_LOCAL
             else:
-                ganhos[j.id]=ganhos.get(j.id,0)+OURO_ORIGEM
-                ganhos[outro.id]=ganhos.get(outro.id,0)+OURO_DESTINO
+                ganhos[j.id]=ganhos.get(j.id,0)+ganho(j,j,r)
+                if outro is not j: ganhos[outro.id]=ganhos.get(outro.id,0)+ganho(outro,j,r)
     return ganhos
 
 def processar(jogo):
@@ -256,22 +281,32 @@ def processar(jogo):
                 antes=r['passo']; r['passo']=min(len(r['caminho'])-1,antes+PASSOS_CARAVANA)
                 _estrada(jogo,_trajeto(r)[antes:r['passo']+1])
                 if r['passo']==len(r['caminho'])-1:
-                    r['fim']=jogo.turno+1+DURACAO_ROTA
+                    r['fim']=jogo.turno+1+duracao_rota(j)
                     _evento(jogo,j,r,'caravana chegou')
 
 def candidatos(jogo,j):
     for a in j.cidades:
         if 'Mercado' not in a.construcoes: continue
         for b in jogo.cidades:
-            if a is b or (b.x,b.y) not in j.explorado or distancia(a,b,jogo.mundo)>ALCANCE_ROTA: continue
+            if a is b or (b.x,b.y) not in j.explorado or distancia(a,b,jogo.mundo)>alcance(j): continue
             if b.dono_id!=j.id and not diplomacy.conhecidos(j,jogo.jogador_por_id(b.dono_id)): continue
             yield a,b
 
 def processar_cpu(jogo,jogadores=None,automatizado=False):
     for j in jogo.jogadores if jogadores is None else jogadores:
         if (j.humano and not automatizado) or j.tipo=='barbaro' or j.ouro<20 or 'Comércio' not in j.tecnologias: continue
-        for a,b in candidatos(jogo,j):
-            if criar(jogo,j,a,b)[0]: break
+        import strategy
+        import ai_quality
+        if not ai_quality.aproveitar(jogo,j):continue
+        def prioridade(par):
+            a,b=par
+            outro=jogo.jogador_por_id(b.dono_id)
+            externa=outro is not j
+            novos=externa and not any(r['parceiro']==outro.uid for r in j.rotas_comerciais)
+            return (int(externa)*10+int(novos)*8+int(externa and diplomacy.aliados(j,outro))*5
+                    +int(externa and strategy.objetivo(j)=='ouro')*4-distancia(a,b,jogo.mundo)*.3)
+        for a,b in sorted(candidatos(jogo,j),key=lambda par:(-prioridade(par),str(par[0].id),str(par[1].id))):
+            if criar(jogo,j,a,b)[0]:break
 
 def carregar_rotas(raw,local=False,mundo=None):
     """Sanitiza campos novos; registros legados retêm renda e prazo."""
@@ -284,7 +319,7 @@ def carregar_rotas(raw,local=False,mundo=None):
         if local and tipo!='local' or not local and tipo not in ('legada','caravana'): continue
         if tipo!='legada':
             pts=r.get('caminho')
-            if not isinstance(pts,list) or not 2<=len(pts)<=LIMITE_CAMINHO+1 or not all(isinstance(p,(list,tuple)) and len(p)==2 and all(type(n) is int for n in p) for p in pts): continue
+            if not isinstance(pts,list) or not 2<=len(pts)<=LIMITE_MAXIMO+1 or not all(isinstance(p,(list,tuple)) and len(p)==2 and all(type(n) is int for n in p) for p in pts): continue
             pontos=[tuple(p) for p in pts]
             adjacentes=(lambda a,b:_adjacentes(mundo,a,b)) if mundo else (lambda a,b:max(abs(a[0]-b[0]),abs(a[1]-b[1]))==1)
             if len(set(pontos))!=len(pontos) or any(not adjacentes(a,b) for a,b in zip(pontos,pontos[1:])): continue

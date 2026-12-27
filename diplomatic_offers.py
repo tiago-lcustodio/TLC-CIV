@@ -8,6 +8,7 @@ VALIDADE=5
 INTERVALO=12
 MAX_PENDENTES=3
 TIPOS={
+    'alianca':('Aliança defensiva','Você e o proponente assumem defesa mútua contra ataques de terceiros. Não envolve guerras ofensivas; respeita tréguas.'),
     'paz':('Tratado de paz','Encerra a guerra, fecha fronteiras e cria trégua bilateral de 10 turnos.'),
     'fronteiras':('Fronteiras abertas','Permite passagem e comércio bilateral; sem custo imediato.'),
     'presente':('Presente de 10 ouro','Receba 10 ouro do proponente. A relação melhora em +15 para você e +5 para o proponente.'),
@@ -55,6 +56,7 @@ def verificar(jogo,r):
     if tipo=='paz': return diplomacy.pode_paz(jogo,a,h,consentimento_humano=True)
     if not a.cidades or not h.cidades: return False,'Requer cidades ativas de ambos os povos.'
     if diplomacy.em_guerra(a,h): return False,'Proposta inválida durante a guerra.'
+    if tipo=='alianca': return diplomacy.verificar_alianca(jogo,a,h,consentimento_humano=True)
     if tipo=='fronteiras':
         if diplomacy.fronteiras_abertas(a,h): return False,'Acordo já está ativo.'
         return True,''
@@ -99,6 +101,7 @@ def responder(jogo,id,aceitar):
     a=obter(jogo,r['origem']); h=obter(jogo,r['destino'])
     tipo=r['tipo']
     if tipo=='paz': ok,motivo=diplomacy.propor_paz(jogo,a,h,consentimento_humano=True)
+    elif tipo=='alianca': ok,motivo=diplomacy.firmar_alianca(jogo,a,h,True)
     elif tipo=='fronteiras': ok,motivo=diplomacy.propor_fronteiras(jogo,a,h,consentimento_humano=True)
     elif tipo=='presente':
         ok,motivo=diplomacy.presentear(jogo,a,h)
@@ -117,23 +120,24 @@ def _candidatos(jogo,a,h):
     if diplomacy.em_guerra(a,h):
         dur=diplomacy.duracao_guerra(jogo,a,h)
         perfil=(leaders.do_jogador(a) or {}).get('perfil')
-        if dur>=diplomacy.GUERRA_MINIMA and (dur>=(20 if perfil=='Militarista' else 15)
-            or a.ouro<0 or diplomacy.poder_militar(a)<.8*max(1,diplomacy.poder_militar(h))):
+        if diplomacy.deseja_paz(jogo,a,h):
             return [(100,'paz')]
         return []
     if not a.cidades or not h.cidades: return []
     opcoes=[]
     humor=a.humor_com(h.uid)
     perfil=(leaders.do_jogador(a) or {}).get('perfil')
+    if a.tipo=='civilizacao' and diplomacy.verificar_alianca(jogo,a,h,True)[0]:
+        opcoes.append((82,'alianca'))
     if a.tipo=='cidade_estado':
         for tipo,prioridade in [('vassalagem',80),('protecao',85)]:
             if city_states.verificar(jogo,h,a,tipo)[0]: opcoes.append((prioridade,tipo))
     if not diplomacy.fronteiras_abertas(a,h) and not diplomacy.tregua_restante(jogo,a,h):
         limiar=10 if perfil=='Militarista' else -5 if perfil=='Comerciante' else 0
-        if humor>=limiar: opcoes.append((65 if perfil=='Comerciante' else 55,'fronteiras'))
+        if humor>=limiar and diplomacy.disposto_fronteiras(jogo,a,h): opcoes.append((65 if perfil=='Comerciante' else 55,'fronteiras'))
     if a.ouro<5 and h.ouro>=25 and humor>=0:
         opcoes.append((60,'ajuda'))
-    if a.ouro>=30 and -10<=humor<30 and not diplomacy.tregua_restante(jogo,a,h):
+    if a.ouro>=30 and diplomacy.disposto_fronteiras(jogo,a,h) and -10<=humor<30 and not diplomacy.tregua_restante(jogo,a,h):
         opcoes.append((40,'presente'))
     return opcoes
 
@@ -194,4 +198,4 @@ def carregar(jogo,raw):
 def piloto(jogo):
     """Apenas o piloto explicitamente ativado consente em nome do humano."""
     for r in list(pendentes(jogo)):
-        responder(jogo,r['id'],r['tipo'] in ('paz','fronteiras','presente'))
+        responder(jogo,r['id'],r['tipo'] in ('paz','fronteiras','presente','alianca'))

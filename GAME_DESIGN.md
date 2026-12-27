@@ -252,3 +252,22 @@ Em novas partidas, o humano começa no centro e os adversários em um anel cuja 
 ### Panorama urbano geográfico v0.51.1
 
 A Visão urbana projeta dados do mapa real: território e primeiro anel explorado, terrenos, coberturas, recursos, melhorias, estradas e rotas. Estradas são ligadas apenas aos tiles vizinhos que realmente contêm estrada; rotas utilizam os pontos anterior e seguinte do caminho comercial. Tropas próprias sempre aparecem, enquanto estrangeiras dependem da visibilidade atual. O núcleo urbano agrega miniatura arquitetônica e ícones dos edifícios concluídos; futuras construções com tag de maravilha são destacadas sem exigir outra alteração da interface. O hover é explicativo e a projeção permanece estritamente de leitura, sem novos campos de save.
+
+
+## 0.65.0 — Doutrinas, relações e objetivos
+
+As preferências de povo e líder têm efeitos nas **decisões** da CPU. Pesquisa, produção, governo, políticas, expansão, comércio e seleção de alvos seguem a afinidade estratégica; dificuldade continua separada dos rendimentos. Exércitos precisam responder a ameaças reais, usar alvos visíveis e preservar reservas de recursos. A decisão de guerra usa relação, proximidade, força, personalidade, alianças e trégua. A paz depende da duração e do contexto militar.
+
+Alianças defensivas exigem paz, fronteiras abertas, confiança mútua +30 e consentimento do humano quando receptor. Ataques de terceiros ativam defesa somente dos aliados diretos, sem cascata; compromissos incompatíveis podem romper o pacto. As relações exibem motivos contextuais. Na negociação, cada parte combina ouro, mapa, tecnologia e recurso estratégico; pré-requisitos e capacidade de estoque são verificados antes de qualquer transferências. IA explora oportunidades de troca, mantendo reserva de ouro.
+
+As instituições alteram custos administrativos e de treinamento, alcance/duração e ouro do comércio, fé e difusão religiosa, cultura propagada por caravanas. A cultura internacional e a concorrência religiosa levam em conta influência efetiva, não só existência de edifícios. Recursos estratégicos ocultos só acrescentam bônus após descoberta.
+
+**Condições de vitória** (todos os caminhos opcionais exigem estabilidade por cinco fechamentos, e aplicam as mesmas condições ao humano e à CPU):
+
+- Científica: Contemporânea, 90% do catálogo pesquisado, Centro de Pesquisa.
+- Cultural: Renascentista, patrimônio e produção cultural média, influência suficiente em pelo menos 60% das cidades rivais.
+- Religiosa: Renascentista, religião fundada, dois terços das cidades e maioria em dois terços dos rivais.
+- Econômica: Industrial, múltiplas caravanas estrangeiras e parceiros, renda externa, tesouro e saldo líquido positivo.
+- Diplomática: Industrial, paz, alianças e confiança mútua com dois terços ou mais dos rivais, proteção de cidades-estado e parceiros comerciais.
+
+O modo Clássico conserva domínio e pontos; esses dois permanecem como caminhos de encerramento nos demais modos. Todos os valores são sujeitos à homologação da campanha. A representação de aviação e energia permanece abstrata; não há nova linha aérea ou armamentos nucleares neste deploy.

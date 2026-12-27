@@ -13,6 +13,7 @@ import ai_quality
 import agendas
 import economy
 import strategic_resources
+import strategy
 
 RAIO_BUSCA=8
 DISTANCIA_CIDADES=4
@@ -94,7 +95,11 @@ def valor_local(jogo,jogador,p):
     if jogo.mundo.tile_adjacente_rio(*p): valor+=3
     for q in jogo.mundo.vizinhos(*p):
         if q not in jogador.explorado or jogo.cidade_dona_tile(*q) is not None: continue
-        if jogo.mundo.variante_em(*q): valor+=2
+        variante=jogo.mundo.variante_em(*q) or {}
+        if variante:
+            from data import RECURSOS_ESTRATEGICOS
+            recurso=RECURSOS_ESTRATEGICOS.get(variante.get('recurso_estrategico'),{})
+            if not recurso or recurso.get('tecnologia') in jogador.tecnologias: valor+=2
         if jogo.mundo.terreno(*q)=='Água Rasa': valor+=1
     return valor
 
@@ -121,9 +126,11 @@ def agir_colono(jogo,jogador,u,custos,pais):
 
 def valor_obra(jogo,tipo,tile):
     if tipo=='Estrada': return 0
-    bonus,_=jogo.mundo.prever_bonus_melhoria(*tile,tipo)
-    pesos={'producao':4,'alimento':3,'ouro':2,'ciencia':3,'fe':1}
     c=jogo.cidade_dona_tile(*tile)
+    localizar=getattr(jogo,"jogador_por_id",None)
+    j=localizar(c.dono_id) if c and localizar else None
+    bonus,_=strategic_resources.filtrar_bonus(jogo.mundo,j,*tile,tipo,jogo.mundo.prever_bonus_melhoria(*tile,tipo))
+    pesos={'producao':4,'alimento':3,'ouro':2,'ciencia':3,'fe':1}
     if c and bonus.get('alimento',0)>0 and jogo.rendimentos_cidade(c).get('alimento',1)<=0:
         pesos['alimento']=12
     return sum(pesos.get(k,1)*v for k,v in bonus.items())
@@ -204,49 +211,67 @@ def agir_explorador(jogo,jogador,u,custos,pais):
 
 
 def agir_militar(jogo,jogador,u,custos,pais):
-    # Em guerra, aproxima-se de alvos visíveis, sem sitiar cidades ainda.
-    if jogador.guerras and combat.pode_atacar(u):
-        if u.vida<35:
-            u.fortificar()
-            return 'recuperando vida'
-        inimigos=[b for b in jogo.unidades if not b.esta_embarcada
-                  and (b.x,b.y) in jogador.visivel
-                  and combat.hostis(jogo,u.dono_id,b.dono_id)
-                  and (combat.a_distancia(u) or u.dominio==b.dominio)]
-        if u.dominio=='terra':
-            inimigos.extend(c for c in jogo.cidades if (c.x,c.y) in jogador.visivel
-                            and combat.hostis(jogo,u.dono_id,c.dono_id))
-        candidatos=[]
-        for p,custo in custos.items():
-            if custo<=0: continue
-            for b in inimigos:
-                atual=distancia((u.x,u.y),(b.x,b.y),jogo.mundo)
-                nova=distancia(p,(b.x,b.y),jogo.mundo)
-                if nova<atual:
-                    candidatos.append((max(0,nova-u.alcance),custo,nova,p))
-        if candidatos:
-            deslocar(jogo,jogador,u,min(candidatos)[-1],pais)
-            if u.movimento>0 and (combat.atacar_alvo_ia(jogo,jogador,u) or siege.atacar_cidade_ia(jogo,jogador,u)):
-                return 'ataque em campanha'
-            return 'aproximando-se de inimigo'
-    # Em paz (ou sem alvos), patrulha e reserva territorial.
     origem=(u.x,u.y)
     centros={(c.x,c.y) for c in jogador.cidades}
+    hostis=strategy.ameacas(jogo,jogador)
+    compat=[b for b in hostis if combat.a_distancia(u) or u.dominio==b.dominio]
+    # Retirada de feridos para área própria e longe do alcance rival.
+    if u.vida<40 and combat.pode_atacar(u):
+        def risco(p):
+            return sum(max(0,b.alcance+2-distancia(p,(b.x,b.y),jogo.mundo)) for b in compat)
+        seguros=[(risco(p),min((distancia(p,c,jogo.mundo) for c in centros),default=0),custo,p)
+                 for p,custo in custos.items()]
+        if seguros:
+            alvo=min(seguros)[-1]
+            if alvo!=origem: deslocar(jogo,jogador,u,alvo,pais)
+        u.fortificar()
+        return 'recuando e recuperando vida'
+    # Ameaças contra centros próprios têm prioridade, inclusive bárbaros.
+    ameaças=[b for b in compat if any(distancia((b.x,b.y),c,jogo.mundo)<=3 for c in centros)]
+    alvo=None
+    if ameaças:
+        alvo=min(ameaças,key=lambda b:(min(distancia((b.x,b.y),c,jogo.mundo) for c in centros),b.vida,str(b.id)))
+    elif jogador.guerras and combat.pode_atacar(u):
+        cidades=[c for c in jogo.cidades if c.dono_id!=jogador.id and (c.x,c.y) in jogador.visivel
+                 and combat.hostis(jogo,u.dono_id,c.dono_id) and u.dominio=='terra']
+        if cidades:
+            # Todas as tropas selecionam um alvo de campanha comum (fraqueza + proximidade do império).
+            alvo=min(cidades,key=lambda c:(c.resistencia+5*min((distancia((c.x,c.y),p,jogo.mundo) for p in centros),default=0),str(c.id)))
+        elif compat:
+            alvo=min(compat,key=lambda b:(distancia(origem,(b.x,b.y),jogo.mundo),b.vida,str(b.id)))
+    if alvo is not None and combat.pode_atacar(u):
+        destino=(alvo.x,alvo.y)
+        def posicao(p,custo):
+            d=distancia(p,destino,jogo.mundo)
+            # Unidades à distância procuram seu alcance máximo, evitando retaliação.
+            exposicao=sum(max(0,b.alcance+1-distancia(p,(b.x,b.y),jogo.mundo)) for b in compat)
+            return (max(0,d-u.alcance),exposicao if combat.a_distancia(u) else 0,
+                    abs(d-u.alcance),custo,p)
+        candidatos=[posicao(p,c) for p,c in custos.items() if p not in centros and p!=destino]
+        if candidatos:
+            melhor=min(candidatos)
+            if melhor<posicao(origem,0):
+                deslocar(jogo,jogador,u,melhor[-1],pais)
+                if u.movimento>0 and (combat.atacar_alvo_ia(jogo,jogador,u) or siege.atacar_cidade_ia(jogo,jogador,u)):
+                    return 'ataque coordenado'
+                return 'defendendo cidade' if ameaças else 'avançando para objetivo de campanha'
+    # Em paz, distribui guarnições por cidade em vez de concentrar tudo na capital.
     if centros and min(distancia(origem,p,jogo.mundo) for p in centros)<=1:
         livres=[(c,p) for p,c in custos.items() if c>0 and min(distancia(p,q,jogo.mundo) for q in centros)>=2]
-        if livres:
+        if livres and origem in centros:
             deslocar(jogo,jogador,u,min(livres)[-1],pais)
             return 'liberando espaço de produção'
     if jogador.cidades:
-        cidade=min(jogador.cidades,key=lambda c:distancia(origem,(c.x,c.y),jogo.mundo))
+        exercito=strategy.militares(jogador)
+        cidade=min(jogador.cidades,key=lambda c:(sum(distancia((v.x,v.y),(c.x,c.y),jogo.mundo)<=2 for v in exercito if v is not u),
+                                                distancia(origem,(c.x,c.y),jogo.mundo),str(c.id)))
         centro=(cidade.x,cidade.y)
         if distancia(origem,centro,jogo.mundo)>2:
             candidatos=[(distancia(p,centro,jogo.mundo),c,p) for p,c in custos.items() if p not in centros]
             if candidatos: deslocar(jogo,jogador,u,min(candidatos)[-1],pais)
-            return 'retornando ao território'
+            return 'redistribuindo guarnições'
     if not u.fortificada: u.fortificar()
     return 'reserva militar'
-
 
 def contagem_unidades(jogador):
     cont=Counter(u.tipo for u in jogador.unidades)
@@ -292,8 +317,13 @@ def escolher_producao(jogo,jogador,cidade):
         if MotorRequisitos.verificar_item(cat,nome,jogador,jogo,cidade)[0]:
             # Necessidades concretas (trabalhador, defesa, fome) continuam acima
             # da personalidade; a agenda desempata o planejamento normal.
-            agenda=min(5,agendas.bonus_producao(jogador,dados)) if score<70 else 0
-            opcoes.append((score+leaders.bonus_prioridade(jogador,nome)+agenda,-economy.custo_producao(cat,nome,jogador),cat,nome))
+            agenda=strategy.bonus_producao(jogador,dados) if score<95 else 0
+            # A especialização mantém peso, mas não supera fome ou defesa urgente.
+            preferencia=min(32,leaders.bonus_prioridade(jogador,nome)+agenda) if score<95 else 0
+            custo=economy.custo_producao(cat,nome,jogador)
+            if cat=='construcao' and score<95:
+                score-=min(15,max(0,custo/taxa-6))
+            opcoes.append((score+preferencia,-custo,cat,nome))
     def unidades_com(*tags):
         return [n for n,d in UNIDADES.items() if not d.get('somente_barbaros')
                 and all(t in d.get('tags',[]) for t in tags)]
@@ -311,17 +341,21 @@ def escolher_producao(jogo,jogador,cidade):
         for nome,d in CONSTRUCOES.items():
             if 'alimento' in d.get('tags',[]): oferecer('construcao',nome,140)
     colonos=unidades_com('expansao')
-    if not jogador.guerras and nc+sum(cont[n] for n in colonos)<META_CIDADES and not any(cont[n] for n in colonos) and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
-        oferecer_grupo(colonos,max(0,100-10*max(0,nc-2)-(45 if jogador.ouro<0 else 0)))
+    if not jogador.guerras and nc+sum(cont[n] for n in colonos)<strategy.interesse_expansao(jogador) and not any(cont[n] for n in colonos) and cidade.populacao>=2 and ha_expansao(jogo,jogador,cidade):
+        oferecer_grupo(colonos,max(0,135-12*max(0,nc-2)-(45 if jogador.ouro<0 else 0)))
     trabalhadores=unidades_com('trabalho')
     if terrestres and sum(cont[n] for n in trabalhadores)<max(1,min(nc,(terrestres+2)//3)):
-        oferecer_grupo(trabalhadores,90)
+        oferecer_grupo(trabalhadores,120)
     terrestres_militares=[n for n in unidades_com('militar','terrestre')
                           if 'reconhecimento' not in UNIDADES[n].get('tags',[])]
-    if jogador.guerras and militares<3*nc:
-        oferecer_grupo(terrestres_militares,100,True)
-    if militares<nc:
+    risco=strategy.defensor_necessario(jogo,jogador,cidade)
+    meta=strategy.meta_exercito(jogador,risco)
+    if (jogador.guerras or risco) and militares<meta:
+        oferecer_grupo(terrestres_militares,100 if risco else 88,True)
+    if militares<min(meta,nc):
         oferecer_grupo(terrestres_militares,62,True)
+    elif militares<meta and strategy.objetivo(jogador)=='militar':
+        oferecer_grupo(terrestres_militares,82,True)
     exploradores=unidades_com('reconhecimento')
     if sum(cont[n] for n in exploradores)<1 and nc>0:
         oferecer_grupo(exploradores,65)

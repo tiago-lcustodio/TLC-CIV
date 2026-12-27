@@ -4,6 +4,7 @@ from catalog import manutencao_ouro
 from data import UNIDADES, CONSTRUCOES, RENDIMENTOS_BASE_CIDADE, REGRAS_ENTORNO_CIDADE
 from modifiers import MotorModificadores
 import urban
+import institutions
 
 
 def estimar_turnos(custo, investido, taxa):
@@ -20,7 +21,7 @@ def custo_administrativo(jogador):
     if jogador.tipo != 'civilizacao':
         return 0
     excesso=max(0,len(jogador.cidades)-2)
-    return excesso*(excesso+1)//2
+    return max(0,math.ceil(excesso*(excesso+1)//2*(1+institutions.efeito(jogador,'administracao_pct')/100)))
 
 
 def custo_producao(categoria,nome,jogador):
@@ -29,6 +30,8 @@ def custo_producao(categoria,nome,jogador):
     # contratado de projetos em andamento permanece intacto.
     if categoria=='unidade' and nome=='Colono':
         base=math.ceil(base*(1+.25*max(0,len(jogador.cidades)-2)))
+    if categoria=='unidade' and 'militar' in UNIDADES[nome].get('tags',[]):
+        base=math.ceil(base*(1+max(-25,institutions.efeito(jogador,'treinamento_pct'))/100))
     return base
 
 
@@ -89,13 +92,16 @@ def melhorias_trabalhadas(jogo,cidade):
     alimento_base=RENDIMENTOS_BASE_CIDADE['alimento']+jogo.mundo.rendimentos_base_tile(cidade.x,cidade.y).get('alimento',0)
     alimento_base+=int(jogo.mundo.tile_adjacente_rio(cidade.x,cidade.y))
     territorio = jogo.territorio_cidade(cidade)
+    from strategic_resources import filtrar_bonus
+    localizar=getattr(jogo,"jogador_por_id",None)
+    jogador=localizar(cidade.dono_id) if localizar else next((j for j in getattr(jogo,"jogadores",[]) if j.id==cidade.dono_id),None)
     contabilizados = set()
     candidatos=[]
     for tipo, x, y in cidade.melhorias:
         if (x,y) not in territorio or (x,y) in contabilizados or jogo.mundo.melhoria_em(x,y)!=tipo:
             continue
         contabilizados.add((x,y))
-        bonus, fontes = jogo.mundo.bonus_melhoria_tile(x, y)
+        bonus, fontes = filtrar_bonus(jogo.mundo,jogador,x,y,tipo,jogo.mundo.bonus_melhoria_tile(x,y))
         candidatos.append((tipo,x,y,bonus))
     ativos,inativos=urban.selecionar_melhorias(candidatos,cidade.populacao,alimento_base)
     return ativos,inativos
@@ -125,7 +131,8 @@ def detalhamento_rendimentos_cidade(self, cidade):
     for tipo,x,y,bonus in ativos:
         for recurso, q in bonus.items():
             valores[recurso] = valores.get(recurso, 0) + q
-        variante = self.mundo.variante_em(x, y)
+        from strategic_resources import variante_conhecida
+        variante = variante_conhecida(self.mundo,jogador,x,y)
         rotulo = f'{tipo} ({x},{y})'
         if variante:
             ativada = tipo in variante.get('melhorias_ativadoras', [])
