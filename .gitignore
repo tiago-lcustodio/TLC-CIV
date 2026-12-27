@@ -8,3 +8,7 @@ venv/
 tlc_civ_save.json
 
 auditorias/
+build/
+dist/
+*.spec
+.tlc-save-*.tmp

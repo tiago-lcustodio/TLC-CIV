@@ -3,6 +3,7 @@ from array import array
 import math
 from pathlib import Path
 import pygame
+import preferences
 
 TAXA=44100
 PASTA_MUSICA=Path(__file__).resolve().parent/'music'
@@ -10,8 +11,8 @@ PASTA_MUSICA=Path(__file__).resolve().parent/'music'
 
 class SistemaAudio:
     def __init__(self):
-        self.ativo=True; self.volume_musica=.52; self.volume_efeitos=.55
-        self._sons={}; self._trilhas={}; self._musica=None; self._canal=None; self._tema=None
+        self.ativo=preferences.DADOS["som"]; self.volume_musica=preferences.DADOS["musica"]; self.volume_efeitos=preferences.DADOS["efeitos"]
+        self._sons={}; self._trilhas={}; self._musica=None; self._canal=None; self._tema=None; self._indice=0; self._tocando=None; self._canais=[]
 
     @property
     def disponivel(self):
@@ -30,6 +31,7 @@ class SistemaAudio:
 
     def _efeito(self,nome):
         receitas={
+            'pesquisa':(.68,(392,494,587,784),.22,.025,.32),'acordo':(.5,(294,370,440),.20,.035,.26),'era':(1.25,(196,247,330,392,523),.25,.07,.60),
             'clique':(.08,(620,),.18,.005,.04),'confirmar':(.18,(440,660),.22,.01,.10),
             'turno':(.34,(196,294,392),.18,.04,.20),'cidade':(.52,(262,330,523),.22,.03,.28),
             'combate':(.22,(82,123),.34,.005,.12),'inicio_combate':(.30,(98,147,196),.30,.005,.16),
@@ -44,7 +46,8 @@ class SistemaAudio:
     def efeito(self,nome='clique'):
         if not self.ativo or not self.disponivel:return False
         try:
-            som=self._sons.setdefault(nome,self._efeito(nome)); som.set_volume(self.volume_efeitos); som.play()
+            if nome not in self._sons: self._sons[nome]=self._efeito(nome)
+            som=self._sons[nome]; som.set_volume(self.volume_efeitos); som.play()
             return True
         except pygame.error:return False
 
@@ -115,32 +118,52 @@ class SistemaAudio:
         return self._trilha_procedural(tema)
 
     def musica(self,tema):
+        # Lembra a era mesmo com áudio silenciado; retomada usa o tema atual.
+        self._tema=tema
         if not self.ativo or not self.disponivel:return False
-        if tema==self._tema and self._canal and self._canal.get_busy():return True
         try:
-            if self._canal:self._canal.stop()
+            if tema==self._tocando and self._canal and self._canal.get_busy():return True
             pygame.mixer.set_num_channels(max(16,pygame.mixer.get_num_channels()))
-            pygame.mixer.set_reserved(1)
+            pygame.mixer.set_reserved(2)
+            anterior=self._canal
+            indice=1-self._indice if anterior and anterior.get_busy() else self._indice
             if tema not in self._trilhas:self._trilhas[tema]=self._trilha(tema)
-            self._musica=self._trilhas[tema]; self._musica.set_volume(1.0)
-            self._canal=pygame.mixer.Channel(0)
+            self._musica=self._trilhas[tema];self._musica.set_volume(1.0)
+            self._canal=pygame.mixer.Channel(indice);self._canal.stop()
             self._canal.set_volume(self.volume_musica)
-            self._canal.play(self._musica,loops=-1,fade_ms=500); self._tema=tema
+            self._canal.play(self._musica,loops=-1,fade_ms=1000)
+            if anterior and indice!=self._indice:anterior.fadeout(1000)
+            self._indice=indice; self._tocando=tema
+            self._canais=[pygame.mixer.Channel(0),pygame.mixer.Channel(1)]
+            # Limita memória, sem invalidar sons ainda retidos pelos canais SDL.
+            while len(self._trilhas)>2:
+                chave=next(k for k in self._trilhas if k!=tema)
+                self._trilhas.pop(chave)
             return True
         except (pygame.error,AttributeError):return False
 
+    def aplicar_preferencias(self):
+        self.ativo=preferences.DADOS['som']
+        self.volume_musica=preferences.DADOS['musica']
+        self.volume_efeitos=preferences.DADOS['efeitos']
+        if not self.disponivel:return
+        if not self.ativo:
+            pygame.mixer.stop()
+            self._tocando=None
+        else:
+            for canal in self._canais:canal.set_volume(self.volume_musica)
+            if self._tema and not self._tocando:self.musica(self._tema)
+        for som in self._sons.values():som.set_volume(self.volume_efeitos)
+
     def alternar(self):
-        self.ativo=not self.ativo
-        if not self.ativo and self._canal:self._canal.stop()
-        elif self.ativo and self._tema:
-            tema=self._tema; self._tema=None; self.musica(tema)
+        preferences.definir('som',not self.ativo)
+        self.aplicar_preferencias()
         return self.ativo
 
     def ajustar_volume(self,delta):
-        self.volume_musica=max(0,min(1,self.volume_musica+delta))
-        self.volume_efeitos=max(0,min(1,self.volume_efeitos+delta))
-        if self._musica:self._musica.set_volume(1.0)
-        if self._canal:self._canal.set_volume(self.volume_musica)
+        preferences.definir('musica',max(0,min(1,self.volume_musica+delta)),False)
+        preferences.definir('efeitos',max(0,min(1,self.volume_efeitos+delta)))
+        self.aplicar_preferencias()
 
 
 SISTEMA=SistemaAudio()
@@ -152,3 +175,16 @@ def tema_era(era):
     return {'Antiga':'era_antiga','Medieval':'era_medieval','Renascentista':'era_renascentista',
             'Industrial':'era_industrial','Contemporânea':'era_contemporanea'}.get(era,'era_antiga')
 
+
+
+def registrar_eventos(jogo):
+    """Sinaliza somente eventos audíveis relevantes ao jogador humano."""
+    def ouvir(e):
+        j=getattr(jogo,'jogador_humano',None)
+        if j is None:return
+        d=e.dados
+        if e.tipo=='tech_researched' and d.get('jogador_id')==j.id:
+            efeito('era' if d.get('era_anterior')!=d.get('era') else 'pesquisa')
+        elif e.tipo in ('diplomacy','diplomatic_trade') and j.uid in (d.get('origem'),d.get('destino')):
+            if d.get('acao') in ('paz','alianca') or e.tipo=='diplomatic_trade':efeito('acordo')
+    jogo.eventos.registrar('*',ouvir)

@@ -1,8 +1,17 @@
 import json
 import os
+import tempfile
+import sys
+from identity import VERSAO
 
 SAVE_VERSION = 4
-ARQUIVO_SAVE_PADRAO = os.path.join(os.path.dirname(__file__), 'tlc_civ_save.json')
+def caminho_padrao():
+    if getattr(sys,'frozen',False):
+        from preferences import PASTA
+        return str(PASTA/'tlc_civ_save.json')
+    return os.path.join(os.path.dirname(__file__),'tlc_civ_save.json')
+
+ARQUIVO_SAVE_PADRAO=caminho_padrao()
 
 
 def _pt(p):
@@ -136,7 +145,7 @@ def serializar_jogo(jogo):
 
     return {
         'save_version': SAVE_VERSION,
-        'game_version': '0.65.0',
+        'game_version': VERSAO,
         'propostas_diplomaticas':[dict(r) for r in getattr(jogo,'propostas_diplomaticas',[])],
         'ultimas_propostas':dict(getattr(jogo,'ultimas_propostas',{})),
         'ativ_auto': getattr(jogo,'ativ_auto',False),
@@ -178,8 +187,14 @@ def serializar_jogo(jogo):
 def salvar_jogo(jogo, caminho=ARQUIVO_SAVE_PADRAO):
     dados = serializar_jogo(jogo)
     os.makedirs(os.path.dirname(caminho) or '.', exist_ok=True)
-    with open(caminho, 'w', encoding='utf-8') as arq:
-        json.dump(dados, arq, ensure_ascii=False, indent=2)
+    # Escreve no mesmo diretório e troca atomicamente após fechar.
+    fd,tmp=tempfile.mkstemp(prefix='.tlc-save-',suffix='.tmp',dir=os.path.dirname(caminho) or '.')
+    try:
+        with os.fdopen(fd,'w',encoding='utf-8') as arq:
+            json.dump(dados,arq,ensure_ascii=False,indent=2);arq.flush();os.fsync(arq.fileno())
+        os.replace(tmp,caminho)
+    finally:
+        if os.path.exists(tmp):os.unlink(tmp)
     return caminho
 
 

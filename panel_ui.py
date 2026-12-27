@@ -51,8 +51,10 @@ def barra(jogo,rect,valor,maximo,cor):
 
 def botao(jogo,rect,rotulo,ativo=True,destaque=False,tema='status'):
     cor=TEMAS[tema] if destaque and ativo else (61,76,89) if ativo else (39,45,53)
+    hover=ativo and rect.collidepoint(pygame.mouse.get_pos())
+    if hover and not destaque:cor=tuple(min(255,c+14) for c in cor)
     pygame.draw.rect(jogo.tela,cor,rect,border_radius=5)
-    pygame.draw.rect(jogo.tela,BORDA,rect,1,border_radius=5)
+    pygame.draw.rect(jogo.tela,TEMAS[tema] if hover else BORDA,rect,1,border_radius=5)
     fonte=jogo.fonte_pequena
     valor=str(rotulo)
     while valor and fonte.size(valor)[0]>rect.width-8: valor=valor[:-1]

@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. A campanha percorre cinco eras, da Antiga à Contemporânea, contra civilizações controladas por IA.
 
-**Estado:** **Alpha v0.65.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Release candidate v0.90.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
@@ -27,13 +27,37 @@ python -m venv .venv
 No Linux, utilize `.venv/bin/python` no lugar do executável acima.
 O projeto utiliza Pygame Community Edition (`import pygame`); o jogo já foi iniciado com Python 3.14 no Windows. Não instale pygame e pygame-ce no mesmo ambiente.
 
-Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. O ritmo Rápido, Padrão ou Épico controla o custo histórico sem alterar a inteligência da IA. A música usa composições OGG originais incluídas no projeto, com síntese procedural como fallback; os efeitos continuam gerados pelo código. Clique em “Som” para silenciar e use a roda do mouse no menu principal para ajustar o volume.
+Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. O ritmo Rápido, Padrão ou Épico controla o custo histórico sem alterar a inteligência da IA. A música usa composições OGG originais incluídas no projeto, com síntese procedural como fallback; os efeitos continuam gerados pelo código. Acesse Preferências (F3) para silenciar, regular música e efeitos separadamente, reduzir flashes, aumentar o contraste das fronteiras e escolher se o guia inicial deve aparecer.
 
 ## Deploy 1 — 0.65
 
 A IA combina preferências do povo e do líder para decidir pesquisa, produção, guerra, defesa, religião e comércio. As alianças são defensivas: aceitar um pacto implica compromisso de defender o aliado em guerras novas. A negociação bilateral permite compor ofertas de ouro, mapas, tecnologias e insumos, sem transferências automáticas do jogador.
 
 No jogo personalizado, escolha Todas, Clássica, Científica, Cultural, Religiosa, Econômica ou Diplomática. Domínio e limite de turnos continuam em todos os modos. As vitórias adicionais têm requisitos simultâneos mantidos por cinco fechamentos consecutivos, consultáveis em Classificação → Caminhos de vitória. Saves anteriores conservam o modo clássico.
+
+## 0.90 — apresentação, aprendizado e distribuição
+
+O menu, a identidade visual, o carregamento e o encerramento foram renovados. A tela de ajuda está disponível no menu principal e durante a campanha: **F1** para o guia contextual de sete etapas, **F2** para a enciclopédia (193 fichas derivadas dos catálogos) e **F3** para as preferências. O filtro de busca aceita letras sem acentos; clique nos registros para ver atributos, custos, requisitos e desbloqueios. O guia inicial é dispensável e acompanha os marcos já alcançados. As preferências são locais e independentes do save.
+
+A nova abertura instrumental de 80 segundos acompanha o menu; as cinco trilhas existentes continuam associadas às eras, com transições suaves e volume ajustável. O nome TLC-CIV permanece provisório até a decisão final da identidade.
+
+### Executar no Windows
+
+Com Python 3 instalado, execute:
+
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 main.py
+```
+
+Depois, pode usar `Jogar.bat`. Para gerar uma distribuição portátil **na plataforma onde será executada**:
+
+```powershell
+py -3 -m pip install pyinstaller
+py -3 tools/build_portable.py
+```
+
+O script gera a pasta e o ZIP da versão em `dist/`, incluindo atlas e músicas. No Windows o executável é gerado no Windows (não se faz cross-compilação a partir de Linux). Para partidas pelo código-fonte, o save continua em `tlc_civ_save.json` no repositório. Na distribuição portátil, o mesmo nome de arquivo fica em `%LOCALAPPDATA%/TLC-CIV/` (ou na pasta de configuração do usuário em Linux). Copie o save existente para essa pasta se quiser migrar para o executável; não é necessário para quem continua pelo Python.
 
 ## Testes
 

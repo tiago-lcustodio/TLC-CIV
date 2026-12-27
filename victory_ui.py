@@ -1,5 +1,6 @@
 """Classificação durante a partida e resultado final."""
 import pygame
+import presentation
 import victory
 import victory_paths
 import activities_ui
@@ -41,7 +42,12 @@ def desenhar(jogo):
     largura=min(940,jogo.largura_tela-30)
     altura=min(660,jogo.altura_tela-30)
     caixa=pygame.Rect((jogo.largura_tela-largura)//2,(jogo.altura_tela-altura)//2,largura,altura)
-    pygame.draw.rect(jogo.tela,(48,52,59),caixa,border_radius=10)
+    pygame.draw.rect(jogo.tela,(35,43,53),caixa,border_radius=10)
+    if final and largura>300:
+        banner=pygame.Rect(caixa.x+2,caixa.y+2,caixa.width-4,105)
+        jogo.tela.blit(presentation.panorama(banner.size,'vitoria' if final['vitoria'] else 'derrota'),banner)
+        sombra=pygame.Surface(banner.size,pygame.SRCALPHA);sombra.fill((12,18,27,155));jogo.tela.blit(sombra,banner)
+    pygame.draw.rect(jogo.tela,(103,121,135),caixa,1,border_radius=10)
     x=caixa.x+18; util=largura-36
     jogo.ranking_acoes=[]
     def txt(t,y,w=None,cor=(225,225,225),fonte=None):

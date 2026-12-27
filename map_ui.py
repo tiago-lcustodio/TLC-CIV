@@ -1,5 +1,8 @@
 """Camadas vetoriais de leitura do mapa: textura, fronteiras, minimapa e tooltip."""
 import pygame
+import preferences
+from functools import lru_cache
+import math
 import map_view
 
 
@@ -22,27 +25,62 @@ def detalhe_terreno(jogo,terreno,rect,visivel=True):
         pygame.draw.line(jogo.tela,(174,199,215),(x+17,y+13),(x+27,y+13),1)
 
 
+@lru_cache(maxsize=32)
+def _floresta(tamanho,visivel,variacao):
+    w,h=tamanho;s=pygame.Surface(tamanho,pygame.SRCALPHA)
+    tronco=(92,65,39) if visivel else (38,31,25)
+    copa=(35,100,51) if visivel else (17,42,26)
+    luz=(66,139,69) if visivel else (25,54,32)
+    sombra=(23,63,37) if visivel else (12,31,19)
+    for px,py,raio in ((.25,.42,5),(.52,.30,6),(.72,.63,5),(.38,.68,6)):
+        cx=round(w*px)+(variacao%3-1);cy=round(h*py)
+        pygame.draw.ellipse(s,(*sombra,130),(cx-5,cy+4,12,5))
+        pygame.draw.rect(s,tronco,(cx-1,cy,3,8))
+        pygame.draw.circle(s,sombra,(cx+1,cy+1),raio+1)
+        pygame.draw.circle(s,copa,(cx,cy-1),raio)
+        pygame.draw.circle(s,luz,(cx-2,cy-3),max(2,raio-3))
+    return s
+
+
 def floresta(jogo,rect,visivel=True):
-    """Cobertura florestal vetorial, legível sem ocultar terreno e recursos."""
-    tronco=(74,51,31) if visivel else (34,31,27)
-    copa=(30,96,48) if visivel else (20,43,28)
-    x,y,w,h=rect
-    for px,py,raio in ((.24,.58,5),(.49,.38,6),(.72,.61,5),(.55,.69,4)):
-        cx=x+round(w*px); cy=y+round(h*py)
-        pygame.draw.rect(jogo.tela,tronco,(cx-1,cy,3,7))
-        pygame.draw.circle(jogo.tela,copa,(cx,cy),raio)
+    # Determinística no mundo, não muda com o deslocamento da câmera.
+    x=(rect.x+getattr(jogo,'offset_x',0))//max(1,rect.width)
+    y=(rect.y+getattr(jogo,'offset_y',0))//max(1,rect.height)
+    jogo.tela.blit(_floresta(rect.size,visivel,(x*37+y*19)%4),rect.topleft)
+
+
+def impacto(jogo,centro,restante,distancia=False):
+    x,y=centro
+    if preferences.DADOS['movimento_reduzido']:
+        pygame.draw.circle(jogo.tela,(255,210,110),centro,13,2);return
+    p=max(0,min(1,1-restante/520));raio=5+round(20*p)
+    surf=pygame.Surface((60,60),pygame.SRCALPHA)
+    pygame.draw.circle(surf,(255,210,110,int(220*(1-p))),(30,30),raio,2)
+    for i in range(8):
+        a=i*math.pi/4;d=6+16*p
+        pygame.draw.line(surf,(255,230,170,int(220*(1-p))),(30+math.cos(a)*d,30+math.sin(a)*d),(30+math.cos(a)*(d+5),30+math.sin(a)*(d+5)),2)
+    if distancia:
+        pygame.draw.line(surf,(242,242,210,int(195*(1-p))),(17,11),(30,30),3)
+    else:
+        pygame.draw.line(surf,(255,246,221,int(195*(1-p))),(21,38),(39,19),3)
+        pygame.draw.line(surf,(224,190,120,int(195*(1-p))),(21,20),(39,39),2)
+    jogo.tela.blit(surf,(x-30,y-30))
 
 
 def fronteiras(jogo,territorios):
     explorado=jogo.jogador_humano.explorado
-    for (x,y),lado,dono in map_view.bordas_territorio(territorios,explorado,jogo.mundo.largura):
+    vw,vh=jogo.viewport.size; x0=max(0,jogo.offset_x//34-1);y0=max(0,jogo.offset_y//34-1)
+    tiles=((x,y) for y in range(y0,min(jogo.mundo.altura,y0+vh//34+4)) for x in range(x0,min(jogo.mundo.largura,x0+vw//34+4)))
+    alto=preferences.DADOS["alto_contraste"]
+    for (x,y),lado,dono in map_view.bordas_territorio(territorios,explorado,jogo.mundo.largura,tiles):
         sx,sy=jogo.tile_para_tela(x,y); t=34; margem=2
         pontos={'N':((sx+margem,sy+margem),(sx+t-margem,sy+margem)),
                 'S':((sx+margem,sy+t-margem),(sx+t-margem,sy+t-margem)),
                 'O':((sx+margem,sy+margem),(sx+margem,sy+t-margem)),
                 'L':((sx+t-margem,sy+margem),(sx+t-margem,sy+t-margem))}[lado]
         cor=jogo.jogador_por_id(dono).cor
-        pygame.draw.line(jogo.tela,(20,22,25),*pontos,6)
+        pygame.draw.line(jogo.tela,(15,17,20),*pontos,8 if alto else 6)
+        if alto:pygame.draw.line(jogo.tela,(246,238,209),*pontos,6)
         pygame.draw.line(jogo.tela,cor,*pontos,3)
 
 
@@ -59,7 +97,7 @@ def desenhar_minimapa(jogo):
     pygame.draw.rect(jogo.tela,(17,22,28),r,border_radius=5)
     cores={'Grama':(61,121,67),'Deserto':(173,145,70),'Neve':(190,202,211),
            'Montanha':(105,82,67),'Água Rasa':(51,110,158),'Água Profunda':(27,59,108)}
-    chave=(getattr(mundo,'seed',None),j.uid,len(j.explorado),mundo.largura,mundo.altura,r.size)
+    chave=(id(mundo),getattr(mundo,'seed',None),j.uid,len(j.explorado),mundo.largura,mundo.altura,r.size)
     cache=getattr(jogo,'_minimapa_cache',None)
     if not cache or cache[0]!=chave:
         base=pygame.Surface(r.size)

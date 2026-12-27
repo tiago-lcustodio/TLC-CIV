@@ -1,5 +1,6 @@
 import random
 import pygame
+from identity import NOME, VERSAO
 import victory_paths
 import leaders
 import leader_art
@@ -98,7 +99,7 @@ class MenuConfiguracao:
                     if e.type==pygame.VIDEORESIZE: self.tela=pygame.display.set_mode(e.size,pygame.RESIZABLE)
                 relogio.tick(30)
                 continue
-            titulo = self.fonte_titulo.render('TLC CIV 0.65.0 ALPHA', True, (240,240,240))
+            titulo = self.fonte_titulo.render(f'{NOME} {VERSAO}', True, (240,240,240))
             self.tela.blit(titulo, titulo.get_rect(center=(largura//2,42)))
             painel = pygame.Rect(max(12,largura//2-370),68,min(740,largura-24),max(250,altura-88))
             pygame.draw.rect(self.tela,(46,51,59),painel,border_radius=10)

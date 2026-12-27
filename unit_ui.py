@@ -1,5 +1,6 @@
 """Ficha contextual e indicadores gráficos sobre unidades do jogador."""
 import pygame
+import preferences
 import combat
 import unit_view
 import movement
@@ -55,7 +56,7 @@ def desenhar(jogo):
     pygame.draw.rect(jogo.tela, (40, 46, 54), r, border_radius=7)
     pygame.draw.rect(jogo.tela, dono.cor, r, 2, border_radius=7)
     restante=getattr(jogo,'unidade_flash_ate',0)-pygame.time.get_ticks()
-    if restante>0:
+    if restante>0 and not preferences.DADOS["movimento_reduzido"]:
         intensidade=80+int(90*abs(__import__('math').sin(restante/45)))
         brilho=pygame.Surface(r.size,pygame.SRCALPHA); brilho.fill((*dono.cor,intensidade))
         jogo.tela.blit(brilho,r.topleft)

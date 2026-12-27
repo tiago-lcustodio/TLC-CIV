@@ -67,6 +67,9 @@ import map_ui
 import advisors
 import advisors_ui
 import audio
+import help_ui
+import preferences
+from identity import NOME, VERSAO, CANAL
 import era_ui
 import leaders
 import agendas
@@ -188,7 +191,7 @@ class Jogo:
 
         self._criar_jogadores()
         self.jogador_humano = self.jogadores[0]
-        diario.inicializar(self)
+        diario.inicializar(self); audio.registrar_eventos(self)
         advisors.inicializar(self)
         self._criar_posicoes_iniciais()
         self._criar_cidades_estado_iniciais()
@@ -614,7 +617,7 @@ class Jogo:
                     c.felicidade=urban.felicidade(c,self.modificadores_cidade(c),self.turno)
                     c.em_revolta=c.felicidade<=-5
         self._sincronizar_capitais(); self.unidade_selecionada=None; self.cidade_modal=None; self.modal=None; self.menu_aberto=None
-        diario.inicializar(self,dados)
+        diario.inicializar(self,dados); audio.registrar_eventos(self)
         advisors.inicializar(self,dados)
         self.ajuda_contexto=None
         self.processando_turno=False; self.status_processamento_turno=''; self._gerador_processamento_turno=None; self._mensagens_processamento_turno=[]
@@ -646,7 +649,10 @@ class Jogo:
         self.rect_carregar = pygame.Rect(10, ALTURA_BARRA_MENU + 60, 155, 30)
         self.rect_som = pygame.Rect(10, ALTURA_BARRA_MENU + 90, 155, 30)
         self.rect_sair = pygame.Rect(10, ALTURA_BARRA_MENU + 120, 155, 30)
-        self.rect_sobre = pygame.Rect(88, ALTURA_BARRA_MENU, 135, 30)
+        self.rect_guia = pygame.Rect(88, ALTURA_BARRA_MENU, 194, 30)
+        self.rect_enciclopedia = self.rect_guia.move(0,30)
+        self.rect_preferencias = self.rect_guia.move(0,60)
+        self.rect_sobre = self.rect_guia.move(0,90)
         y = ALTURA_BARRA_MENU + ALTURA_BARRA_STATUS + 5
         botoes=(('proximo_turno',112),('status_geral',94),('politica',72),('tecnologia',88),
                 ('religiao',76),('cultura',72),('economia',78),('diplomacia',88),('conselho',76),('militar',68))
@@ -1573,9 +1579,10 @@ class Jogo:
         unit_ui.desenhar(self)
 
         if self.menu_aberto=='Jogo' and not self.processando_turno:
-            pygame.draw.rect(self.tela,(49,53,60),(10,ALTURA_BARRA_MENU,155,150)); self._item_menu(self.rect_novo,'Novo'); self._item_menu(self.rect_salvar,'Salvar'); self._item_menu(self.rect_carregar,'Carregar'); self._item_menu(self.rect_som,'Som: '+('ligado' if audio.SISTEMA.ativo else 'desligado')); self._item_menu(self.rect_sair,'Sair')
+            pygame.draw.rect(self.tela,(49,53,60),(10,ALTURA_BARRA_MENU,155,150)); self._item_menu(self.rect_novo,'Novo'); self._item_menu(self.rect_salvar,'Salvar'); self._item_menu(self.rect_carregar,'Carregar'); self._item_menu(self.rect_som,'Preferências (F3)'); self._item_menu(self.rect_sair,'Sair')
         elif self.menu_aberto=='Ajuda':
-            pygame.draw.rect(self.tela,(49,53,60),self.rect_sobre); self._item_menu(self.rect_sobre,'Sobre')
+            pygame.draw.rect(self.tela,(49,53,60),(self.rect_guia.x,self.rect_guia.y,self.rect_guia.width,120))
+            for r,rotulo in ((self.rect_guia,'Guia de jogo (F1)'),(self.rect_enciclopedia,'Enciclopédia (F2)'),(self.rect_preferencias,'Preferências (F3)'),(self.rect_sobre,'Sobre')):self._item_menu(r,rotulo)
 
     def _item_menu(self,r,t):
         self.tela.blit(self.fonte_pequena.render(t,True,(235,235,235)),(r.x+10,r.y+7))
@@ -1610,11 +1617,13 @@ class Jogo:
 
         # Agora self.mundo.rios contém ARESTAS DA GRADE, e não ligações centro-centro.
         # Isso coloca o curso exatamente ENTRE os tiles e garante continuidade em curvas.
+        limite=self.viewport.inflate(12,12)
         for a, b in self.mundo.rios:
+            p1,p2=ponto_vertice(a),ponto_vertice(b)
+            if not limite.clipline(p1,p2):continue
             tiles_adjacentes = self.mundo._tiles_ao_lado_aresta_grade(a, b)
             if tiles_adjacentes and not any(t in j.explorado for t in tiles_adjacentes):
                 continue
-            p1, p2 = ponto_vertice(a), ponto_vertice(b)
             vis = any(t in j.visivel for t in tiles_adjacentes) if tiles_adjacentes else True
             linha_rio(p1, p2, vis)
 
@@ -1627,6 +1636,8 @@ class Jogo:
             if (x, y) not in j.explorado:
                 continue
             sx, sy = self.tile_para_tela(x, y)
+            # A margem preserva segmentos que começam no tile vizinho.
+            if not self.viewport.inflate(TAMANHO_TILE*3,TAMANHO_TILE*3).colliderect((sx,sy,TAMANHO_TILE,TAMANHO_TILE)):continue
             centro = (sx + TAMANHO_TILE // 2, sy + TAMANHO_TILE // 2)
             for viz in self.mundo.vizinhos(x,y):
                 if viz not in j.explorado or viz not in self.mundo.estradas:
@@ -1717,8 +1728,7 @@ class Jogo:
             if restante<=0:self.efeito_batalha=None
             else:
                 sx,sy=self.tile_para_tela(efeito['x'],efeito['y']); centro=(sx+TAMANHO_TILE//2,sy+TAMANHO_TILE//2)
-                raio=max(5,int((520-restante)/10)); pygame.draw.circle(self.tela,(255,205,90),centro,raio,3)
-                pygame.draw.line(self.tela,(255,245,220),(centro[0]-12,centro[1]+12),(centro[0]+12,centro[1]-12),4)
+                map_ui.impacto(self,centro,restante,efeito.get('distancia',False))
         unit_ui.desenhar_trajetorias(self,TAMANHO_TILE)
         self.desenhar_acampamentos_barbaros(); self.desenhar_cidades(); self.desenhar_unidades()
         culture_ui.desenhar_mapa(self,TAMANHO_TILE)
@@ -2190,6 +2200,8 @@ class Jogo:
         self.tela.blit(anim,anim.get_rect(center=(x+largura//2,y+altura-18)))
 
     def tratar_evento_modal(self,e):
+        if self.modal=='central_ajuda':
+            help_ui.tratar(self,e);return
         if self.modal=='nome_cidade':
             if e.type==pygame.KEYDOWN:
                 if e.key==pygame.K_ESCAPE: self.modal=None
@@ -2319,6 +2331,8 @@ class Jogo:
                 elif e.type==pygame.KEYDOWN:
                     if e.key==pygame.K_ESCAPE:
                         self.menu_aberto=None; self.selecionar_unidade(None)
+                    elif e.key in (pygame.K_F1,pygame.K_F2,pygame.K_F3):
+                        help_ui.abrir(self,{pygame.K_F1:'Guia',pygame.K_F2:'Enciclopédia',pygame.K_F3:'Preferências'}[e.key])
                     elif e.key==pygame.K_SPACE:
                         self.proximo_turno()
                     elif e.key==pygame.K_c:
@@ -2361,11 +2375,14 @@ class Jogo:
                         if self.rect_novo.collidepoint(pos): return 'novo'
                         if self.rect_salvar.collidepoint(pos): self.salvar_partida(); self.menu_aberto=None; continue
                         if self.rect_carregar.collidepoint(pos): self.carregar_partida(); self.menu_aberto=None; continue
-                        if self.rect_som.collidepoint(pos): audio.SISTEMA.alternar(); self.menu_aberto=None; continue
+                        if self.rect_som.collidepoint(pos): help_ui.abrir(self,'Preferências'); continue
                         if self.rect_sair.collidepoint(pos): return 'sair'
                         self.menu_aberto=None; continue
                     if self.menu_aberto=='Ajuda' and e.button==1:
-                        if self.rect_sobre.collidepoint(pos): self.modal='sobre'
+                        if self.rect_guia.collidepoint(pos):help_ui.abrir(self,'Guia')
+                        elif self.rect_enciclopedia.collidepoint(pos):help_ui.abrir(self,'Enciclopédia')
+                        elif self.rect_preferencias.collidepoint(pos):help_ui.abrir(self,'Preferências')
+                        elif self.rect_sobre.collidepoint(pos): self.modal='sobre'
                         self.menu_aberto=None; continue
                     if e.button==1 and self.rect_status_geral.collidepoint(pos):
                         dashboard_ui.abrir(self,'status')
@@ -2430,13 +2447,14 @@ class Jogo:
             elif self.modal=='gestao_cidade': city_management_ui.desenhar(self)
             elif self.modal=='vista_cidade': city_view_ui.desenhar(self)
             elif self.modal=='ajuda': self.desenhar_modal_ajuda()
+            elif self.modal=='central_ajuda': self.central_ajuda.desenhar(self.tela,self)
             elif self.modal=='atividades': activities_ui.desenhar(self)
             elif self.modal=='nova_era': era_ui.desenhar(self)
             elif self.modal=='conselheiros': advisors_ui.desenhar(self)
             elif self.modal=='status_geral': self.desenhar_modal_status_geral()
             elif self.modal in ('classificacao','resultado'): victory_ui.desenhar(self)
             elif self.modal=='saudacao': self.desenhar_modal_saudacao()
-            elif self.modal=='sobre': self.desenhar_modal_generico('TLC CIV 0.65.0 — Alpha',['Doutrinas da IA, diplomacia bilateral e alianças defensivas.','Sete caminhos de vitória; instituições, comércio, cultura e religiões aprofundados.'])
+            elif self.modal=='sobre': self.desenhar_modal_generico(f'{NOME} {VERSAO} — {CANAL}',['Cinco eras, dez civilizações e sete caminhos de vitória.','Guia, enciclopédia e preferências disponíveis no menu Ajuda.'])
             elif self.modal=='politica': policy_ui.desenhar(self)
             elif self.modal=='obras': territory_ui.desenhar(self)
             elif self.modal=='modernizar': modernization_ui.desenhar(self)

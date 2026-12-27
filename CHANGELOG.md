@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.90.0 — Release candidate: Deploy 2
+
+- Identidade visual centralizada, símbolo original do mundo e panorama histórico vetorial, menu inicial com seleção por teclado, ajuda direta, carregamento e encerramento ilustrados. Nome provisório mantido até decisão final.
+- Guia interativo com sete etapas acompanhando a campanha; enciclopédia pesquisável com 193 fichas de tecnologias, unidades, construções, melhorias, governos, políticas, povos, crenças e recursos; referência de atalhos.
+- Preferências persistentes para áudio geral, volume independente de música e efeitos, redução de flashes, alto contraste das fronteiras e abertura do guia.
+- Novo tema original instrumental de menu (80 s em OGG); cinco temas de era preservados; crossfade, cache limitado e sons de pesquisa, mudança de era e acordos.
+- Efeitos de floresta e batalha refinados; descarte de fronteiras e trechos de infraestrutura fora da área visível.
+- Saves escritos atomicamente, mensagens legíveis de falha de carregamento, launcher Windows e script de empacotamento portátil via PyInstaller.
+- Escopo de mecânicas congelado para a homologação final da 1.0.
+
 ## 0.65.0 Alpha — Deploy 1: profundidade estratégica
 
 - Doutrinas combinam povo e líder; direcionam pesquisas, produção, instituições, expansão, defesa, ofensivas e comércio. Dificuldade continua baseada em decisões, sem alterar rendimentos da IA.

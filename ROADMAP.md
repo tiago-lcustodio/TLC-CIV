@@ -61,8 +61,8 @@ Princípio: completude antes de complexidade. Os intervalos abaixo são marcos i
 | 0.51.2 (publicada) | Conselheiros cadenciados, agendas efetivas, diplomacia contextual, religiões, recursos e combate audiovisual |
 
 | 0.52.0 (publicada) | Balanceamento estrutural de expansão, economia, pontuação, recursos estratégicos e notificações |
-| **0.65.0 — Deploy 1** | Doutrinas da IA, guerra e paz contextual, alianças, negociação bilateral, instituições, religião, cultura, comércio e novas vitórias |
-| **0.90.0 — Deploy 2** | Refinamento audiovisual, interface, tutorial, enciclopédia, acessibilidade, identidade definitiva (nome, logotipo), desempenho e distribuição |
+| **0.65.0 — Deploy 1 (publicado)** | Doutrinas da IA, guerra e paz contextual, alianças, negociação bilateral, instituições, religião, cultura, comércio e novas vitórias |
+| **0.90.0 — Deploy 2 (publicado)** | Refinamento audiovisual, interface, tutorial, enciclopédia, acessibilidade, identidade visual integrada (nome definitivo a confirmar), desempenho e distribuição |
 | **1.0.0 — Deploy 3** | Campanha final de homologação, correções de regressão, balanceamento final e lançamento estável |
 
 Após a 0.90, congelar escopo: nenhuma mecânica nova até a homologação da 1.0.
