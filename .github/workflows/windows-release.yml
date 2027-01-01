@@ -1,0 +1,54 @@
+name: Windows installer
+on:
+  push:
+    branches: [main]
+    paths:
+      - identity.py
+      - .github/workflows/windows-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install Inno Setup if necessary
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Build, test and install TLC-CIV
+        shell: pwsh
+        run: ./tools/build_windows.ps1 -TestInstall
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TLC-CIV-Windows-x64
+          path: dist-installer/*.exe
+          if-no-files-found: error
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (& python -c "from identity import VERSAO; print(VERSAO)").Trim()
+          $tag = "v$version"
+          $installer = "dist-installer/TLC-CIV-Setup-$version-x64.exe"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $installer --clobber
+          } else {
+            gh release create $tag $installer --target '${{ github.sha }}' --title "TLC-CIV $version" --notes "Instalador Windows 10/11 x64. Inclui jogo, trilha original de 11 temas, efeitos e runtime; não exige Python. Instalador sem assinatura digital. Saves e preferências ficam na pasta local do usuário."
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

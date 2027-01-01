@@ -96,7 +96,9 @@ def conquistar(jogo,u,c):
 def executar(jogo,u,c):
     resultado,motivo=prever(jogo,u,c)
     if resultado is None: return False,motivo
-    combat._som('inicio_combate')
+    if jogo.jogador_humano.id in (u.dono_id,c.dono_id):
+        import audio
+        audio.combate(jogo,u)
     golpe,contra,captura=resultado
     u.movimento=0
     u.fortificada=False

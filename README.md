@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. A campanha percorre cinco eras, da Antiga à Contemporânea, contra civilizações controladas por IA.
 
-**Estado:** **Release candidate v0.90.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Versão estável v1.0.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
@@ -13,6 +13,16 @@ Romanos, Egípcios, Gregos, Persas, Fenícios, Celtas, Chineses, Indianos, Japon
 <img width="1095" height="742" alt="TLC CIV em jogo" src="https://github.com/user-attachments/assets/059cd240-6b4a-496f-b273-5bf4d2573196" />
 
 Na 0.52, cidades grandes e pequenas competem pelas mesmas regras: colonos ficam mais caros a partir da terceira cidade existente; a administração e a infraestrutura ociosa custam ouro. Melhorias trabalhadas geram pontos, rendimentos e, se reveladas e adequadamente exploradas, recursos estratégicos. Estoques têm capacidade por tipo e unidades especializadas gastam insumos ao concluir a produção ou modernização. Consulte Economia e os requisitos na produção.
+
+## Instalar no Windows
+
+Acesse [Releases](https://github.com/tiago-lcustodio/TLC-CIV/releases) e escolha
+o instalador TLC-CIV da versão 1.0.0 para Windows 10/11 de 64 bits. Quando
+disponível, o instalador inclui o runtime e os recursos do jogo: não é
+necessário instalar Python. O instalador não tem assinatura digital; o Windows
+pode solicitar confirmação do editor. As partidas instaladas ficam em
+`%LOCALAPPDATA%/TLC-CIV/tlc_civ_save.json`; para migrar um save da versão de
+código-fonte, copie manualmente seu JSON para esse local, preservando uma cópia.
 
 ## Executar
 
@@ -27,7 +37,7 @@ python -m venv .venv
 No Linux, utilize `.venv/bin/python` no lugar do executável acima.
 O projeto utiliza Pygame Community Edition (`import pygame`); o jogo já foi iniciado com Python 3.14 no Windows. Não instale pygame e pygame-ce no mesmo ambiente.
 
-Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. O ritmo Rápido, Padrão ou Épico controla o custo histórico sem alterar a inteligência da IA. A música usa composições OGG originais incluídas no projeto, com síntese procedural como fallback; os efeitos continuam gerados pelo código. Acesse Preferências (F3) para silenciar, regular música e efeitos separadamente, reduzir flashes, aumentar o contraste das fronteiras e escolher se o guia inicial deve aparecer.
+Na abertura, **Jogo simples** inicia a configuração padrão imediatamente; **Jogo personalizado** abre todas as opções; **Carregar partida** retoma o save padrão quando ele existe. O ritmo Rápido, Padrão ou Épico controla o custo histórico sem alterar a inteligência da IA. A música usa onze composições OGG originais e um banco de efeitos pré-renderizados, com síntese procedural como fallback. Acesse Preferências (F3) para silenciar, regular música e efeitos separadamente, reduzir flashes, aumentar o contraste das fronteiras e escolher se o guia inicial deve aparecer.
 
 ## Deploy 1 — 0.65
 
@@ -35,11 +45,11 @@ A IA combina preferências do povo e do líder para decidir pesquisa, produção
 
 No jogo personalizado, escolha Todas, Clássica, Científica, Cultural, Religiosa, Econômica ou Diplomática. Domínio e limite de turnos continuam em todos os modos. As vitórias adicionais têm requisitos simultâneos mantidos por cinco fechamentos consecutivos, consultáveis em Classificação → Caminhos de vitória. Saves anteriores conservam o modo clássico.
 
-## 0.90 — apresentação, aprendizado e distribuição
+## Apresentação, aprendizado e distribuição
 
 O menu, a identidade visual, o carregamento e o encerramento foram renovados. A tela de ajuda está disponível no menu principal e durante a campanha: **F1** para o guia contextual de sete etapas, **F2** para a enciclopédia (193 fichas derivadas dos catálogos) e **F3** para as preferências. O filtro de busca aceita letras sem acentos; clique nos registros para ver atributos, custos, requisitos e desbloqueios. O guia inicial é dispensável e acompanha os marcos já alcançados. As preferências são locais e independentes do save.
 
-A nova abertura instrumental de 80 segundos acompanha o menu; as cinco trilhas existentes continuam associadas às eras, com transições suaves e volume ajustável. O nome TLC-CIV permanece provisório até a decisão final da identidade.
+Na versão 1.0, onze temas originais variam conforme era e contexto, com transições suaves, múltiplos movimentos e volume ajustável. O nome TLC-CIV foi mantido para o lançamento.
 
 ### Executar no Windows
 

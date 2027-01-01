@@ -12,3 +12,6 @@ build/
 dist/
 *.spec
 .tlc-save-*.tmp
+
+.build-venv/
+dist-installer/

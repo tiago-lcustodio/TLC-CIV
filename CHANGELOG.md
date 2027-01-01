@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 — lançamento estável
+
+- Onze composições originais com 4–6 movimentos, andamentos e arranjos distintos: menu, cinco eras, diplomacia, cidades, guerra, vitória e derrota.
+- Banco de 23 efeitos sonoros originais, incluindo arco, corpo a corpo, armas de fogo, cerco e combate naval. Áudio de combate restrito a confrontos que envolvem o jogador.
+- Transições de 1,6 s, decodificação assíncrona e mudança de contexto com atraso de 4,5 s para evitar reiniciar temas em consultas breves.
+- Distribuição Windows 10/11 x64 com Inno Setup, teste de execução empacotada, instalação e desinstalação, publicação de release.
+- Escopo de regras e schema de saves preservados após homologação da 0.90. Nome TLC-CIV mantido.
+
 ## 0.90.0 — Release candidate: Deploy 2
 
 - Identidade visual centralizada, símbolo original do mundo e panorama histórico vetorial, menu inicial com seleção por teclado, ajuda direta, carregamento e encerramento ilustrados. Nome provisório mantido até decisão final.

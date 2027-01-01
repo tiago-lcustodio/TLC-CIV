@@ -1434,7 +1434,6 @@ class Jogo:
             return
         self.selecionar_proxima_unidade(preservar_mensagem=True)
         advisors.preparar_turno(self)
-        audio.musica(audio.tema_era(self.jogador_humano.era))
         nova=getattr(self,'_nova_era_pendente',None)
         if nova:
             self._nova_era_pendente=None; era_ui.abrir(self,nova['era'],nova.get('tecnologia'))
@@ -2147,12 +2146,10 @@ class Jogo:
             hostis=[u for u in estrangeiras if combat.hostis(self,sel.dono_id,u.dono_id)]
             alvo=min(hostis,key=lambda u:(u.vida,str(u.id))) if hostis else estrangeiras[-1]
             ok,self.mensagem=combat.executar(self,sel,alvo)
-            if ok:audio.efeito('combate')
             return
         camp=self.acampamento_em(x,y)
         if camp is not None:
             ok,self.mensagem=combat.limpar_acampamento(self,sel,camp)
-            if ok:audio.efeito('combate')
             return
 
         # Embarque: unidade terrestre selecionada + botão direito sobre transporte amigo.
@@ -2432,6 +2429,7 @@ class Jogo:
             # Executa apenas um pequeno orçamento de IA por frame e volta a
             # renderizar imediatamente.
             self.processar_turno_incremental()
+            audio.atualizar_contexto(self)
             self.mover_camera_teclado(); self.tela.fill((22,24,27)); self.desenhar_mapa(); self.desenhar_barras_rolagem(); self.desenhar_interface()
             fundo=pygame.Rect(self.unit_geometria['mensagem'])
             pygame.draw.rect(self.tela,(35,38,43),fundo)

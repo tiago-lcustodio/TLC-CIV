@@ -44,11 +44,49 @@ def main():
             loading_ui.mostrar(tela)
             jogo = Jogo(tela, configuracao)
             if preferences.DADOS['tutorial_inicial']:help_ui.abrir(jogo,'Guia')
-        audio.musica(audio.tema_era(jogo.jogador_humano.era))
+        audio.atualizar_contexto(jogo,imediato=True)
         resultado = jogo.executar()
         if resultado == 'sair':break
+    audio.SISTEMA.fechar()
     pygame.quit()
 
 
+def smoke_test():
+    """Verifica executável distribuído sem modificar saves ou preferências do usuário."""
+    import os
+    import tempfile
+    from pathlib import Path
+    from assets import GerenciadorAssets
+    from savegame import salvar_jogo
+    os.environ['SDL_VIDEODRIVER']='dummy'
+    os.environ['SDL_AUDIODRIVER']='dummy'
+    pygame.mixer.pre_init(44100,-16,2,512)
+    pygame.init()
+    try:
+        tela=criar_janela()
+        MenuPrincipal(tela).desenhar()
+        assert GerenciadorAssets().disponivel
+        assert pygame.mixer.get_init()
+        for tema,nome in audio.TEMAS.items():
+            assert (audio.PASTA_MUSICA/(nome+'.ogg')).is_file()
+            assert audio.SISTEMA._trilha(tema).get_length()>35
+        assert (audio.PASTA_MUSICA/'efeitos.zip').is_file()
+        assert audio.SISTEMA._efeito('batalha_arco').get_length()>.3
+        c=MenuConfiguracao.configuracao_rapida()
+        c['numero_cpus']=1
+        jogo=Jogo(tela,c)
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'smoke-save.json'
+            salvar_jogo(jogo,p)
+            g=Jogo.carregar_salvo(tela,p)
+            assert g.turno==jogo.turno and g.jogador_humano.civilizacao==jogo.jogador_humano.civilizacao
+        return 0
+    finally:
+        audio.SISTEMA.fechar()
+        pygame.quit()
+
+
 if __name__ == '__main__':
+    import sys
+    if '--smoke-test' in sys.argv: raise SystemExit(smoke_test())
     main()

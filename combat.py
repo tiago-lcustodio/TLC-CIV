@@ -125,7 +125,11 @@ def executar(jogo,a,b):
     resultado,motivo = prever(jogo,a,b)
     if resultado is None:
         return False,motivo
-    _som('inicio_combate')
+    humano=jogo.jogador_humano.id
+    sonoro=humano in (a.dono_id,b.dono_id)
+    if sonoro:
+        import audio
+        audio.combate(jogo,a)
     golpe_base,contra_base=_danos(jogo,a,b)
     golpe=min(b.vida,variar_dano(golpe_base,jogo.random))
     contra=min(a.vida,variar_dano(contra_base,jogo.random))
@@ -162,8 +166,8 @@ def executar(jogo,a,b):
     jogo.atualizar_visibilidade_todos()
     jogo.efeito_batalha={'x':b.x,'y':b.y,'ate':__import__('pygame').time.get_ticks()+520,'distancia':a_distancia(a)}
     humano=jogo.jogador_humano.id
-    if b.id in baixas: _som('vitoria_combate' if a.dono_id==humano else 'derrota_combate')
-    elif a.id in baixas: _som('derrota_combate' if a.dono_id==humano else 'vitoria_combate')
+    if sonoro and b.id in baixas: _som('vitoria_combate' if a.dono_id==humano else 'derrota_combate')
+    elif sonoro and a.id in baixas: _som('derrota_combate' if a.dono_id==humano else 'vitoria_combate')
     if jogo.jogador_humano.id in (a.dono_id,b.dono_id):
         if hasattr(jogo,'adicionar_notificacao_combate'):
             jogo.adicionar_notificacao_combate(texto,a.tipo,b.tipo)
@@ -233,5 +237,7 @@ def limpar_acampamento(jogo,u,camp):
     jogo.eventos.emitir(ON_COMBAT_END,jogo.turno,atacante_id=u.id,acampamento_id=camp.id)
     if u.dono_id==jogo.jogador_humano.id:
         jogo.adicionar_notificacao(texto)
+        import audio
+        audio.combate(jogo,u)
         _som('vitoria_combate')
     return True,texto

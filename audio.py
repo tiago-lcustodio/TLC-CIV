@@ -1,18 +1,29 @@
 """Trilha e efeitos procedurais originais; falhas de áudio nunca bloqueiam o jogo."""
 from array import array
 import math
+import io
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import pygame
 import preferences
 
 TAXA=44100
 PASTA_MUSICA=Path(__file__).resolve().parent/'music'
+TEMAS={'menu':'menu','era_antiga':'antiga','era_medieval':'medieval',
+       'era_renascentista':'renascimento','era_industrial':'industrial',
+       'era_contemporanea':'contemporanea','diplomacia':'diplomacia',
+       'cidade':'cidade','guerra':'guerra','vitoria':'vitoria','derrota':'derrota'}
+CONTEXTOS_CIDADE={'cidade','gestao_cidade','vista_cidade','administracao','economia'}
+CONTEXTOS_DIPLOMACIA={'diplomacia','saudacao'}
+DEBOUNCE_CONTEXTOS=4500
+TEMPO_GUERRA=45000
 
 
 class SistemaAudio:
     def __init__(self):
         self.ativo=preferences.DADOS["som"]; self.volume_musica=preferences.DADOS["musica"]; self.volume_efeitos=preferences.DADOS["efeitos"]
-        self._sons={}; self._trilhas={}; self._musica=None; self._canal=None; self._tema=None; self._indice=0; self._tocando=None; self._canais=[]
+        self._sons={}; self._trilhas={}; self._musica=None; self._canal=None; self._tema=None; self._indice=0; self._tocando=None; self._canais=[]; self._contexto_pendente=None; self._contexto_desde=0; self._era_atual=None; self._executor=None; self._futuro=None
 
     @property
     def disponivel(self):
@@ -30,6 +41,11 @@ class SistemaAudio:
         return pygame.mixer.Sound(buffer=dados.tobytes())
 
     def _efeito(self,nome):
+        try:
+            with zipfile.ZipFile(PASTA_MUSICA/'efeitos.zip') as banco:
+                return pygame.mixer.Sound(file=io.BytesIO(banco.read(nome+'.ogg')))
+        except (OSError,KeyError,ValueError,zipfile.BadZipFile,pygame.error):
+            pass
         receitas={
             'pesquisa':(.68,(392,494,587,784),.22,.025,.32),'acordo':(.5,(294,370,440),.20,.035,.26),'era':(1.25,(196,247,330,392,523),.25,.07,.60),
             'clique':(.08,(620,),.18,.005,.04),'confirmar':(.18,(440,660),.22,.01,.10),
@@ -107,10 +123,7 @@ class SistemaAudio:
 
     def _trilha(self,tema):
         """Carrega a composição renderizada; mantém a síntese como fallback seguro."""
-        nomes={'menu':'menu','era_antiga':'antiga','era_medieval':'medieval',
-               'era_renascentista':'renascimento','era_industrial':'industrial',
-               'era_contemporanea':'contemporanea'}
-        arquivo=PASTA_MUSICA/f"{nomes.get(tema,'antiga')}.ogg"
+        arquivo=PASTA_MUSICA/f"{TEMAS.get(tema,'antiga')}.ogg"
         try:
             if arquivo.is_file():return pygame.mixer.Sound(str(arquivo))
         except pygame.error:
@@ -120,6 +133,7 @@ class SistemaAudio:
     def musica(self,tema):
         # Lembra a era mesmo com áudio silenciado; retomada usa o tema atual.
         self._tema=tema
+        if tema=='menu': self._contexto_pendente=None; self._era_atual=None
         if not self.ativo or not self.disponivel:return False
         try:
             if tema==self._tocando and self._canal and self._canal.get_busy():return True
@@ -131,8 +145,8 @@ class SistemaAudio:
             self._musica=self._trilhas[tema];self._musica.set_volume(1.0)
             self._canal=pygame.mixer.Channel(indice);self._canal.stop()
             self._canal.set_volume(self.volume_musica)
-            self._canal.play(self._musica,loops=-1,fade_ms=1000)
-            if anterior and indice!=self._indice:anterior.fadeout(1000)
+            self._canal.play(self._musica,loops=-1,fade_ms=1600)
+            if anterior and indice!=self._indice:anterior.fadeout(1600)
             self._indice=indice; self._tocando=tema
             self._canais=[pygame.mixer.Channel(0),pygame.mixer.Channel(1)]
             # Limita memória, sem invalidar sons ainda retidos pelos canais SDL.
@@ -141,6 +155,70 @@ class SistemaAudio:
                 self._trilhas.pop(chave)
             return True
         except (pygame.error,AttributeError):return False
+
+    def _concluir_carregamento(self):
+        if self._futuro is None:return
+        tema,futuro=self._futuro
+        if not futuro.done():return
+        self._futuro=None
+        try:som=futuro.result()
+        except (pygame.error, OSError, ValueError):return
+        # Descarta resultado de um contexto que já ficou para trás.
+        if tema==self._tema and self.ativo and self.disponivel and tema!=self._tocando:
+            self._trilhas[tema]=som
+            self.musica(tema)
+
+    def _pedir_musica(self,tema,assincrono):
+        if not assincrono or not self.ativo or not self.disponivel or tema in self._trilhas:
+            return self.musica(tema)
+        self._tema=tema
+        if self._executor is None:
+            self._executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='tlc-audio')
+        if self._futuro is None:
+            self._futuro=(tema,self._executor.submit(self._trilha,tema))
+
+    def fechar(self):
+        """Aguarda a única decodificação antes de desligar o SDL_mixer."""
+        if self._executor is not None:
+            self._executor.shutdown(wait=True,cancel_futures=True)
+            self._executor=None
+        self._futuro=None
+
+    def atualizar_contexto(self,jogo,agora=None,imediato=False,assincrono=False):
+        """Contextos breves não reiniciam a faixa; mudança de era e fim são prioritários."""
+        self._concluir_carregamento()
+        agora=pygame.time.get_ticks() if agora is None else agora
+        era=tema_era(jogo.jogador_humano.era)
+        resultado=getattr(jogo,'resultado_partida',None)
+        modal=getattr(jogo,'modal',None)
+        if resultado is not None:
+            desejado='vitoria' if resultado.get('vitoria') else 'derrota'
+            imediato=True
+        elif era!=self._era_atual:
+            desejado=era
+            jogo._audio_guerra_ate=0
+            imediato=True
+        elif getattr(jogo,'_audio_guerra_ate',0)>agora:
+            desejado='guerra'
+            imediato=True
+        elif modal in CONTEXTOS_DIPLOMACIA:
+            desejado='diplomacia'
+        elif modal in CONTEXTOS_CIDADE:
+            desejado='cidade'
+        else:
+            desejado=era
+        self._era_atual=era
+        if desejado==self._tema:
+            self._contexto_pendente=None
+            if self.ativo and self.disponivel and self._tocando!=desejado and self._futuro is None:
+                self._pedir_musica(desejado,assincrono)
+            return
+        if desejado!=self._contexto_pendente:
+            self._contexto_pendente=desejado
+            self._contexto_desde=agora
+        if imediato or agora-self._contexto_desde>=DEBOUNCE_CONTEXTOS:
+            self._contexto_pendente=None
+            self._pedir_musica(desejado,assincrono)
 
     def aplicar_preferencias(self):
         self.ativo=preferences.DADOS['som']
@@ -170,6 +248,22 @@ SISTEMA=SistemaAudio()
 
 def efeito(nome='clique'):return SISTEMA.efeito(nome)
 def musica(tema):return SISTEMA.musica(tema)
+def atualizar_contexto(jogo,imediato=False):return SISTEMA.atualizar_contexto(jogo,imediato=imediato,assincrono=not imediato)
+
+def combate(jogo,unidade):
+    """Som de arma e tema bélico apenas quando o humano participa da batalha."""
+    from data import UNIDADES
+    dados=UNIDADES.get(unidade.tipo,{})
+    classe=dados.get('classe')
+    era=dados.get('era')
+    if classe=='naval':nome='batalha_naval'
+    elif classe=='cerco':nome='batalha_cerco'
+    elif era in ('Renascentista','Industrial','Contemporânea'):nome='batalha_fogo'
+    elif classe=='distancia':nome='batalha_arco'
+    else:nome='batalha_corpo'
+    jogo._audio_guerra_ate=pygame.time.get_ticks()+TEMPO_GUERRA
+    efeito(nome)
+
 
 def tema_era(era):
     return {'Antiga':'era_antiga','Medieval':'era_medieval','Renascentista':'era_renascentista',
