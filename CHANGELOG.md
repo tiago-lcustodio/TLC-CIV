@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — abertura TLC Software
+
+- Identidade oficial do estúdio na abertura: logotipo original, “presents...” e título do jogo antes do menu. Pode pular por tecla ou clique.
+- Mecânicas, músicas, efeitos, preferências e saves da 1.0.0 preservados.
+
 ## 1.0.0 — lançamento estável
 
 - Onze composições originais com 4–6 movimentos, andamentos e arranjos distintos: menu, cinco eras, diplomacia, cidades, guerra, vitória e derrota.

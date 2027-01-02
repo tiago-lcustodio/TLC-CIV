@@ -6,6 +6,7 @@ from savegame import ARQUIVO_SAVE_PADRAO
 import audio
 import loading_ui
 import presentation
+import opening
 import help_ui
 import preferences
 from identity import NOME, VERSAO
@@ -24,6 +25,10 @@ def main():
     pygame.display.set_caption(f'{NOME} — {VERSAO}')
     tela = criar_janela()
     icone=pygame.Surface((96,96),pygame.SRCALPHA);presentation.logo(icone,(48,48),39);pygame.display.set_icon(icone)
+    if not opening.reproduzir(tela, preferences.DADOS["movimento_reduzido"]):
+        audio.SISTEMA.fechar()
+        pygame.quit()
+        return
     while True:
         menu=MenuPrincipal(pygame.display.get_surface() or tela)
         escolha=menu.executar();tela=menu.tela
@@ -64,6 +69,10 @@ def smoke_test():
     pygame.init()
     try:
         tela=criar_janela()
+        assert opening.LOGO_PATH.is_file()
+        abertura=opening.Abertura(tela.get_size())
+        abertura.desenhar(tela,1.0)
+        abertura.desenhar(tela,opening.TITLE_AT+.1)
         MenuPrincipal(tela).desenhar()
         assert GerenciadorAssets().disponivel
         assert pygame.mixer.get_init()

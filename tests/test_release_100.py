@@ -23,7 +23,7 @@ def mixer():
 
 
 def test_trilhas_e_efeitos_completos(mixer):
-    assert VERSAO=='1.0.0'
+    assert VERSAO.startswith('1.0.')
     assert len(audio.TEMAS)==11
     for tema,nome in audio.TEMAS.items():
         assert (audio.PASTA_MUSICA/(nome+'.ogg')).is_file()

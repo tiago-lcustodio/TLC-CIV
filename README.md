@@ -2,7 +2,7 @@
 
 Jogo de estratégia 4X por turnos em Python, inspirado em Civilization. A campanha percorre cinco eras, da Antiga à Contemporânea, contra civilizações controladas por IA.
 
-**Estado:** **Versão estável v1.0.0**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
+**Estado:** **Versão estável v1.0.1**, jogável do início ao fim através de cinco eras, com ciclo completo auditado e mundo cilíndrico.
 
 O mapa conecta suas bordas leste e oeste: unidades, visão, combate, comércio, religião, cultura, território e IA reconhecem o caminho mais curto através da emenda. Norte e sul continuam limitados, sem travessia pelos polos.
 
@@ -17,7 +17,7 @@ Na 0.52, cidades grandes e pequenas competem pelas mesmas regras: colonos ficam 
 ## Instalar no Windows
 
 Acesse [Releases](https://github.com/tiago-lcustodio/TLC-CIV/releases) e escolha
-o instalador TLC-CIV da versão 1.0.0 para Windows 10/11 de 64 bits. Quando
+o instalador TLC-CIV da versão 1.0.1 para Windows 10/11 de 64 bits. Quando
 disponível, o instalador inclui o runtime e os recursos do jogo: não é
 necessário instalar Python. O instalador não tem assinatura digital; o Windows
 pode solicitar confirmação do editor. As partidas instaladas ficam em
